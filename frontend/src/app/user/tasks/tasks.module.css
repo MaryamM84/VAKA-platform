@@ -185,9 +185,28 @@
 .routeMap { height: clamp(210px, 32vw, 270px); margin-bottom: 8px; background: #e8efeb; }
 .routeMap :global(.leaflet-tile-pane) { filter: saturate(.68) contrast(.88) brightness(1.08); }
 .mapMarker.origin, .mapMarker.destination { background: var(--endpoint-color); }
+.mapMarker.origin > svg, .mapMarker.destination > svg { position: absolute; inset: 0; margin: auto; stroke-linecap: round; stroke-linejoin: round; }
 .mapMarker.destination { color: #643510; }
 .routeLabel { padding: 4px 8px; max-width: 112px; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
 .routeLabel > span::before { width: 6px; height: 6px; margin-inline-end: 4px; }
+.routeMap :global(.leaflet-control-zoom) { display: grid; gap: 4px; border: 0; box-shadow: none; }
+.routeMap :global(.leaflet-control-zoom.leaflet-bar a) {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #d5e4dd;
+  border-radius: 5px;
+  background: #fff;
+  color: #005e50;
+  box-shadow: 0 2px 5px #123d3030;
+  font-size: 16px;
+  line-height: 1;
+}
+.routeMap :global(.leaflet-control-zoom.leaflet-bar a:hover),
+.routeMap :global(.leaflet-control-zoom.leaflet-bar a:focus-visible) { background: #eaf5ef; }
+.routeMap :global(.leaflet-control-zoom.leaflet-bar a.leaflet-disabled) { color: #71827c; background: #f4f8f6; }
 .error { color: #b52e26; font-size: 13px; line-height: 1.8; padding: 10px; background: #fff0ec; border-radius: 10px; }
 .notice { color: #006153; font-size: 13px; }
 .workspace button { font-family: inherit; }

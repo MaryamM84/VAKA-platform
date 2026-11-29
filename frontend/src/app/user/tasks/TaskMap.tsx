@@ -16,7 +16,7 @@ const endpointTitles = { origin: "مبدأ (نقطه شروع)", destination: "�
 const markerPaths = {
   fixed: "M5 22V3h12v19M2 22h20M17 8h4v14M8 6h2m2 0h2M8 10h2m2 0h2M8 14h2m2 0h2M10 22v-4h3v4",
   origin: "m12 3 9 5v8l-9 5-9-5V8l9-5ZM3 8l9 5 9-5m-9 5v8M8 5l9 5",
-  destination: "m3 12 5 5 4-4m-2-2 4 4 7-8",
+  destination: "M5 20V4m0 1h13l-3 5 3 5H5",
 };
 
 function coordinates({ latitude, longitude }: Location): LatLngTuple | null {
@@ -36,21 +36,20 @@ function TaskMap({ points, route = false }: { points: (Point & { kind?: Endpoint
     void import("leaflet").then(L => {
       if (disposed || !element.current) return;
       const view = L.map(element.current, {
-        scrollWheelZoom: false, zoomControl: false,
-        dragging: !route, touchZoom: !route, boxZoom: !route, doubleClickZoom: !route, keyboard: !route,
+        scrollWheelZoom: route, zoomControl: false,
       });
       map = view;
       const positions = points.map(({ position }) => position);
       const [first, second] = positions;
       const sharedPoint = second && first[0] === second[0] && first[1] === second[1];
-      const fit = () => {
-        if (second && !sharedPoint) {
-          view.fitBounds(L.latLngBounds(positions), { padding: [50, 56], maxZoom: 18 });
-        } else {
-          view.setView(first, 15);
-        }
-      };
-      fit();
+      if (second && !sharedPoint) {
+        view.fitBounds(L.latLngBounds(positions), { padding: [50, 56], maxZoom: 18 });
+      } else {
+        view.setView(first, 15);
+      }
+      if (route) {
+        L.control.zoom({ position: "bottomleft", zoomInTitle: "بزرگ‌نمایی نقشه", zoomOutTitle: "کوچک‌نمایی نقشه" }).addTo(view);
+      }
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -59,13 +58,14 @@ function TaskMap({ points, route = false }: { points: (Point & { kind?: Endpoint
         L.polyline(positions, { color: "#005e50", weight: 4, dashArray: "8 7", lineCap: "butt", interactive: false }).addTo(view);
       }
       for (const { position, label, kind } of points) {
-        const size = kind ? 38 : 32;
-        const separation = sharedPoint ? (kind === "origin" ? -20 : 20) : 0;
+        const size = kind ? 28 : 32;
+        const glyphSize = kind ? 16 : 20;
+        const separation = sharedPoint ? (kind === "origin" ? -15 : 15) : 0;
         const icon = L.divIcon({
           className: `${styles.mapMarker} ${kind ? styles[kind] : ""}`,
           iconSize: [size, size],
           iconAnchor: [size / 2 + separation, size / 2],
-          html: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="${markerPaths[kind ?? "fixed"]}"/></svg>`,
+          html: `<svg viewBox="0 0 24 24" width="${glyphSize}" height="${glyphSize}" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="${markerPaths[kind ?? "fixed"]}"/></svg>`,
         });
         const marker = L.marker(position, { icon, keyboard: !route, alt: label || "موقعیت کار" }).addTo(view);
         if (label) {
@@ -74,13 +74,13 @@ function TaskMap({ points, route = false }: { points: (Point & { kind?: Endpoint
           marker.bindTooltip(text, {
             permanent: true,
             direction: sharedPoint ? (kind === "origin" ? "right" : "left") : "top",
-            offset: sharedPoint ? [kind === "origin" ? 42 : -42, 0] : [0, kind ? -21 : -14],
+            offset: sharedPoint ? [kind === "origin" ? 32 : -32, 0] : [0, kind ? -16 : -14],
             className: `${styles.mapLabel} ${kind ? `${styles.routeLabel} ${styles[kind]}` : ""}`,
           });
         }
       }
       if (route) {
-        resize = new ResizeObserver(() => { view.invalidateSize(); fit(); });
+        resize = new ResizeObserver(() => view.invalidateSize({ debounceMoveend: true }));
         resize.observe(element.current);
       }
     }).catch(() => { if (!disposed) setFailed(true); });

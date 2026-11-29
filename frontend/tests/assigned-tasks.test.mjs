@@ -44,6 +44,23 @@ test("maps detail and keeps private data separate until explicitly requested", a
   assert.throws(() => client.addPrivateDetails(task, { task_id: "other", locations: [] }));
 });
 
+test("maps the timer deadline from the assigned task and forwards polling cancellation", async () => {
+  const calls = [];
+  const fallback = "2026-11-30T08:00:00Z";
+  const deadline = "2026-11-29T08:00:00Z";
+  const detail = { ...card, execution_window_end_at: fallback, employer: { full_name: "Employer" }, locations: [] };
+  const client = loadClient(async (path, options) => {
+    calls.push({ path, options });
+    return detail;
+  });
+  const { signal } = new AbortController();
+  assert.equal((await client.getAssignedTask("id", signal)).deadline_at, fallback);
+  detail.due_at = deadline;
+  assert.equal((await client.getAssignedTask("id", signal)).deadline_at, deadline);
+  assert.equal(calls[0].path, "/api/executor/tasks/id/");
+  assert.equal(calls[0].options.signal, signal);
+});
+
 test("resolves the employer's preset and uploaded avatar without using the worker profile", async () => {
   const details = { ...card, delivery_criteria: "", employer: { user_id: "employer", full_name: "Employer", avatar_type: "preset", avatar_id: "avatar_2", avatar_url: null, completed_tasks_count: 0, average_rating: null }, locations: [] };
   const client = loadClient(async () => details);

@@ -4,7 +4,8 @@ interface ExecutorTaskCard {
   task_id: string; title: string; description: string; category_name: string;
   status: string; agreed_wage_amount: number; currency_code: string;
   proposed_duration_minutes: number; started_at: string | null; due_at: string | null;
-  remaining_seconds: number | null; server_time: string; progress_percent: number;
+  execution_window_end_at?: string | null;
+  remaining_seconds: number | null; server_time: string | null; progress_percent: number;
   escrow_verified: boolean; can_start: boolean; can_report_progress: boolean;
   can_view_private_details: boolean;
   assigned_at?: string | null; secured_amount?: number | null; net_worker_amount?: number | null;
@@ -39,7 +40,7 @@ export interface AssignedTask {
   duration_minutes: number; deadline_at: string | null; started_at: string | null;
   assigned_at: string | null; secured_amount: number | null; net_worker_amount: number | null;
   requirements: { title: string; description: string }[];
-  remaining_seconds: number | null; server_time: string; progress_percent: number;
+  remaining_seconds: number | null; server_time: string | null; progress_percent: number;
   can_start: boolean; can_report_progress: boolean; can_view_private_details: boolean;
   employer_name: string; employer_phone: string | null;
   employer_avatar_url?: string | null; employer_verified?: boolean;
@@ -64,7 +65,7 @@ function mapTask(task: ExecutorTaskCard, detail?: ExecutorTaskDetail): AssignedT
     task_id: task.task_id, title: task.title, description: task.description,
     delivery_criteria: detail?.delivery_criteria ?? "", category: task.category_name,
     status: task.status, wage: task.agreed_wage_amount, currency: task.currency_code,
-    duration_minutes: task.proposed_duration_minutes, deadline_at: task.due_at,
+    duration_minutes: task.proposed_duration_minutes, deadline_at: task.due_at ?? task.execution_window_end_at ?? null,
     assigned_at: task.assigned_at ?? null, secured_amount: task.secured_amount ?? null,
     net_worker_amount: task.net_worker_amount ?? null,
     requirements: (detail?.delivery_criteria ?? "").split(/\r?\n/).map(line => line.replace(/^\s*[-•]\s*/, "").trim()).filter(Boolean).map(line => {
@@ -105,8 +106,8 @@ export async function getAssignedTasks(): Promise<AssignedTask[]> {
   return tasks;
 }
 
-export async function getAssignedTask(id: string): Promise<AssignedTask> {
-  const detail = await apiRequest<ExecutorTaskDetail>(taskPath(id));
+export async function getAssignedTask(id: string, signal?: AbortSignal): Promise<AssignedTask> {
+  const detail = await apiRequest<ExecutorTaskDetail>(taskPath(id), signal ? { signal } : undefined);
   return mapTask(detail, detail);
 }
 

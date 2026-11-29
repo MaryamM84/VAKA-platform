@@ -37,7 +37,7 @@ function TaskDetails({ taskId }: { taskId: string }) {
     void (async () => {
       try {
         let result = await getAssignedTask(taskId);
-        const measuredAt = performance.now();
+        const measuredAt = Date.now();
         if (result.status !== "ASSIGNED" && result.status !== "IN_PROGRESS") throw new Error("این کار در مرحله قابل نمایش این صفحه نیست.");
         if (result.can_view_private_details && result.status === "IN_PROGRESS") {
           try { result = addPrivateDetails(result, await getPrivateDetails(taskId)); }
@@ -60,7 +60,7 @@ function TaskDetails({ taskId }: { taskId: string }) {
         setModal(null);
         try {
           let updated = await getAssignedTask(taskId);
-          const measuredAt = performance.now();
+          const measuredAt = Date.now();
           if (updated.can_view_private_details && updated.status === "IN_PROGRESS") {
             try { updated = addPrivateDetails(updated, await getPrivateDetails(taskId)); }
             catch { setError("کار شروع شد، اما دریافت اطلاعات محرمانه ناموفق بود. صفحه را بازخوانی کنید."); }
@@ -96,7 +96,7 @@ function TaskDetails({ taskId }: { taskId: string }) {
           {error && !modal && <p role="alert" className={styles.error}>{error}</p>}
           {notice && <p role="status" className={styles.notice}>{notice}</p>}
           {!task ? !error && <p>در حال دریافت کار...</p> : <>
-            {active && <div className={styles.banner}><DeadlineTimer deadline={task.deadline_at} startedAt={task.started_at} remainingSeconds={task.remaining_seconds} durationMinutes={task.duration_minutes} serverTime={task.server_time} measuredAt={timerMeasuredAt}/><button onClick={() => openModal("progress")} disabled={!task.can_report_progress}><TaskIcon name="gauge"/>ثبت گزارش پیشرفت کار</button></div>}
+            {active && <div className={styles.banner}><DeadlineTimer taskId={task.task_id} deadline={task.deadline_at} remainingSeconds={task.remaining_seconds} serverTime={task.server_time} measuredAt={timerMeasuredAt}/><button onClick={() => openModal("progress")} disabled={!task.can_report_progress}><TaskIcon name="gauge"/>ثبت گزارش پیشرفت کار</button></div>}
             <div className={`${styles.layout} ${active ? styles.activeLayout : ""}`}>
               <div className={styles.mainColumn}>
                 <section className={`${styles.card} ${styles.taskSummary}`}>

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource-variable/vazirmatn";
 
 :root {
   color-scheme: light;
@@ -36,7 +37,8 @@
 
   --vaka-content-width: 1440px;
 
-  --vaka-font: "Vazirmatn", "IRANSansX", Tahoma, Arial, sans-serif;
+  --vaka-font: "Vazirmatn Variable", "Vazirmatn", "IRANSansX", Tahoma, Arial, sans-serif;
+  --font-vazirmatn: var(--vaka-font);
 }
 
 html {

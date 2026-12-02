@@ -160,3 +160,39 @@ jobs:
             ${{ env.IMAGE_PREFIX }}/vaka-frontend:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # -------------------------
+  # Deploy to VPS
+  # Only after successful publish on main
+  # -------------------------
+
+  deploy:
+    name: Deploy to VPS
+    needs: publish
+    runs-on: [self-hosted, Linux, X64, vaka-deploy]
+
+    if: |
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+
+    steps:
+      - name: Deploy backend and frontend
+        run: |
+          cd /home/fpna/VAKA-platform
+
+          docker compose pull backend frontend
+
+          docker compose up -d --no-deps backend frontend
+
+      - name: Verify frontend
+        run: |
+          curl -fsS http://127.0.0.1:3002/ > /dev/null
+
+      - name: Verify backend
+        run: |
+          status=$(curl -sS -o /dev/null -w "%{http_code}" http://127.0.0.1:8002/api/profile/me/)
+          if [ "$status" != "200" ] && [ "$status" != "401" ]; then
+            echo "Backend health check failed. HTTP status: $status"
+            exit 1
+          fi
+          echo "Backend is responding. HTTP status: $status"

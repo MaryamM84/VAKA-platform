@@ -4180,7 +4180,6 @@ html.vaka-landing-active,
     0 18px 42px rgba(31, 111, 98, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
   backdrop-filter: blur(12px);
-  animation: vaka-landing-mapBadgeFloat 8s ease-in-out infinite;
 }
 :where(.vaka-landing) .category-center:before {
   inset: -12px !important;
@@ -4294,30 +4293,40 @@ html.vaka-landing-active,
   font-size: 16px;
 }
 :where(.vaka-landing) .category-card:nth-child(2) {
+  --category-float-duration: 4.2s;
+  --category-float-delay: -1s;
   grid-column: 1 / span 4;
   grid-row: 1 / span 2;
   align-self: start;
   transform: translate(14px, 17px) rotate(-2.3deg);
 }
 :where(.vaka-landing) .category-card:nth-child(3) {
+  --category-float-duration: 5.5s;
+  --category-float-delay: -3.4s;
   grid-column: 9 / span 4;
   grid-row: 1 / span 2;
   align-self: center;
   transform: translate(-13px, 25px) rotate(1.8deg);
 }
 :where(.vaka-landing) .category-card:nth-child(4) {
+  --category-float-duration: 4.8s;
+  --category-float-delay: -0.5s;
   grid-column: 1 / span 4;
   grid-row: 4 / span 2;
   align-self: start;
   transform: translate(31px, 2px) rotate(1.4deg);
 }
 :where(.vaka-landing) .category-card:nth-child(5) {
+  --category-float-duration: 5.9s;
+  --category-float-delay: -2.7s;
   grid-column: 9 / span 4;
   grid-row: 4 / span 2;
   align-self: center;
   transform: translate(-25px, -4px) rotate(-1.8deg);
 }
 :where(.vaka-landing) .category-card:nth-child(6) {
+  --category-float-duration: 4.5s;
+  --category-float-delay: -1.6s;
   grid-column: 4 / span 3;
   grid-row: 6 / span 1;
   align-self: start;
@@ -4325,6 +4334,8 @@ html.vaka-landing-active,
   min-height: 112px !important;
 }
 :where(.vaka-landing) .category-card:nth-child(7) {
+  --category-float-duration: 5.2s;
+  --category-float-delay: -4s;
   grid-column: 7 / span 3;
   grid-row: 6 / span 1;
   align-self: start;
@@ -4367,13 +4378,23 @@ html.vaka-landing-active,
   border: 1px solid rgba(255, 255, 255, 0.82);
   backdrop-filter: blur(8px);
 }
-@keyframes vaka-landing-mapBadgeFloat {
+@media (prefers-reduced-motion: no-preference) {
+  :where(.vaka-landing) .category-center,
+  :where(.vaka-landing) .category-card.visible {
+    animation: vaka-landing-categoryFloat var(--category-float-duration, 6.4s)
+      ease-in-out var(--category-float-delay, -1.8s) infinite;
+  }
+  :where(.vaka-landing) .category-card:is(:hover, :focus-visible) {
+    animation-play-state: paused;
+  }
+}
+@keyframes vaka-landing-categoryFloat {
   0%,
   100% {
-    translate: 0 0;
+    translate: 0 calc(-1 * var(--category-float-distance, 5px));
   }
   50% {
-    translate: 0 -7px;
+    translate: 0 var(--category-float-distance, 5px);
   }
 }
 @media (max-width: 1050px) and (min-width: 821px) {
@@ -4407,6 +4428,7 @@ html.vaka-landing-active,
     opacity: 0.78;
   }
   :where(.vaka-landing) .category-stage {
+    --category-float-distance: 2px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto;
     gap: 12px;

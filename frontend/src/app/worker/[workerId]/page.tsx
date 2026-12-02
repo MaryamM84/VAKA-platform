@@ -17,21 +17,43 @@ function WorkerProfileContent() {
   const [worker, setWorker] = useState<PublicWorkerProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [loadedWorkerId, setLoadedWorkerId] = useState("");
 
   useEffect(() => {
-    if (!workerId) return;
-    let active = true;
-    setLoading(true);
-    getPublicWorkerProfile(workerId)
-      .then((data) => { if (active) setWorker(data); })
-      .catch((reason: unknown) => {
-        if (active) setError(reason instanceof Error ? reason.message : "دریافت پروفایل مجری انجام نشد.");
-      })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, [workerId]);
+  if (!workerId) return;
 
-  if (loading) {
+  let active = true;
+
+  getPublicWorkerProfile(workerId)
+    .then((data) => {
+      if (active) {
+        setWorker(data);
+        setError("");
+      }
+    })
+    .catch((reason: unknown) => {
+      if (active) {
+        setWorker(null);
+        setError(
+          reason instanceof Error
+            ? reason.message
+            : "دریافت پروفایل مجری انجام نشد."
+        );
+      }
+    })
+    .finally(() => {
+      if (active) {
+        setLoadedWorkerId(workerId);
+        setLoading(false);
+      }
+    });
+
+  return () => {
+    active = false;
+  };
+}, [workerId]);
+
+  if (loading || loadedWorkerId !== workerId) {
     return <DashboardLayout title="پروفایل مجری" description="خلاصه اطلاعات و سوابق مجری">
       <div className={styles.emptyState}>در حال دریافت پروفایل مجری...</div>
     </DashboardLayout>;

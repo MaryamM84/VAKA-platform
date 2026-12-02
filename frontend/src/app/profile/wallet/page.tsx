@@ -125,30 +125,54 @@ export default function WalletPage() {
   const inputAmount = Number(normalizeNumber(customAmount));
   const finalAmount = selectedAmount ?? inputAmount;
 
-  const loadWallet = useCallback(async () => {
-    setLoading(true);
-    setPageError("");
+    const fetchWallet = useCallback(async () => {
+    const [summary, transactionResponse] = await Promise.all([
+      getWalletSummary(),
+      getWalletTransactions(1, PAGE_SIZE),
+    ]);
 
+    return { summary, transactionResponse };
+  }, []);
+
+  const loadWallet = useCallback(async () => {
     try {
-      const [summary, transactionResponse] = await Promise.all([
-        getWalletSummary(),
-        getWalletTransactions(1, PAGE_SIZE),
-      ]);
+      const { summary, transactionResponse } = await fetchWallet();
 
       setWallet(summary);
       setTransactions(transactionResponse.results);
       setTotalTransactions(transactionResponse.count);
       setCurrentPage(1);
+      setPageError("");
     } catch (error) {
       setPageError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetchWallet]);
 
   useEffect(() => {
-    void loadWallet();
-  }, [loadWallet]);
+    let active = true;
+
+    fetchWallet()
+      .then(({ summary, transactionResponse }) => {
+        if (!active) return;
+
+        setWallet(summary);
+        setTransactions(transactionResponse.results);
+        setTotalTransactions(transactionResponse.count);
+        setCurrentPage(1);
+      })
+      .catch((error) => {
+        if (active) setPageError(getErrorMessage(error));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [fetchWallet]);
 
   function openDepositModal() {
     setSelectedAmount(null);
@@ -287,7 +311,15 @@ export default function WalletPage() {
       {pageError && (
         <div className={styles.pageError} role="alert">
           <p>{pageError}</p>
-          <button type="button" onClick={loadWallet} disabled={loading}>
+          <button
+            type="button"
+            onClick={() => {
+              setLoading(true);
+              setPageError("");
+              void loadWallet();
+            }}
+            disabled={loading}
+          >
             تلاش دوباره
           </button>
         </div>

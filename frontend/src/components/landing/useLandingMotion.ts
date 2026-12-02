@@ -194,9 +194,6 @@ function setupPointerMotion(root: HTMLElement, signal: AbortSignal) {
   )
     return;
 
-  const hero = root.querySelector("#heroVisual");
-  const mascot = root.querySelector<HTMLElement>("#heroCharacterShell");
-  const speech = root.querySelector("#mascotSpeech");
   const cursor = root.querySelector<HTMLElement>("[data-vaka-cursor]");
   let frame = 0;
   let targetX = innerWidth / 2;
@@ -204,36 +201,6 @@ function setupPointerMotion(root: HTMLElement, signal: AbortSignal) {
   let cursorX = targetX;
   let cursorY = targetY;
   const options = { signal, passive: true };
-
-  hero?.addEventListener(
-    "pointerenter",
-    () => {
-      if (!mascot) return;
-      hero.classList.add("is-watching");
-      mascot.classList.remove("is-greeting");
-      void mascot.offsetWidth;
-      mascot.classList.add("is-greeting");
-      if (speech) speech.textContent = "سلام! خوش اومدی 👋";
-    },
-    options,
-  );
-  hero?.addEventListener(
-    "pointerleave",
-    () => {
-      hero.classList.remove("is-watching");
-      mascot?.classList.remove("is-greeting");
-      if (speech) speech.textContent = "سلام! دنبال چی می‌گردی؟";
-    },
-    options,
-  );
-  mascot?.addEventListener(
-    "animationend",
-    (event) => {
-      if (event.animationName === "vaka-landing-heroWelcome")
-        mascot.classList.remove("is-greeting");
-    },
-    options,
-  );
 
   root.addEventListener(
     "pointermove",

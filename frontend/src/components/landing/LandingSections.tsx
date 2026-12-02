@@ -155,7 +155,7 @@ export function Hero({ audience, onAudienceChange }: HeroProps) {
             />
           </div>
           <span className="mascot-speech" id="mascotSpeech">
-            سلام! دنبال چی می‌گردی؟
+            سلام! خوش اومدی 👋
           </span>
         </div>
       </div>

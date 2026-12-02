@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { getAccessToken } from "@/lib/auth-api";
 import {
   fromVerificationIdentityResponse,
@@ -40,6 +41,7 @@ const steps = [
 ];
 
 export default function ProfileVerification() {
+  const router = useRouter();
   const [currentStep, setCurrentStep] = useState<VerificationStep>(1);
   const [identity, setIdentity] = useState<IdentityFormData>(initialIdentity);
   const [documents, setDocuments] = useState<VerificationDocuments>(initialDocuments);
@@ -134,7 +136,7 @@ export default function ProfileVerification() {
 
       const submittedStatus = await submitVerification();
       setVerificationStatus(submittedStatus);
-      setNotice("درخواست احراز هویت با موفقیت برای بررسی ارسال شد.");
+      router.replace("/profile");
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "ثبت درخواست احراز هویت انجام نشد.");
     } finally {

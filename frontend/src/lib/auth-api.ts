@@ -202,7 +202,11 @@ export function saveAuthSession(auth: AuthResponse, rememberMe: boolean): void {
 
 export function getAuthRedirectPath(): string {
   const configuredPath = process.env.NEXT_PUBLIC_AUTH_REDIRECT_PATH?.trim();
-  return configuredPath?.startsWith("/") ? configuredPath : "/";
+  // Keep explicit in-app destinations, but use the profile as the default.
+  // A legacy "/" setting should not send users away from their profile after login.
+  return configuredPath?.startsWith("/") && configuredPath !== "/"
+    ? configuredPath
+    : "/profile";
 }
 
 

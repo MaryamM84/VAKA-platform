@@ -279,7 +279,10 @@ export default function EditProfilePage() {
 
       setInitialValues(savedValues);
       notifyProfileUpdated(updatedProfile);
-      setSuccessMessage("اطلاعات پروفایل با موفقیت ذخیره شد.");
+
+      // پس از ذخیره موفق، صفحه اصلی پروفایل را با دریافت دوباره اطلاعات باز کن.
+      // بارگذاری کامل صفحه باعث می‌شود اطلاعات تازه از API خوانده شوند.
+      window.location.assign("/profile");
     } catch (error) {
       setSaveError(getErrorMessage(error));
     } finally {

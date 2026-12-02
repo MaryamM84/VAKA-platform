@@ -2561,8 +2561,8 @@ html.vaka-landing-active {
     rotate: 0deg;
   }
   50% {
-    translate: 0 var(--mascot-float-lift, -10px);
-    rotate: -0.65deg;
+    translate: 0 var(--mascot-float-lift, -20px);
+    rotate: -1.15deg;
   }
 }
 /* Compact, natural section rhythm */
@@ -3783,7 +3783,7 @@ html.vaka-landing-active,
 @media (prefers-reduced-motion: no-preference) {
   :where(.vaka-landing) .hero-character-image {
     transform-origin: 50% 88%;
-    animation: vaka-landing-mascotFloat 5.8s ease-in-out infinite;
+    animation: vaka-landing-mascotFloat 4.6s ease-in-out infinite;
   }
 }
 :where(.vaka-landing) .hero-visual.is-watching .hero-character-shell {
@@ -3854,7 +3854,7 @@ html.vaka-landing-active,
     padding-top: 140px !important;
   }
   :where(.vaka-landing) .hero-character-image {
-    --mascot-float-lift: -6px;
+    --mascot-float-lift: -12px;
   }
   :where(.vaka-landing) .vaka-cursor {
     display: none !important;

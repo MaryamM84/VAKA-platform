@@ -206,7 +206,7 @@ export default function TaskLocationEditor({ task, enabled, onEnabledChange, poi
       {saved.length ? <div className="grid gap-1 text-sm">{saved.map((point) => <p key={point.task_location_id}>نقطه {point.stop_order}: {[point.city, point.region].filter(Boolean).join("، ") || "مکان ثبت‌شده"}</p>)}</div> : <p className="text-sm">مکانی برای این کار ثبت نشده است.</p>}
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={enabled} onChange={(event) => onEnabledChange(event.target.checked)} /> تغییر مکان کار</label>
       {enabled ? <>
-        <p className="text-xs leading-6 text-[var(--vaka-text-muted)]">مختصات دقیق قبلی از API قابل دریافت نیست. برای تغییر مکان، همه نقاط جدید را تعیین کنید؛ با ذخیره، مجموعه مکان‌های قبلی جایگزین می‌شود.</p>
+        <p className="text-xs leading-6 text-[var(--vaka-text-muted)]">{points.length === 1 ? "برای تغییر محل انجام کار، موقعیت جدید را روی نقشه انتخاب کنید." : points.length === 2 ? "لطفاً موقعیت مبدأ و مقصد را روی نقشه مشخص کنید." : "لطفاً موقعیت همه نقاط را روی نقشه مشخص کنید."}</p>
         <label className="grid gap-1 text-sm">نوع مکان<select className={fieldClass} value={points.length} onChange={(event) => selectMode(Number(event.target.value))}>
           <option value={1}>محل ثابت</option><option value={2}>مبدأ و مقصد</option>{saved.length > 2 && <option value={saved.length}>همه نقاط ثبت‌شده ({saved.length})</option>}
         </select></label>

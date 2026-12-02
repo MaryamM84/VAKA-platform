@@ -1,13 +1,17 @@
 
 "use client";
 
-import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import DashboardLayout from "@/components/layout/dashboard/DashboardLayout";
+import { ApiRequestError } from "@/lib/task-api";
 import {
   getMyBids,
+  getMyBid,
   getDiscoverableTask,
+  updateMyBid,
+  deleteMyBid,
   type WorkerBidApi,
+  type WorkerBidUpdate,
   type DiscoverableTaskApi,
 } from "@/lib/worker-api";
 import styles from "./MyBids.module.css";
@@ -74,6 +78,41 @@ function formatEmployerWage(task: DiscoverableTaskApi | undefined) {
   return `${formatNumber(task.wage_budget_amount)} ${currency}`.trim();
 }
 
+function canManageBid(bid: WorkerBidApi, task: DiscoverableTaskApi | undefined, now = Date.now()) {
+  return bid.status === "ACTIVE" && task?.status === "OPEN" &&
+    new Date(task.proposal_deadline_at).getTime() > now &&
+    (!bid.expires_at || new Date(bid.expires_at).getTime() > now);
+}
+
+function toLocalDateTime(value: string | null) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "";
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+    .toISOString().slice(0, 16);
+}
+
+function normalizeDigits(value: string) {
+  return value.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+    .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+    .trim();
+}
+
+type BidEditFields = { wage: string; duration: string; message: string; expiresAt: string };
+type BidAction = { bidId: string; kind: "edit" | "delete" };
+
+function bidActionError(error: unknown) {
+  if (error instanceof ApiRequestError) {
+    if (error.status === 401) return "نشست شما منقضی شده است. دوباره وارد شوید.";
+    if (error.status === 403) return "اجازه تغییر این پیشنهاد را ندارید.";
+    if (error.status === 404) return "پیشنهاد موردنظر پیدا نشد.";
+    if (error.status === 400 || error.status === 409) {
+      return "امکان انجام این عملیات وجود ندارد. اطلاعات پیشنهاد یا وضعیت و مهلت کار را بررسی کنید.";
+    }
+  }
+  return "انجام عملیات ناموفق بود. دوباره تلاش کنید.";
+}
+
 export default function MyBidsPage() {
   const [bids, setBids] = useState<WorkerBidApi[]>([]);
   const [taskDetails, setTaskDetails] = useState<
@@ -88,6 +127,17 @@ export default function MyBidsPage() {
   const [actionNotices, setActionNotices] = useState<
     Record<string, string>
   >({});
+  const [bidAction, setBidAction] = useState<BidAction | null>(null);
+  const [editFields, setEditFields] = useState<BidEditFields>({ wage: "", duration: "", message: "", expiresAt: "" });
+  const [actionError, setActionError] = useState("");
+  const [actionBusy, setActionBusy] = useState(false);
+  const actionLock = useRef(false);
+  const [clock, setClock] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -174,7 +224,7 @@ export default function MyBidsPage() {
         return (
           bid.task_id.toLowerCase().includes(query) ||
           bid.message.toLowerCase().includes(query) ||
-          (task?.title ?? "").toLowerCase().includes(query)
+          (bid.task_title || task?.title || "").toLowerCase().includes(query)
         );
       });
     }
@@ -197,12 +247,120 @@ export default function MyBidsPage() {
     { label: "ردشده و سایر", value: "rejected" },
   ];
 
-  function handleWithdrawClick(bidId: string) {
-    setActionNotices((previous) => ({
-      ...previous,
-      [bidId]:
-        "پیشنهاد پس گرفته شد",
-    }));
+  function openBidAction(bid: WorkerBidApi, kind: BidAction["kind"]) {
+    if (actionLock.current || !canManageBid(bid, taskDetails[bid.task_id])) return;
+    setActionError("");
+    setEditFields({
+      wage: String(bid.proposed_wage_amount),
+      duration: String(bid.proposed_duration_minutes),
+      message: bid.message,
+      expiresAt: toLocalDateTime(bid.expires_at),
+    });
+    setBidAction({ bidId: bid.bid_id, kind });
+  }
+
+  function closeBidAction() {
+    if (actionLock.current) return;
+    setBidAction(null);
+    setActionError("");
+  }
+
+  function updateEditField(field: keyof BidEditFields, value: string) {
+    setEditFields((previous) => ({ ...previous, [field]: value }));
+    setActionError("");
+  }
+
+  const actionBid = bids.find((bid) => bid.bid_id === bidAction?.bidId);
+  const actionTask = actionBid ? taskDetails[actionBid.task_id] : undefined;
+
+  async function confirmBidAction() {
+    if (!bidAction || !actionBid || actionLock.current) return;
+    if (!canManageBid(actionBid, actionTask)) {
+      setActionError("مهلت یا وضعیت پیشنهاد تغییر کرده است و امکان تغییر آن وجود ندارد.");
+      return;
+    }
+
+    const payload: WorkerBidUpdate = {};
+    if (bidAction.kind === "edit") {
+      const wageText = normalizeDigits(editFields.wage);
+      const durationText = normalizeDigits(editFields.duration);
+      const wage = Number(wageText);
+      const duration = Number(durationText);
+      const message = editFields.message.trim();
+      if (!/^\d+$/.test(wageText) || !Number.isSafeInteger(wage) || wage < 0) {
+        setActionError("مبلغ پیشنهادی باید یک عدد صحیح و نامنفی باشد.");
+        return;
+      }
+      if (!/^\d+$/.test(durationText) || !Number.isInteger(duration) || duration < 1 || duration > 300) {
+        setActionError("مدت انجام کار باید بین ۱ تا ۳۰۰ دقیقه باشد.");
+        return;
+      }
+      if (!message) {
+        setActionError("متن پیشنهاد را وارد کنید.");
+        return;
+      }
+      if (wage !== actionBid.proposed_wage_amount) payload.proposed_wage_amount = wage;
+      if (duration !== actionBid.proposed_duration_minutes) payload.proposed_duration_minutes = duration;
+      if (message !== actionBid.message) payload.message = message;
+      if (editFields.expiresAt !== toLocalDateTime(actionBid.expires_at)) {
+        if (!editFields.expiresAt) {
+          payload.expires_at = null;
+        } else {
+          const expires = new Date(editFields.expiresAt);
+          if (!Number.isFinite(expires.getTime()) || expires.getTime() <= Date.now() ||
+              !actionTask || expires.getTime() > new Date(actionTask.proposal_deadline_at).getTime()) {
+            setActionError("مهلت اعتبار باید در آینده و حداکثر تا مهلت دریافت پیشنهادهای کار باشد.");
+            return;
+          }
+          payload.expires_at = expires.toISOString();
+        }
+      }
+      if (!Object.keys(payload).length) {
+        setActionError("برای ذخیره، حداقل یک مورد را تغییر دهید.");
+        return;
+      }
+    }
+
+    actionLock.current = true;
+    setActionBusy(true);
+    setActionError("");
+    try {
+      const updated = bidAction.kind === "edit"
+        ? await updateMyBid(actionBid.bid_id, payload)
+        : await deleteMyBid(actionBid.bid_id);
+      setBids((previous) => previous.map((bid) => bid.bid_id === updated.bid_id ? updated : bid));
+      setActionNotices((previous) => ({
+        ...previous,
+        [updated.bid_id]: bidAction.kind === "edit"
+          ? "تغییرات پیشنهاد ذخیره شد."
+          : "پیشنهاد با موفقیت پس گرفته شد.",
+      }));
+      setBidAction(null);
+    } catch (error) {
+      setActionError(bidActionError(error));
+      // The bid may have been accepted or expired in the meantime.
+      const refreshed = await Promise.allSettled([
+        getMyBid(actionBid.bid_id),
+        getDiscoverableTask(actionBid.task_id),
+      ]);
+      const freshBid = refreshed[0];
+      const freshTask = refreshed[1];
+      if (freshBid.status === "fulfilled") {
+        setBids((previous) => previous.map((bid) => bid.bid_id === freshBid.value.bid_id ? freshBid.value : bid));
+      }
+      if (freshTask.status === "fulfilled") {
+        setTaskDetails((previous) => ({ ...previous, [actionBid.task_id]: freshTask.value }));
+      } else if (freshTask.reason instanceof ApiRequestError && freshTask.reason.status === 404) {
+        setTaskDetails((previous) => {
+          const next = { ...previous };
+          delete next[actionBid.task_id];
+          return next;
+        });
+      }
+    } finally {
+      actionLock.current = false;
+      setActionBusy(false);
+    }
   }
 
   const selectedTask = selectedTaskId
@@ -312,7 +470,7 @@ export default function MyBidsPage() {
                       <div className={styles.bidTitleGroup}>
                         <h2>
                           پیشنهاد برای کار:{" "}
-                          {task?.title ?? "عنوان کار در دسترس نیست"}
+                          {bid.task_title || task?.title || "عنوان کار در دسترس نیست"}
                         </h2>
                       </div>
 
@@ -338,6 +496,11 @@ export default function MyBidsPage() {
                       </div>
 
                       <div>
+                        <span>مبلغ پیشنهاد شما:</span>
+                        <strong>{formatNumber(bid.proposed_wage_amount)} ریال</strong>
+                      </div>
+
+                      <div>
                         <span>مدت زمان انجام:</span>
                         <strong>
                           {formatDuration(bid.proposed_duration_minutes)}
@@ -359,16 +522,23 @@ export default function MyBidsPage() {
                         مشاهده جزئیات
                       </button>
 
-                      {bid.status === "ACCEPTED" && <Link className="vaka-secondary-button" href={`/worker/tasks/${encodeURIComponent(bid.task_id)}`}>پیگیری مأموریت</Link>}
-                      {bid.status === "ACCEPTED" && <Link className="vaka-secondary-button" href={`/worker/tasks/${encodeURIComponent(bid.task_id)}/expenses`}>ثبت فاکتور و درخواست هزینه</Link>}
-                      {bid.status === "ACTIVE" && (
-                        <button
-                          type="button"
-                          className={styles.withdrawButton}
-                          onClick={() => handleWithdrawClick(bid.bid_id)}
-                        >
-                          پس گرفتن پیشنهاد
-                        </button>
+                      {canManageBid(bid, task, clock) && (
+                        <>
+                          <button
+                            type="button"
+                            className={styles.editBidButton}
+                            onClick={() => openBidAction(bid, "edit")}
+                          >
+                            ویرایش پیشنهاد
+                          </button>
+                          <button
+                            type="button"
+                            className={styles.withdrawButton}
+                            onClick={() => openBidAction(bid, "delete")}
+                          >
+                            حذف پیشنهاد
+                          </button>
+                        </>
                       )}
                     </div>
 
@@ -510,6 +680,54 @@ export default function MyBidsPage() {
             >
               بستن
             </button>
+          </section>
+        </div>
+      )}
+      {bidAction && actionBid && (
+        <div className={styles.modalOverlay} onMouseDown={(event) => {
+          if (event.target === event.currentTarget) closeBidAction();
+        }}>
+          <section className={styles.detailsModal} role="dialog" aria-modal="true"
+            aria-labelledby="bid-action-title" dir="rtl">
+            <div className={styles.modalHeader}>
+              <h2 id="bid-action-title">{bidAction.kind === "edit" ? "ویرایش پیشنهاد" : "حذف پیشنهاد"}</h2>
+              <button type="button" onClick={closeBidAction} disabled={actionBusy} aria-label="بستن">×</button>
+            </div>
+            {bidAction.kind === "edit" ? (
+              <>
+                <fieldset className={styles.bidEditFields} disabled={actionBusy}>
+                  <label>مبلغ پیشنهادی (ریال)
+                    <input inputMode="numeric" dir="ltr" value={editFields.wage}
+                      onChange={(event) => updateEditField("wage", event.target.value)} />
+                  </label>
+                  <label>مدت انجام کار (دقیقه)
+                    <input inputMode="numeric" dir="ltr" value={editFields.duration}
+                      onChange={(event) => updateEditField("duration", event.target.value)} />
+                  </label>
+                  <label>متن پیشنهاد
+                    <textarea rows={4} value={editFields.message}
+                      onChange={(event) => updateEditField("message", event.target.value)} />
+                  </label>
+                  <label>مهلت اعتبار پیشنهاد (اختیاری)
+                    <input type="datetime-local" dir="ltr" value={editFields.expiresAt}
+                      max={actionTask ? toLocalDateTime(actionTask.proposal_deadline_at) : undefined}
+                      onChange={(event) => updateEditField("expiresAt", event.target.value)} />
+                  </label>
+                </fieldset>
+              </>
+            ) : (
+              <p className={styles.modalDescription}>
+                آیا از حذف این پیشنهاد مطمئن هستید؟ پیشنهاد پس گرفته می‌شود و امکان ارسال مجدد پیشنهاد برای همین کار وجود ندارد.
+              </p>
+            )}
+            {actionError && <p className={styles.bidActionError} role="alert">{actionError}</p>}
+            <div className={styles.bidActions}>
+              <button type="button" className={styles.modalCloseButton} onClick={closeBidAction} disabled={actionBusy}>انصراف</button>
+              <button type="button" className={bidAction.kind === "delete" ? styles.withdrawButton : styles.detailsButton}
+                onClick={() => void confirmBidAction()} disabled={actionBusy || !canManageBid(actionBid, actionTask, clock)}>
+                {actionBusy ? "در حال انجام..." : bidAction.kind === "edit" ? "ذخیره تغییرات" : "حذف پیشنهاد"}
+              </button>
+            </div>
           </section>
         </div>
       )}

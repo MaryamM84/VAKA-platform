@@ -3,6 +3,7 @@ import { apiRequest } from "@/lib/task-api";
 export interface WorkerBidApi {
   bid_id: string;
   task_id: string;
+  task_title?: string;
   executor_profile_id: string;
   proposed_wage_amount: number;
   proposed_duration_minutes: number;
@@ -60,6 +61,12 @@ export function updateMyBid(
   return apiRequest<WorkerBidApi>(`/api/offers/bids/${bidId}/`, {
     method: "PATCH",
     body: JSON.stringify(data),
+  });
+}
+
+export function deleteMyBid(bidId: string): Promise<WorkerBidApi> {
+  return apiRequest<WorkerBidApi>(`/api/offers/bids/${encodeURIComponent(bidId)}/`, {
+    method: "DELETE",
   });
 }
 

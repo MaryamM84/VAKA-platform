@@ -1,6 +1,7 @@
 
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import DashboardLayout from "@/components/layout/dashboard/DashboardLayout";
 import { ApiRequestError } from "@/lib/task-api";
@@ -522,6 +523,14 @@ export default function MyBidsPage() {
                         مشاهده جزئیات
                       </button>
 
+                      {bid.status === "ACCEPTED" && (
+                        <Link
+                          className="vaka-secondary-button"
+                          href={`/user/tasks/${encodeURIComponent(bid.task_id)}`}
+                        >
+                          پیگیری مأموریت
+                        </Link>
+                      )}
                       {canManageBid(bid, task, clock) && (
                         <>
                           <button

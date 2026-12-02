@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -5,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type FormEvent,
   type ReactNode,
 } from "react";
@@ -13,7 +15,6 @@ import styles from "./BidSubmissionFlow.module.css";
 
 export type BidTaskSummary = {
   id: string;
-  /** Example: VK-92810. Used to form the visible order/tracking code. */
   orderCode?: string;
   title: string;
   budget: number;
@@ -37,7 +38,6 @@ export type BidDraft = {
 export type BidSubmissionResult = {
   trackingCode: string;
   statusText?: string;
-  /** True only for the built-in localStorage preview mode. */
   demo?: boolean;
 };
 
@@ -67,8 +67,13 @@ type IconName =
   | "arrow";
 
 const DEMO_STORAGE_KEY = "vaka.bid-submissions.demo.v1";
+
 const DEFAULT_MESSAGE =
   "سلام و احترام، بنده نزدیک قنادی ناتالی هستم و باکس مخصوص خنک‌دار ضد ضربه به همراه دارم. خرید دقیقاً طبق هماهنگی انجام و فاکتور در چت بارگذاری خواهد شد.";
+
+const subscribeToNothing = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 function toAsciiDigits(value: string) {
   return value
@@ -79,7 +84,9 @@ function toAsciiDigits(value: string) {
 function toPersianDigits(value: string) {
   return value
     .replace(/[0-9]/g, (digit) => "۰۱۲۳۴۵۶۷۸۹".charAt(Number(digit)))
-    .replace(/[٠-٩]/g, (digit) => "۰۱۲۳۴۵۶۷۸۹".charAt("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
+    .replace(/[٠-٩]/g, (digit) =>
+      "۰۱۲۳۴۵۶۷۸۹".charAt("٠١٢٣٤٥٦٧٨٩".indexOf(digit)),
+    );
 }
 
 function parseNumericInput(value: string) {
@@ -104,7 +111,9 @@ function formatShortThousands(value: number) {
 
 function normalizedOrderCode(task: BidTaskSummary) {
   const value = task.orderCode?.trim() || task.id.trim();
-  return value.toUpperCase().startsWith("VK-") ? value.toUpperCase() : `VK-${value}`;
+  return value.toUpperCase().startsWith("VK-")
+    ? value.toUpperCase()
+    : `VK-${value}`;
 }
 
 function Icon({
@@ -171,15 +180,12 @@ function getDemoTrackingCode(task: BidTaskSummary) {
   return `${normalizedOrderCode(task)}-BID`;
 }
 
-/**
- * Local preview only. Replace this with an API-backed onSubmit handler when
- * the Django bid endpoint is ready. This function does not notify an employer.
- */
 async function saveDemoBid(
   draft: BidDraft,
   task: BidTaskSummary,
 ): Promise<BidSubmissionResult> {
   const trackingCode = getDemoTrackingCode(task);
+
   const record = {
     ...draft,
     taskTitle: task.title,
@@ -193,6 +199,7 @@ async function saveDemoBid(
     const stored = window.localStorage.getItem(DEMO_STORAGE_KEY);
     const parsed: unknown = stored ? JSON.parse(stored) : [];
     const records = Array.isArray(parsed) ? parsed : [];
+
     window.localStorage.setItem(
       DEMO_STORAGE_KEY,
       JSON.stringify([...records, record]),
@@ -210,7 +217,7 @@ async function saveDemoBid(
   };
 }
 
-export default function BidSubmissionFlow({
+function BidSubmissionFlowContent({
   task,
   onClose,
   onSubmit,
@@ -218,16 +225,27 @@ export default function BidSubmissionFlow({
   onBrowseTasks,
   feePercent = 12,
 }: BidSubmissionFlowProps) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    subscribeToNothing,
+    getClientSnapshot,
+    getServerSnapshot,
+  );
+
+  const initialAmount = Math.max(10000, task?.budget || 250000);
+
   const [view, setView] = useState<"form" | "success">("form");
-  const [amount, setAmount] = useState(250000);
-  const [amountInput, setAmountInput] = useState("۲۵۰٬۰۰۰");
+  const [amount, setAmount] = useState(initialAmount);
+  const [amountInput, setAmountInput] = useState(() =>
+    formatMoney(initialAmount),
+  );
   const [deliveryMinutes, setDeliveryMinutes] = useState(25);
   const [deliveryInput, setDeliveryInput] = useState("۲۵");
   const [selectedDeliveryPreset, setSelectedDeliveryPreset] = useState<
     "fast" | "match" | "late" | null
   >("fast");
-  const [message, setMessage] = useState(DEFAULT_MESSAGE);
+  const [message, setMessage] = useState(
+    onSubmit ? "" : DEFAULT_MESSAGE,
+  );
   const [validityDays, setValidityDays] = useState(2);
   const [validityInput, setValidityInput] = useState("۲");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
@@ -236,40 +254,15 @@ export default function BidSubmissionFlow({
   const [result, setResult] = useState<BidSubmissionResult | null>(null);
 
   const submittingRef = useRef(false);
-  const hasSubmitHandler = Boolean(onSubmit);
   const dialogRef = useRef<HTMLElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const onCloseRef = useRef(onClose);
   const isOpen = Boolean(task);
-  const taskId = task?.id;
-  const taskBudget = task?.budget;
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const hasSubmitHandler = Boolean(onSubmit);
 
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
-
-  useEffect(() => {
-    if (!taskId) return;
-
-    const initialAmount = Math.max(10000, taskBudget || 250000);
-    setView("form");
-    setAmount(initialAmount);
-    setAmountInput(formatMoney(initialAmount));
-    setDeliveryMinutes(25);
-    setDeliveryInput("۲۵");
-    setSelectedDeliveryPreset("fast");
-    setMessage(hasSubmitHandler ? "" : DEFAULT_MESSAGE);
-    setValidityDays(2);
-    setValidityInput("۲");
-    setAcceptedTerms(false);
-    setIsSubmitting(false);
-    setError("");
-    setResult(null);
-  }, [taskId, taskBudget, hasSubmitHandler]);
 
   useEffect(() => {
     if (!isOpen || !mounted) return;
@@ -295,6 +288,7 @@ export default function BidSubmissionFlow({
       const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
         'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
       );
+
       if (!focusable?.length) return;
 
       const first = focusable[0];
@@ -310,6 +304,7 @@ export default function BidSubmissionFlow({
     };
 
     document.addEventListener("keydown", handleKeyDown);
+
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", handleKeyDown);
@@ -318,8 +313,10 @@ export default function BidSubmissionFlow({
   }, [isOpen, mounted]);
 
   const budget = task?.budget ?? 250000;
-  const competitiveAmount = Math.round((budget * 1.32) / 10000) * 10000;
-  const specialAmount = Math.round((budget * 1.12) / 10000) * 10000;
+  const competitiveAmount =
+    Math.round((budget * 1.32) / 10000) * 10000;
+  const specialAmount =
+    Math.round((budget * 1.12) / 10000) * 10000;
   const platformFee = Math.round((amount * feePercent) / 100);
   const netAmount = Math.max(0, amount - platformFee);
   const orderCode = task ? normalizedOrderCode(task) : "VK-92810";
@@ -364,8 +361,10 @@ export default function BidSubmissionFlow({
 
   const updateDelivery = (nextValue: number) => {
     const safeValue = Math.max(5, Math.min(240, Math.round(nextValue)));
+
     setDeliveryMinutes(safeValue);
     setDeliveryInput(formatNumber(safeValue));
+
     setSelectedDeliveryPreset(
       safeValue <= 30
         ? "fast"
@@ -379,24 +378,41 @@ export default function BidSubmissionFlow({
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
     if (!task || submittingRef.current) return;
 
-    if (!Number.isSafeInteger(amount) || amount < 10000 || amount > 1000000000) {
+    if (
+      !Number.isSafeInteger(amount) ||
+      amount < 10000 ||
+      amount > 1000000000
+    ) {
       setError("مبلغ پیشنهاد باید حداقل ۱۰٬۰۰۰ تومان باشد.");
       return;
     }
-    if (!Number.isSafeInteger(deliveryMinutes) || deliveryMinutes < 5 || deliveryMinutes > 240) {
+
+    if (
+      !Number.isSafeInteger(deliveryMinutes) ||
+      deliveryMinutes < 5 ||
+      deliveryMinutes > 240
+    ) {
       setError("زمان تحویل باید بین ۵ تا ۲۴۰ دقیقه باشد.");
       return;
     }
+
     if (message.trim().length < 10) {
       setError("لطفاً توضیحات پیشنهاد را حداقل در ۱۰ کاراکتر بنویسید.");
       return;
     }
-    if (!Number.isSafeInteger(validityDays) || validityDays < 1 || validityDays > 30) {
+
+    if (
+      !Number.isSafeInteger(validityDays) ||
+      validityDays < 1 ||
+      validityDays > 30
+    ) {
       setError("اعتبار پیشنهاد باید بین ۱ تا ۳۰ روز باشد.");
       return;
     }
+
     if (!acceptedTerms) {
       setError(
         "برای ارسال پیشنهاد، پذیرش قوانین امانتداری و سلامت کالا الزامی است.",
@@ -426,7 +442,9 @@ export default function BidSubmissionFlow({
         : await saveDemoBid(draft, task);
 
       if (!submissionResult?.trackingCode) {
-        throw new Error("پاسخ ثبت پیشنهاد معتبر نیست؛ کد پیگیری دریافت نشد.");
+        throw new Error(
+          "پاسخ ثبت پیشنهاد معتبر نیست؛ کد پیگیری دریافت نشد.",
+        );
       }
 
       setResult(submissionResult);
@@ -498,9 +516,11 @@ export default function BidSubmissionFlow({
                   <Icon name="check" size={13} />
                 </span>
               </div>
+
               <h2 id="vaka-bid-modal-title" className={styles.formTitle}>
                 ثبت پیشنهاد: {task.title}
               </h2>
+
               <div className={styles.taskMeta}>
                 <span>
                   <Icon name="wallet" size={14} />
@@ -508,16 +528,23 @@ export default function BidSubmissionFlow({
                     بودجه: <strong>{formatMoney(budget)} تومان</strong>
                   </span>
                 </span>
+
                 <i aria-hidden="true">•</i>
+
                 <span>
                   <Icon name="pin" size={14} />
                   <span>{task.location || "سه‌راهی به سیدخندان"}</span>
                 </span>
+
                 <i aria-hidden="true">•</i>
+
                 <span>
                   <Icon name="basket" size={14} />
                   <span>
-                    سقف خرید: <strong>{formatMoney(task.purchaseCeiling ?? 180000)}</strong>
+                    سقف خرید:{" "}
+                    <strong>
+                      {formatMoney(task.purchaseCeiling ?? 180000)}
+                    </strong>
                   </span>
                 </span>
               </div>
@@ -544,23 +571,32 @@ export default function BidSubmissionFlow({
                     >
                       −
                     </button>
+
                     <label className={styles.stepperValue}>
                       <input
                         type="text"
                         inputMode="numeric"
                         aria-label="مبلغ پیشنهاد به تومان"
                         value={amountInput}
-                        onFocus={() => setAmountInput(formatMoney(amount))}
+                        onFocus={() =>
+                          setAmountInput(formatMoney(amount))
+                        }
                         onChange={(event) => {
-                          const localizedValue = toPersianDigits(event.target.value);
+                          const localizedValue = toPersianDigits(
+                            event.target.value,
+                          );
                           const next = parseNumericInput(localizedValue);
+
                           setAmount(next);
                           setAmountInput(localizedValue);
                         }}
-                        onBlur={() => setAmountInput(formatMoney(amount))}
+                        onBlur={() =>
+                          setAmountInput(formatMoney(amount))
+                        }
                       />
                       <span>تومان</span>
                     </label>
+
                     <button
                       type="button"
                       aria-label="افزایش مبلغ پیشنهاد"
@@ -575,7 +611,11 @@ export default function BidSubmissionFlow({
                       <button
                         key={preset.key}
                         type="button"
-                        className={amount === preset.value ? styles.presetActive : ""}
+                        className={
+                          amount === preset.value
+                            ? styles.presetActive
+                            : ""
+                        }
                         onClick={() => updateAmount(preset.value)}
                       >
                         {preset.label}
@@ -585,7 +625,9 @@ export default function BidSubmissionFlow({
                 </div>
 
                 <div className={styles.feeSummary}>
-                  <strong>خالص دریافتی: {formatMoney(netAmount)} تومان</strong>
+                  <strong>
+                    خالص دریافتی: {formatMoney(netAmount)} تومان
+                  </strong>
                   <span>
                     کارمزد پلتفرم و بیمه ({formatNumber(feePercent)}٪):
                     <b>− {formatMoney(platformFee)} تومان</b>
@@ -599,7 +641,9 @@ export default function BidSubmissionFlow({
               >
                 <div className={styles.sectionHeading}>
                   <span className={styles.stepNumber}>۲</span>
-                  <h3 id="bid-delivery-heading">زمان‌بندی و تعهد تحویل:</h3>
+                  <h3 id="bid-delivery-heading">
+                    زمان‌بندی و تعهد تحویل:
+                  </h3>
                 </div>
 
                 <div className={styles.requestedTime}>
@@ -615,32 +659,49 @@ export default function BidSubmissionFlow({
                     <button
                       type="button"
                       aria-label="کاهش زمان تحویل"
-                      onClick={() => updateDelivery(deliveryMinutes - 5)}
+                      onClick={() =>
+                        updateDelivery(deliveryMinutes - 5)
+                      }
                     >
                       −
                     </button>
+
                     <label className={styles.stepperValue}>
                       <input
                         type="text"
                         inputMode="numeric"
                         aria-label="زمان تحویل به دقیقه"
                         value={deliveryInput}
-                        onFocus={() => setDeliveryInput(formatNumber(deliveryMinutes))}
+                        onFocus={() =>
+                          setDeliveryInput(
+                            formatNumber(deliveryMinutes),
+                          )
+                        }
                         onChange={(event) => {
-                          const localizedValue = toPersianDigits(event.target.value);
+                          const localizedValue = toPersianDigits(
+                            event.target.value,
+                          );
                           const next = parseNumericInput(localizedValue);
+
                           setDeliveryMinutes(next);
                           setDeliveryInput(localizedValue);
                           setSelectedDeliveryPreset(null);
                         }}
-                        onBlur={() => setDeliveryInput(formatNumber(deliveryMinutes))}
+                        onBlur={() =>
+                          setDeliveryInput(
+                            formatNumber(deliveryMinutes),
+                          )
+                        }
                       />
                       <span>دقیقه</span>
                     </label>
+
                     <button
                       type="button"
                       aria-label="افزایش زمان تحویل"
-                      onClick={() => updateDelivery(deliveryMinutes + 5)}
+                      onClick={() =>
+                        updateDelivery(deliveryMinutes + 5)
+                      }
                     >
                       +
                     </button>
@@ -649,7 +710,11 @@ export default function BidSubmissionFlow({
                   <div className={styles.presetButtons}>
                     <button
                       type="button"
-                      className={selectedDeliveryPreset === "late" ? styles.presetActive : ""}
+                      className={
+                        selectedDeliveryPreset === "late"
+                          ? styles.presetActive
+                          : ""
+                      }
                       onClick={() => {
                         setSelectedDeliveryPreset("late");
                         setDeliveryMinutes(50);
@@ -658,20 +723,32 @@ export default function BidSubmissionFlow({
                     >
                       دیرتر (۵۰ د)
                     </button>
+
                     <button
                       type="button"
-                      className={selectedDeliveryPreset === "match" ? styles.presetActive : ""}
+                      className={
+                        selectedDeliveryPreset === "match"
+                          ? styles.presetActive
+                          : ""
+                      }
                       onClick={() => {
                         setSelectedDeliveryPreset("match");
                         setDeliveryMinutes(requestedMinutes);
-                        setDeliveryInput(formatNumber(requestedMinutes));
+                        setDeliveryInput(
+                          formatNumber(requestedMinutes),
+                        );
                       }}
                     >
                       مطابق کارفرما ({formatNumber(requestedMinutes)} د)
                     </button>
+
                     <button
                       type="button"
-                      className={selectedDeliveryPreset === "fast" ? styles.presetActive : ""}
+                      className={
+                        selectedDeliveryPreset === "fast"
+                          ? styles.presetActive
+                          : ""
+                      }
                       onClick={() => {
                         setSelectedDeliveryPreset("fast");
                         setDeliveryMinutes(30);
@@ -690,8 +767,11 @@ export default function BidSubmissionFlow({
               >
                 <div className={styles.sectionHeading}>
                   <span className={styles.stepNumber}>۳</span>
-                  <h3 id="bid-message-heading">پیام و توضیحات به کارفرما:</h3>
+                  <h3 id="bid-message-heading">
+                    پیام و توضیحات به کارفرما:
+                  </h3>
                 </div>
+
                 <textarea
                   className={styles.messageInput}
                   value={message}
@@ -699,6 +779,7 @@ export default function BidSubmissionFlow({
                   maxLength={500}
                   aria-label="پیام و توضیحات به کارفرما"
                 />
+
                 <div className={styles.characterCount}>
                   {formatNumber(message.length)} کاراکتر
                 </div>
@@ -709,22 +790,33 @@ export default function BidSubmissionFlow({
                 aria-labelledby="bid-validity-heading"
               >
                 <span className={styles.validityDefault}>
-                  {formatNumber(validityDays)} روز {validityDays === 2 ? "(پیش‌فرض)" : ""}
+                  {formatNumber(validityDays)} روز{" "}
+                  {validityDays === 2 ? "(پیش‌فرض)" : ""}
                 </span>
+
                 <div className={styles.validityControl}>
-                  <label htmlFor="vaka-bid-validity" id="bid-validity-heading">
+                  <label
+                    htmlFor="vaka-bid-validity"
+                    id="bid-validity-heading"
+                  >
                     <span className={styles.stepNumber}>۴</span>
                     اعتبار پیشنهاد:
                   </label>
+
                   <input
                     id="vaka-bid-validity"
                     type="text"
                     inputMode="numeric"
                     value={validityInput}
-                    onFocus={() => setValidityInput(formatNumber(validityDays))}
+                    onFocus={() =>
+                      setValidityInput(formatNumber(validityDays))
+                    }
                     onChange={(event) => {
-                      const localizedValue = toPersianDigits(event.target.value);
+                      const localizedValue = toPersianDigits(
+                        event.target.value,
+                      );
                       const next = parseNumericInput(localizedValue);
+
                       setValidityDays(next);
                       setValidityInput(localizedValue);
                     }}
@@ -733,11 +825,14 @@ export default function BidSubmissionFlow({
                         setValidityDays(2);
                         setValidityInput("۲");
                       } else {
-                        setValidityInput(formatNumber(validityDays));
+                        setValidityInput(
+                          formatNumber(validityDays),
+                        );
                       }
                     }}
                     aria-label="اعتبار پیشنهاد به روز"
                   />
+
                   <span>روز</span>
                 </div>
               </section>
@@ -754,12 +849,20 @@ export default function BidSubmissionFlow({
                 <input
                   type="checkbox"
                   checked={acceptedTerms}
-                  onChange={(event) => setAcceptedTerms(event.target.checked)}
+                  onChange={(event) =>
+                    setAcceptedTerms(event.target.checked)
+                  }
                 />
+
                 <span className={styles.customCheckbox}>
-                  {acceptedTerms ? <Icon name="check" size={12} /> : null}
+                  {acceptedTerms ? (
+                    <Icon name="check" size={12} />
+                  ) : null}
                 </span>
-                <span>قوانین امانتداری واکا و سلامت کالا را تضمین و می‌پذیرم.</span>
+
+                <span>
+                  قوانین امانتداری واکا و سلامت کالا را تضمین و می‌پذیرم.
+                </span>
               </label>
 
               <div className={styles.formActions}>
@@ -768,9 +871,12 @@ export default function BidSubmissionFlow({
                   className={styles.primaryButton}
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? "در حال ثبت..." : "ثبت و ارسال پیشنهاد"}
+                  {isSubmitting
+                    ? "در حال ثبت..."
+                    : "ثبت و ارسال پیشنهاد"}
                   <Icon name="arrow" size={15} />
                 </button>
+
                 <button
                   type="button"
                   className={styles.secondaryButton}
@@ -794,6 +900,7 @@ export default function BidSubmissionFlow({
         >
           <header className={styles.successHeader}>
             {closeButton}
+
             <div className={styles.successHeaderMeta}>
               <span className={styles.successBadge}>
                 ثبت موفقیت‌آمیز
@@ -801,6 +908,7 @@ export default function BidSubmissionFlow({
                   <Icon name="check" size={12} />
                 </span>
               </span>
+
               <div className={styles.trackingCode}>
                 <span>کد پیگیری:</span>
                 <b dir="ltr">{trackingCode}</b>
@@ -811,7 +919,13 @@ export default function BidSubmissionFlow({
           <div className={styles.successBody}>
             <div className={styles.successIntro}>
               <div className={styles.successSeal}>
-                <svg viewBox="0 0 32 32" width="30" height="30" fill="none" aria-hidden="true">
+                <svg
+                  viewBox="0 0 32 32"
+                  width="30"
+                  height="30"
+                  fill="none"
+                  aria-hidden="true"
+                >
                   <path
                     d="m16 2.5 3.4 2.2 4-.2 1.7 3.6 3.5 1.9-.7 4.1 1.6 3.8-2.8 3.1-.4 4.1-4 1.1-2.3 3.4-4-1.2-4 1.2-2.3-3.4-4-1.1-.4-4.1-2.8-3.1 1.6-3.8-.7-4.1 3.5-1.9 1.7-3.6 4 .2L16 2.5Z"
                     stroke="currentColor"
@@ -827,15 +941,20 @@ export default function BidSubmissionFlow({
                   />
                 </svg>
               </div>
+
               <h2 id="vaka-bid-success-title">
                 {result?.demo
                   ? "پیشنهاد شما با موفقیت ثبت شد!"
                   : "پیشنهاد شما با موفقیت برای کارفرما ارسال شد!"}
               </h2>
+
               <div className={styles.statusPill}>
                 <span className={styles.statusDot} />
-                وضعیت: {result?.statusText || "در انتظار بررسی و تأیید کارفرما"}
+                وضعیت:{" "}
+                {result?.statusText ||
+                  "در انتظار بررسی و تأیید کارفرما"}
               </div>
+
               {result?.demo ? (
                 <p className={styles.demoNotice}>
                   نسخه نمایشی: پیشنهاد در مرورگر ذخیره شده و هنوز به سرور یا کارفرما ارسال نشده است.
@@ -849,12 +968,16 @@ export default function BidSubmissionFlow({
                   <span className={styles.summaryIcon}>
                     <Icon name="receipt" size={18} />
                   </span>
+
                   <div>
                     <span>تسک انتخابی</span>
                     <strong>{task.title}</strong>
                   </div>
                 </div>
-                <span className={styles.summaryOrder}>سفارش #{orderCode}</span>
+
+                <span className={styles.summaryOrder}>
+                  سفارش #{orderCode}
+                </span>
               </div>
 
               <div className={styles.summaryTiles}>
@@ -863,14 +986,20 @@ export default function BidSubmissionFlow({
                     <Icon name="wallet" size={15} />
                     مبلغ ثبت‌شده شما:
                   </div>
+
                   <strong>{formatMoney(amount)} تومان</strong>
-                  <span>(خالص دریافتی: {formatMoney(netAmount)} ت)</span>
+
+                  <span>
+                    (خالص دریافتی: {formatMoney(netAmount)} ت)
+                  </span>
                 </div>
+
                 <div className={styles.summaryTile}>
                   <div className={styles.summaryTileLabel}>
                     <Icon name="bolt" size={15} />
                     زمان و تحویل:
                   </div>
+
                   <strong>{deliveryLabel}</strong>
                 </div>
               </div>
@@ -886,6 +1015,7 @@ export default function BidSubmissionFlow({
               پیگیری در تسک‌های من
               <span aria-hidden="true">◉</span>
             </button>
+
             <button
               type="button"
               className={styles.browseButton}
@@ -901,4 +1031,23 @@ export default function BidSubmissionFlow({
   );
 
   return createPortal(modal, document.body);
+}
+
+export default function BidSubmissionFlow(
+  props: BidSubmissionFlowProps,
+) {
+  if (!props.task) return null;
+
+  const componentKey = [
+    props.task.id,
+    props.task.budget,
+    Boolean(props.onSubmit),
+  ].join("-");
+
+  return (
+    <BidSubmissionFlowContent
+      key={componentKey}
+      {...props}
+    />
+  );
 }

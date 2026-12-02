@@ -76,8 +76,8 @@ function formatEmployerWage(bid: WorkerBidApi, task: DiscoverableTaskApi | undef
   return `${formatNumber(amount)} ${currency}`.trim();
 }
 
-function canManageBid(bid: WorkerBidApi, task: DiscoverableTaskApi | undefined, now = Date.now()) {
-  return bid.status === "ACTIVE" && task?.status === "OPEN" &&
+function canManageBid(bid: WorkerBidApi, task: DiscoverableTaskApi | undefined, now: number) {
+  return now > 0 && bid.status === "ACTIVE" && task?.status === "OPEN" &&
     new Date(task.proposal_deadline_at).getTime() > now &&
     (!bid.expires_at || new Date(bid.expires_at).getTime() > now);
 }
@@ -129,9 +129,10 @@ export default function MyBidsPage() {
   const [actionError, setActionError] = useState("");
   const [actionBusy, setActionBusy] = useState(false);
   const actionLock = useRef(false);
-  const [clock, setClock] = useState(() => Date.now());
+  const [clock, setClock] = useState(0);
 
   useEffect(() => {
+    setClock(Date.now());
     const timer = window.setInterval(() => setClock(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, []);
@@ -245,7 +246,7 @@ export default function MyBidsPage() {
   ];
 
   function openBidAction(bid: WorkerBidApi, kind: BidAction["kind"]) {
-    if (actionLock.current || !canManageBid(bid, taskDetails[bid.task_id])) return;
+    if (actionLock.current || !canManageBid(bid, taskDetails[bid.task_id], Date.now())) return;
     setActionError("");
     setEditFields({
       wage: String(bid.proposed_wage_amount),
@@ -272,7 +273,7 @@ export default function MyBidsPage() {
 
   async function confirmBidAction() {
     if (!bidAction || !actionBid || actionLock.current) return;
-    if (!canManageBid(actionBid, actionTask)) {
+    if (!canManageBid(actionBid, actionTask, Date.now())) {
       setActionError("مهلت یا وضعیت پیشنهاد تغییر کرده است و امکان تغییر آن وجود ندارد.");
       return;
     }

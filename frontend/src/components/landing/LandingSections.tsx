@@ -567,10 +567,10 @@ export function Journey() {
                   src="/images/landing/journey-worker.webp"
                 />
                 <Artwork
-                  alt="کارفرما در واکا"
+                  alt="کارفرما با تبلتی که لوگوی واکا روی آن است"
                   className="flow-person person-connect-two"
                   loading="lazy"
-                  src="/images/landing/category-parcel.webp"
+                  src="/images/landing/journey-client.webp"
                 />
                 <div className="flow-ui-card success-ui">
                   <span className="success-check">✓</span>

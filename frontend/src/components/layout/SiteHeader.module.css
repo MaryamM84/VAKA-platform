@@ -9,6 +9,11 @@
   background: linear-gradient(90deg, #f2f8f6 0%, #eff8f5 55%, #e9f6f2 100%);
 }
 
+.landingHeader {
+  position: fixed;
+  inset: 0 0 auto;
+}
+
 .decorMint,
 .decorPeach,
 .decorDot {

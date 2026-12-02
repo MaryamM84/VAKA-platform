@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  devIndicators: { position: "bottom-right" },
   redirects() {
     return ["%20", "%C2%A0"].map((space) => ({
       source: `/profile/skills${space}`,

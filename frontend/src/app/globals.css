@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource-variable/vazirmatn";
 
 :root {
   color-scheme: light;

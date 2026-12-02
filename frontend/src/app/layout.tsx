@@ -1,15 +1,8 @@
-
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Vazirmatn } from "next/font/google";
 import "./globals.css";
 import { AdminAccessProvider } from "@/components/admin/AdminAccess";
 import SiteHeaderGate from "@/components/layout/SiteHeaderGate";
-
-const vazirmatn = Vazirmatn({
-  subsets: ["arabic", "latin"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "واکا | VAKA",
@@ -23,13 +16,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fa" dir="rtl">
-      <body className={`${vazirmatn.className} antialiased`}>
+      <body className="font-vazirmatn antialiased">
         <AdminAccessProvider>
-        <Suspense fallback={null}>
-          <SiteHeaderGate />
-        </Suspense>
-
-        {children}
+          <Suspense fallback={null}>
+            <SiteHeaderGate />
+          </Suspense>
+          {children}
         </AdminAccessProvider>
       </body>
     </html>

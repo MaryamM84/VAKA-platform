@@ -4,6 +4,8 @@ export interface WorkerBidApi {
   bid_id: string;
   task_id: string;
   task_title?: string;
+  task_wage_budget_amount?: number;
+  task_currency_code?: string;
   executor_profile_id: string;
   proposed_wage_amount: number;
   proposed_duration_minutes: number;

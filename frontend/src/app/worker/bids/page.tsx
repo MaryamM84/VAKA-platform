@@ -60,23 +60,20 @@ function formatDuration(minutes: number) {
   return `${formatNumber(minutes)} دقیقه`;
 }
 
-function formatEmployerWage(task: DiscoverableTaskApi | undefined) {
-  if (!task || !Number.isFinite(task.wage_budget_amount)) {
-    return "در دسترس نیست";
-  }
+function formatEmployerWage(bid: WorkerBidApi, task: DiscoverableTaskApi | undefined) {
+  // The bid API retains the task budget even after discovery stops exposing the task.
+  const amount = bid.task_wage_budget_amount ?? task?.wage_budget_amount;
+  if (typeof amount !== "number" || !Number.isFinite(amount)) return null;
 
   const currencyLabels: Record<string, string> = {
     IRR: "ریال",
     IRT: "تومان",
     TOMAN: "تومان",
   };
+  const code = bid.task_currency_code || task?.currency_code || "";
+  const currency = currencyLabels[code.toUpperCase()] ?? code;
 
-  const currency =
-    currencyLabels[task.currency_code?.toUpperCase()] ??
-    task.currency_code ??
-    "";
-
-  return `${formatNumber(task.wage_budget_amount)} ${currency}`.trim();
+  return `${formatNumber(amount)} ${currency}`.trim();
 }
 
 function canManageBid(bid: WorkerBidApi, task: DiscoverableTaskApi | undefined, now = Date.now()) {
@@ -124,7 +121,6 @@ export default function MyBidsPage() {
   const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [actionNotices, setActionNotices] = useState<
     Record<string, string>
   >({});
@@ -364,10 +360,6 @@ export default function MyBidsPage() {
     }
   }
 
-  const selectedTask = selectedTaskId
-    ? taskDetails[selectedTaskId]
-    : undefined;
-
   return (
     <DashboardLayout
       title="پیشنهادهای ارسالی من"
@@ -464,6 +456,7 @@ export default function MyBidsPage() {
               visibleBids.map((bid) => {
                 const filterStatus = getFilterStatus(bid.status);
                 const task = taskDetails[bid.task_id];
+                const employerWage = formatEmployerWage(bid, task);
 
                 return (
                   <article className={styles.bidCard} key={bid.bid_id}>
@@ -491,10 +484,12 @@ export default function MyBidsPage() {
                     )}
 
                     <div className={styles.bidMeta}>
-                      <div>
-                        <span>مبلغ پیشنهادی کارفرما:</span>
-                        <strong>{formatEmployerWage(task)}</strong>
-                      </div>
+                      {employerWage !== null && (
+                        <div>
+                          <span>مبلغ اعلامی کارفرما:</span>
+                          <strong>{employerWage}</strong>
+                        </div>
+                      )}
 
                       <div>
                         <span>مبلغ پیشنهاد شما:</span>
@@ -514,42 +509,36 @@ export default function MyBidsPage() {
                       </div>
                     </div>
 
-                    <div className={styles.bidActions}>
-                      <button
-                        type="button"
-                        className={styles.detailsButton}
-                        onClick={() => setSelectedTaskId(bid.task_id)}
-                      >
-                        مشاهده جزئیات
-                      </button>
-
-                      {bid.status === "ACCEPTED" && (
-                        <Link
-                          className="vaka-secondary-button"
-                          href={`/user/tasks/${encodeURIComponent(bid.task_id)}`}
-                        >
-                          پیگیری مأموریت
-                        </Link>
-                      )}
-                      {canManageBid(bid, task, clock) && (
-                        <>
-                          <button
-                            type="button"
-                            className={styles.editBidButton}
-                            onClick={() => openBidAction(bid, "edit")}
+                    {(bid.status === "ACCEPTED" || canManageBid(bid, task, clock)) && (
+                      <div className={styles.bidActions}>
+                        {bid.status === "ACCEPTED" && (
+                          <Link
+                            className="vaka-secondary-button"
+                            href={`/user/tasks/${encodeURIComponent(bid.task_id)}`}
                           >
-                            ویرایش پیشنهاد
-                          </button>
-                          <button
-                            type="button"
-                            className={styles.withdrawButton}
-                            onClick={() => openBidAction(bid, "delete")}
-                          >
-                            حذف پیشنهاد
-                          </button>
-                        </>
-                      )}
-                    </div>
+                            پیگیری مأموریت
+                          </Link>
+                        )}
+                        {canManageBid(bid, task, clock) && (
+                          <>
+                            <button
+                              type="button"
+                              className={styles.editBidButton}
+                              onClick={() => openBidAction(bid, "edit")}
+                            >
+                              ویرایش پیشنهاد
+                            </button>
+                            <button
+                              type="button"
+                              className={styles.withdrawButton}
+                              onClick={() => openBidAction(bid, "delete")}
+                            >
+                              حذف پیشنهاد
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    )}
 
                     {actionNotices[bid.bid_id] && (
                       <p className={styles.actionNotice} role="status">
@@ -609,89 +598,6 @@ export default function MyBidsPage() {
         </section>
       </section>
 
-      {selectedTaskId && (
-        <div
-          className={styles.modalOverlay}
-          onClick={() => setSelectedTaskId(null)}
-          role="presentation"
-        >
-          <section
-            className={styles.detailsModal}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="task-details-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className={styles.modalHeader}>
-              <h2 id="task-details-title">جزئیات کار</h2>
-              <button
-                type="button"
-                onClick={() => setSelectedTaskId(null)}
-                aria-label="بستن"
-              >
-                ×
-              </button>
-            </div>
-
-            {selectedTask ? (
-              <>
-                <h3>{selectedTask.title}</h3>
-
-                <p className={styles.modalDescription}>
-                  {selectedTask.description || "توضیحی برای این کار ثبت نشده است."}
-                </p>
-
-                <div className={styles.modalMeta}>
-                  <div>
-                    <span>دسته‌بندی:</span>
-                    <strong>{selectedTask.category_name || "—"}</strong>
-                  </div>
-
-                  <div>
-                    <span>مبلغ پیشنهادی کارفرما:</span>
-                    <strong>{formatEmployerWage(selectedTask)}</strong>
-                  </div>
-
-                  <div>
-                    <span>زمان تخمینی انجام:</span>
-                    <strong>
-                      {formatDuration(selectedTask.estimated_duration_minutes)}
-                    </strong>
-                  </div>
-
-                  <div>
-                    <span>مهلت ارسال پیشنهاد:</span>
-                    <strong>
-                      {selectedTask.proposal_deadline_at
-                        ? formatDate(selectedTask.proposal_deadline_at)
-                        : "—"}
-                    </strong>
-                  </div>
-                </div>
-
-                {selectedTask.delivery_criteria && (
-                  <div className={styles.deliveryCriteria}>
-                    <strong>معیارهای تحویل:</strong>
-                    <p>{selectedTask.delivery_criteria}</p>
-                  </div>
-                )}
-              </>
-            ) : (
-              <p className={styles.modalUnavailable}>
-                جزئیات این کار از طریق API در دسترس نیست.
-              </p>
-            )}
-
-            <button
-              type="button"
-              className={styles.modalCloseButton}
-              onClick={() => setSelectedTaskId(null)}
-            >
-              بستن
-            </button>
-          </section>
-        </div>
-      )}
       {bidAction && actionBid && (
         <div className={styles.modalOverlay} onMouseDown={(event) => {
           if (event.target === event.currentTarget) closeBidAction();

@@ -91,6 +91,9 @@ class BidReadSerializer(serializers.ModelSerializer):
     task_currency_code = serializers.CharField(
         source="task.currency_code", read_only=True
     )
+    task_wage_budget_amount = serializers.IntegerField(
+        source="task.wage_budget_amount", read_only=True
+    )
 
     executor_profile_id = serializers.UUIDField(read_only=True)
 
@@ -103,6 +106,7 @@ class BidReadSerializer(serializers.ModelSerializer):
             "task_title",
             "employer_name",
             "task_currency_code",
+            "task_wage_budget_amount",
             "executor_profile_id",
             "proposed_wage_amount",
             "proposed_duration_minutes",

@@ -4,7 +4,7 @@ WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm ci --registry=https://registry.npmmirror.com --fetch-retries=5 --fetch-timeout=120000
+RUN npm ci --registry=https://registry.npmjs.org --fetch-retries=5 --fetch-timeout=120000
 
 COPY . .
 

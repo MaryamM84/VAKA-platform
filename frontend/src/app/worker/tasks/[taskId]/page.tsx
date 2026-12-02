@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useState} from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import {useParams} from "next/navigation";
 import DashboardLayout from "@/components/layout/dashboard/DashboardLayout";
@@ -9,7 +9,18 @@ import styles from "@/components/employer-workflow/Workflow.module.css";
 import {getExecutorTask,getPrivateDetails,getExecutorReports,getDelivery,startTask,reportProgress,submitDelivery,type ExecutorTask,type PrivateDetails,type Delivery} from "@/lib/executor-api";
 import type {ProgressReport} from "@/lib/employer-api";
 import {ApiRequestError} from "@/lib/task-api";
-export default function Page(){const {taskId}=useParams<{taskId:string}>();return <Workspace key={taskId} id={taskId}/>;}
+export default function Page() {
+  return (
+    <Suspense fallback={<p>در حال بارگذاری...</p>}>
+      <PageContent />
+    </Suspense>
+  );
+}
+
+function PageContent() {
+  const { taskId } = useParams<{ taskId: string }>();
+  return <Workspace key={taskId} id={taskId} />;
+}
 const msg=(e:unknown)=>e instanceof Error?e.message:"درخواست ناموفق بود.";
 function Workspace({id}:{id:string}){
  const [task,setTask]=useState<ExecutorTask|null>(null),[reports,setReports]=useState<ProgressReport[]|null>(null),[privateInfo,setPrivate]=useState<PrivateDetails|null>(null),[delivery,setDelivery]=useState<Delivery|null>(null),[error,setError]=useState(""),[busy,setBusy]=useState(false),[retry,setRetry]=useState(0),[percent,setPercent]=useState<25|50|75|100>(25),[description,setDescription]=useState(""),[onSchedule,setOnSchedule]=useState(true),[summary,setSummary]=useState(""),[urls,setUrls]=useState("");

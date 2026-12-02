@@ -21,6 +21,7 @@ import {
   formatNumber,
   getMatchResult,
   sampleOrders,
+  sampleOrderTaskId,
   type Audience,
   type Category,
   type OrderFilter,
@@ -39,7 +40,6 @@ export default function LandingPage() {
   const [audience, setAudience] = useState<Audience>("candidate");
   const [filter, setFilter] = useState<OrderFilter>("all");
   const [query, setQuery] = useState("");
-  const [activeOrder, setActiveOrder] = useState<SampleOrder | null>(null);
   const [message, setMessage] = useState("");
   const [helpOpen, setHelpOpen] = useState(false);
   const [step, setStep] = useState(0);
@@ -146,13 +146,7 @@ export default function LandingPage() {
           countLabel={`${formatNumber(orders.length)} سفارش از ${formatNumber(sampleOrders.length)} سفارش نمونه نمایش داده می‌شود`}
         >
           {orders.length ? (
-            orders.map((order) => (
-              <OrderCard
-                key={order.id}
-                order={order}
-                onOpen={() => setActiveOrder(order)}
-              />
-            ))
+            orders.map((order) => <OrderCard key={order.id} order={order} />)
           ) : (
             <div className="jobs-empty">
               سفارشی با این مشخصات پیدا نشد. فیلترها را تغییر بده یا عبارت دیگری
@@ -217,23 +211,11 @@ export default function LandingPage() {
         helpOpen={helpOpen}
         onHelpToggle={() => setHelpOpen(!helpOpen)}
       />
-      {activeOrder && (
-        <OrderPreview
-          order={activeOrder}
-          onClose={() => setActiveOrder(null)}
-        />
-      )}
     </div>
   );
 }
 
-function OrderCard({
-  order,
-  onOpen,
-}: {
-  order: SampleOrder;
-  onOpen: () => void;
-}) {
+function OrderCard({ order }: { order: SampleOrder }) {
   return (
     <article className="job-card">
       <div className="job-card-top">
@@ -251,86 +233,13 @@ function OrderCard({
       </div>
       <div className="job-card-bottom">
         <span className="job-salary">{order.price}</span>
-        <button type="button" className="job-detail" onClick={onOpen}>
-          جزئیات سفارش <b>←</b>
-        </button>
-      </div>
-    </article>
-  );
-}
-
-function OrderPreview({
-  order,
-  onClose,
-}: {
-  order: SampleOrder;
-  onClose: () => void;
-}) {
-  const closeButton = useRef<HTMLButtonElement>(null);
-  const applyLink = useRef<HTMLAnchorElement>(null);
-
-  useEffect(() => {
-    const previousFocus = document.activeElement;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    closeButton.current?.focus();
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected)
-        previousFocus.focus();
-    };
-  }, []);
-
-  return (
-    <div
-      className="modal-backdrop open"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <div
-        className="modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="landing-order-title"
-        onKeyDown={(event) => {
-          if (event.key === "Escape") onClose();
-          if (event.key !== "Tab") return;
-          event.preventDefault();
-          if (document.activeElement === closeButton.current)
-            applyLink.current?.focus();
-          else closeButton.current?.focus();
-        }}
-      >
-        <button
-          ref={closeButton}
-          className="modal-close"
-          type="button"
-          aria-label="بستن"
-          onClick={onClose}
-        >
-          ×
-        </button>
-        <span className="eyebrow">جزئیات فرصت شغلی</span>
-        <h3 id="landing-order-title">{order.title}</h3>
-        <p>{order.company}</p>
-        <div className="modal-meta">
-          <span>{order.label}</span>
-          <span>{order.duration}</span>
-          <span>{order.mode}</span>
-          <span>{order.city}</span>
-          <span>{order.price}</span>
-        </div>
-        <p>{order.description}</p>
         <Link
-          ref={applyLink}
-          className="btn btn-primary"
-          href="/marketplace"
-          onClick={onClose}
+          className="job-detail"
+          href={`/marketplace/tasks/${sampleOrderTaskId(order.id)}`}
         >
-          علاقه‌مندم به این فرصت <span>←</span>
+          جزئیات سفارش <b>←</b>
         </Link>
       </div>
-    </div>
+    </article>
   );
 }

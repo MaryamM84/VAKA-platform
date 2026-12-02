@@ -62,7 +62,6 @@ export function Hero({ audience, onAudienceChange }: HeroProps) {
     <section className="hero cinematic-frame" id="home">
       <div className="container hero-grid">
         <div className="hero-copy">
-          <span className="eyebrow">یک مسیر تازه برای رشد حرفه‌ای</span>
           <div
             aria-label="انتخاب مسیر کاربر"
             className="audience-switch"
@@ -353,9 +352,6 @@ export function Journey() {
         <div className="flow-backdrop-shape shape-two"></div>
         <div className="container flow-shell">
           <div className="flow-top">
-            <span className="eyebrow flow-eyebrow">
-              VAKA · FROM SKILL TO OPPORTUNITY
-            </span>
             <h2>
               یک مسیر زنده، از <span>توانایی تا فرصت</span>
             </h2>

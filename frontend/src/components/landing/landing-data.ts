@@ -63,6 +63,10 @@ export type SampleOrder = {
 
 const artworkPath = "/images/landing";
 
+export function sampleOrderTaskId(orderId: SampleOrder["id"]) {
+  return `sample-${orderId}`;
+}
+
 export const sampleOrders: readonly SampleOrder[] = [
   {
     id: 1,

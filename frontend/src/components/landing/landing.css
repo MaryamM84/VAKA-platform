@@ -1221,7 +1221,8 @@ html.vaka-landing-active {
   color: var(--muted);
   margin-top: 4px;
 }
-:where(.vaka-landing) .testimonials-section {
+:where(.vaka-landing) .section.testimonials-section {
+  padding-block: clamp(32px, 3vw, 44px);
   overflow: hidden;
   background: linear-gradient(180deg, rgba(234, 245, 241, 0.6), transparent);
 }
@@ -2631,7 +2632,6 @@ html.vaka-landing-active {
 :where(.vaka-landing) .match-section {
   padding: 86px 0;
 }
-:where(.vaka-landing) .testimonials-section,
 :where(.vaka-landing) .faq-section {
   padding: 78px 0;
 }
@@ -2711,7 +2711,7 @@ html.vaka-landing-active {
 :where(.vaka-landing) .flow-top h2 {
   font-size: clamp(27px, 3.2vw, 43px);
   line-height: 1.35;
-  margin: 10px 0 0;
+  margin: 0;
   letter-spacing: -1.2px;
 }
 :where(.vaka-landing) .flow-top h2 span {
@@ -2723,10 +2723,6 @@ html.vaka-landing-active {
   color: #687a74;
   font-size: 12px;
   line-height: 2;
-}
-:where(.vaka-landing) .flow-eyebrow {
-  font-size: 10px;
-  letter-spacing: 0.5px;
 }
 :where(.vaka-landing) .flow-body {
   display: grid;

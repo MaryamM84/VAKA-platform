@@ -3137,8 +3137,9 @@ html.vaka-landing-active {
   animation: vaka-landing-flowNoteFloat 4s ease-in-out infinite;
 }
 :where(.vaka-landing) .note-profile {
-  left: 8%;
-  top: 19%;
+  --flow-note-lift: -12px;
+  left: -18px;
+  top: 6%;
   background: #fff;
   color: var(--pine);
 }
@@ -3271,7 +3272,7 @@ html.vaka-landing-active {
     translate: 0 0;
   }
   50% {
-    translate: 0 -8px;
+    translate: 0 var(--flow-note-lift, -8px);
   }
 }
 :where(.vaka-landing) .vaka-cursor {
@@ -3565,8 +3566,8 @@ html.vaka-landing-active {
     padding: 7px 9px;
   }
   :where(.vaka-landing) .note-profile {
-    left: 2%;
-    top: 12%;
+    left: 0;
+    top: 5%;
   }
   :where(.vaka-landing) .note-job {
     left: 1%;

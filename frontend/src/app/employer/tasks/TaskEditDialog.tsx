@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getTaskCategories, type TaskCategory } from "@/lib/task-api";
 import type { EmployerTaskApi, EmployerTaskUpdate } from "@/lib/employer-api";
-import styles from "./MyTasks.module.css";
+import styles from "./TaskEditDialog.module.css";
 import TaskLocationEditor, { initialLocations, buildLocations } from "./TaskLocationEditor";
 
 type Props = {
@@ -42,8 +42,8 @@ function initialValues(task: EmployerTaskApi) {
 }
 
 type Values = ReturnType<typeof initialValues>;
-const inputClass = "w-full rounded-xl border border-[var(--vaka-border)] bg-[var(--vaka-surface)] px-3 py-2 text-sm text-[var(--vaka-text)]";
-const labelClass = "grid gap-1 text-sm font-medium text-[var(--vaka-text)]";
+const inputClass = styles.input;
+const labelClass = styles.label;
 const textFields = ["title", "description", "delivery_criteria"] as const;
 const dateFields = [
   ["proposal_deadline_at", "مهلت دریافت پیشنهادها"],
@@ -171,82 +171,113 @@ export default function TaskEditDialog({ task, busy, error, onClose, onSave }: P
       dir="rtl"
       aria-labelledby="task-edit-title"
       onCancel={(event) => { event.preventDefault(); if (!busy) onClose(); }}
-      className="fixed inset-0 m-auto max-h-[90vh] w-[min(94vw,640px)] overflow-y-auto rounded-3xl border border-[var(--vaka-border)] bg-[var(--vaka-surface)] p-5 text-[var(--vaka-text)] shadow-xl backdrop:bg-black/50 sm:p-7"
+      className={styles.dialog}
     >
-      <h2 id="task-edit-title" className="mb-4 text-lg font-bold">ویرایش کار</h2>
-      <form onSubmit={submit}>
-        <fieldset disabled={busy} className="grid gap-4 disabled:opacity-70">
-          <label className={labelClass}>
-            عنوان کار
-            <input autoFocus className={inputClass} value={values.title} maxLength={180} onChange={(event) => change("title", event.target.value)} />
-          </label>
-          <label className={labelClass}>
-            شرح کار
-            <textarea className={inputClass} rows={4} value={values.description} onChange={(event) => change("description", event.target.value)} />
-          </label>
-          <label className={labelClass}>
-            معیارهای تحویل
-            <textarea className={inputClass} rows={3} value={values.delivery_criteria} onChange={(event) => change("delivery_criteria", event.target.value)} />
-          </label>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className={labelClass}>
-              دسته‌بندی
-              <select className={inputClass} value={values.category_id} onChange={(event) => change("category_id", event.target.value)}>
-                {!categories.some((category) => category.category_id === task.category_id) && (
-                  <option value={task.category_id}>{task.category_name}</option>
-                )}
-                {categories.map((category) => <option key={category.category_id} value={category.category_id}>{category.name}</option>)}
-              </select>
-              {categoryError && <span className="text-xs">دریافت دسته‌بندی‌ها ناموفق بود؛ دسته‌بندی فعلی حفظ می‌شود.</span>}
-            </label>
-            <label className={labelClass}>
-              فوریت
-              <select className={inputClass} value={values.urgency} onChange={(event) => change("urgency", event.target.value as Values["urgency"])}>
-                {!original.urgency && <option value="" disabled>انتخاب کنید</option>}
-                <option value="LOW">کم</option>
-                <option value="NORMAL">عادی</option>
-                <option value="HIGH">زیاد</option>
-                <option value="URGENT">فوری</option>
-              </select>
-            </label>
-            <label className={labelClass}>
-              مدت انجام (دقیقه)
-              <input className={inputClass} type="number" min={1} max={300} step={1} value={values.estimated_duration_minutes} onChange={(event) => change("estimated_duration_minutes", event.target.value)} />
-            </label>
-            <label className={labelClass}>
-              دستمزد ({currency})
-              <input className={inputClass} inputMode="decimal" value={values.wage_budget_amount} onChange={(event) => change("wage_budget_amount", event.target.value)} />
-            </label>
-            <label className={labelClass}>
-              سقف هزینه خرید ({currency}، اختیاری)
-              <input className={inputClass} inputMode="decimal" value={values.item_cost_cap_amount} onChange={(event) => change("item_cost_cap_amount", event.target.value)} />
-            </label>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={values.receipt_required} onChange={(event) => change("receipt_required", event.target.checked)} />
-              نیاز به فاکتور
-            </label>
-            {dateFields.map(([field, label]) => (
-              <label className={labelClass} key={field}>
-                {label}
-                <input className={inputClass} type="datetime-local" dir="ltr" value={values[field]} onChange={(event) => change(field, event.target.value)} />
-              </label>
-            ))}
+      <header className={styles.header}>
+        <div className={styles.heading}>
+          <span className={styles.headingIcon} aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m16 4 4 4M4 20l4.5-1 12-12a2.8 2.8 0 0 0-4-4l-12 12L4 20Z" /></svg>
+          </span>
+          <div>
+            <h2 id="task-edit-title">ویرایش کار</h2>
+            <p>اطلاعات کار را بررسی و تغییرات را ذخیره کنید.</p>
           </div>
-          <TaskLocationEditor
-            task={task}
-            enabled={changeLocation}
-            onEnabledChange={setChangeLocation}
-            points={locations}
-            onChange={setLocations}
-            busy={busy}
-          />
-          <p className="text-xs text-[var(--vaka-text-muted)]">تاریخ‌ها بر اساس ساعت محلی دستگاه نمایش داده می‌شوند. مهارت‌های قبلی بدون تغییر باقی می‌مانند.</p>
-        </fieldset>
-        {(validationError || error) && <p role="alert" className="my-3 text-sm text-[var(--vaka-danger)]">{validationError || error}</p>}
-        <div className={`${styles.modalActions} mt-5`}>
-          <button type="button" className={styles.keepTaskButton} disabled={busy} onClick={onClose}>انصراف</button>
-          <button type="submit" disabled={busy} className="flex-1 rounded-xl bg-[var(--vaka-primary)] px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{busy ? "در حال ذخیره..." : "ذخیره تغییرات"}</button>
         </div>
+        <button type="button" className={styles.close} aria-label="بستن پنجره ویرایش" onClick={onClose} disabled={busy}>×</button>
+      </header>
+      <form onSubmit={submit} className={styles.form}>
+        <div className={styles.body}>
+          <fieldset disabled={busy} className={styles.fields}>
+            <section className={styles.section} aria-labelledby="edit-basic-heading">
+              <h3 id="edit-basic-heading">اطلاعات کار</h3>
+              <div className={styles.grid}>
+                <label className={`${labelClass} ${styles.full}`}>
+                  عنوان کار
+                  <input autoFocus className={inputClass} value={values.title} maxLength={180} onChange={(event) => change("title", event.target.value)} />
+                </label>
+                <label className={`${labelClass} ${styles.full}`}>
+                  شرح کار
+                  <textarea className={inputClass} rows={3} value={values.description} onChange={(event) => change("description", event.target.value)} />
+                </label>
+                <label className={`${labelClass} ${styles.full}`}>
+                  معیارهای تحویل
+                  <textarea className={inputClass} rows={2} value={values.delivery_criteria} onChange={(event) => change("delivery_criteria", event.target.value)} />
+                </label>
+                <label className={labelClass}>
+                  دسته‌بندی
+                  <select className={inputClass} value={values.category_id} onChange={(event) => change("category_id", event.target.value)}>
+                    {!categories.some((category) => category.category_id === task.category_id) && (
+                      <option value={task.category_id}>{task.category_name}</option>
+                    )}
+                    {categories.map((category) => <option key={category.category_id} value={category.category_id}>{category.name}</option>)}
+                  </select>
+                  {categoryError && <span className="text-xs">دریافت دسته‌بندی‌ها ناموفق بود؛ دسته‌بندی فعلی حفظ می‌شود.</span>}
+                </label>
+                <label className={labelClass}>
+                  فوریت
+                  <select className={inputClass} value={values.urgency} onChange={(event) => change("urgency", event.target.value as Values["urgency"])}>
+                    {!original.urgency && <option value="" disabled>انتخاب کنید</option>}
+                    <option value="LOW">کم</option>
+                    <option value="NORMAL">عادی</option>
+                    <option value="HIGH">زیاد</option>
+                    <option value="URGENT">فوری</option>
+                  </select>
+                </label>
+                <label className={labelClass}>
+                  مدت انجام (دقیقه)
+                  <input className={inputClass} type="number" min={1} max={300} step={1} value={values.estimated_duration_minutes} onChange={(event) => change("estimated_duration_minutes", event.target.value)} />
+                </label>
+              </div>
+            </section>
+            <section className={styles.section} aria-labelledby="edit-budget-heading">
+              <h3 id="edit-budget-heading">دستمزد و هزینه‌ها</h3>
+              <div className={styles.grid}>
+                <label className={labelClass}>
+                  دستمزد ({currency})
+                  <input className={inputClass} inputMode="decimal" value={values.wage_budget_amount} onChange={(event) => change("wage_budget_amount", event.target.value)} />
+                </label>
+                <label className={labelClass}>
+                  سقف هزینه خرید ({currency}، اختیاری)
+                  <input className={inputClass} inputMode="decimal" value={values.item_cost_cap_amount} onChange={(event) => change("item_cost_cap_amount", event.target.value)} />
+                </label>
+                <label className={`${styles.receipt} ${styles.full}`}>
+                  <input type="checkbox" checked={values.receipt_required} onChange={(event) => change("receipt_required", event.target.checked)} />
+                  نیاز به فاکتور
+                </label>
+              </div>
+            </section>
+            <section className={styles.section} aria-labelledby="edit-schedule-heading">
+              <h3 id="edit-schedule-heading">زمان‌بندی</h3>
+              <div className={styles.grid}>
+                {dateFields.map(([field, label]) => (
+                  <label className={labelClass} key={field}>
+                    {label}
+                    <input className={inputClass} type="datetime-local" dir="ltr" value={values[field]} onChange={(event) => change(field, event.target.value)} />
+                  </label>
+                ))}
+              </div>
+              <p className={styles.hint}>تاریخ‌ها بر اساس ساعت محلی دستگاه نمایش داده می‌شوند.</p>
+            </section>
+            <div className={styles.location}>
+              <TaskLocationEditor
+                task={task}
+                enabled={changeLocation}
+                onEnabledChange={setChangeLocation}
+                points={locations}
+                onChange={setLocations}
+                busy={busy}
+              />
+            </div>
+            <p className={styles.hint}>مهارت‌های قبلی بدون تغییر باقی می‌مانند.</p>
+          </fieldset>
+        </div>
+        <footer className={styles.footer}>
+          {(validationError || error) && <p role="alert" className={styles.error}>{validationError || error}</p>}
+          <div className={styles.actions}>
+            <button type="button" className={styles.cancel} disabled={busy} onClick={onClose}>انصراف</button>
+            <button type="submit" disabled={busy} className={styles.save}>{busy ? "در حال ذخیره..." : "ذخیره تغییرات"}</button>
+          </div>
+        </footer>
       </form>
     </dialog>
   );

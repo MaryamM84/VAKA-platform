@@ -51,11 +51,21 @@ class PublicWorkerProfileSerializer(serializers.Serializer):
         return get_avatar_url(profile.user, self.context.get("request"))
 
     def _metrics(self, profile):
+        # List and detail views annotate counts in SQL, avoiding per-row queries.
+        if hasattr(profile, "public_completed_count"):
+            return {
+                "completed_tasks_count": profile.public_completed_count,
+                "active_tasks_count": profile.public_active_count,
+                "average_rating": None,
+                "rating_count": None,
+            }
         if not hasattr(self, "_profile_metrics_cache"):
-            self._profile_metrics_cache = get_executor_profile_metrics(
+            self._profile_metrics_cache = {}
+        if profile.pk not in self._profile_metrics_cache:
+            self._profile_metrics_cache[profile.pk] = get_executor_profile_metrics(
                 profile=profile
             )
-        return self._profile_metrics_cache
+        return self._profile_metrics_cache[profile.pk]
 
     def get_completed_tasks_count(self, profile):
         return self._metrics(profile)["completed_tasks_count"]

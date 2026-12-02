@@ -2494,7 +2494,6 @@ html.vaka-landing-active {
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  animation: vaka-landing-mascotFloat 6.4s ease-in-out infinite;
   transform-origin: 50% 88%;
   will-change: transform;
   filter: drop-shadow(0 22px 20px rgba(18, 63, 58, 0.12));
@@ -2559,9 +2558,11 @@ html.vaka-landing-active {
   0%,
   100% {
     translate: 0 0;
+    rotate: 0deg;
   }
   50% {
-    translate: 0 -8px;
+    translate: 0 var(--mascot-float-lift, -10px);
+    rotate: -0.65deg;
   }
 }
 /* Compact, natural section rhythm */
@@ -3731,20 +3732,6 @@ html.vaka-landing-active,
   animation: vaka-landing-heroWelcome 1.15s cubic-bezier(0.2, 0.8, 0.2, 1) 1 !important;
   animation-play-state: running !important;
 }
-@keyframes vaka-landing-heroWelcome {
-  0% {
-    transform: translateX(-50%) translateY(0) rotate(0) scale(1);
-  }
-  38% {
-    transform: translateX(-50%) translateY(-10px) rotate(-0.65deg) scale(1.012);
-  }
-  72% {
-    transform: translateX(-50%) translateY(-4px) rotate(0.25deg) scale(1.006);
-  }
-  100% {
-    transform: translateX(-50%) translateY(0) rotate(0) scale(1);
-  }
-}
 @media (max-width: 820px) {
   :where(.vaka-landing) .hero-character-shell.hero-mascot-shell {
     height: 100% !important;
@@ -3793,6 +3780,12 @@ html.vaka-landing-active,
   pointer-events: none !important;
   user-select: none !important;
 }
+@media (prefers-reduced-motion: no-preference) {
+  :where(.vaka-landing) .hero-character-image {
+    transform-origin: 50% 88%;
+    animation: vaka-landing-mascotFloat 5.8s ease-in-out infinite;
+  }
+}
 :where(.vaka-landing) .hero-visual.is-watching .hero-character-shell {
   filter: drop-shadow(0 24px 23px rgba(18, 63, 58, 0.17));
 }
@@ -3802,17 +3795,21 @@ html.vaka-landing-active,
   animation: vaka-landing-heroWelcome 1.15s cubic-bezier(0.2, 0.8, 0.2, 1) 1 !important;
 }
 @keyframes vaka-landing-heroWelcome {
-  0% {
-    transform: translateX(-50%) translateY(0) rotate(0) scale(1);
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
   }
   38% {
-    transform: translateX(-50%) translateY(-9px) rotate(-0.45deg) scale(1.01);
+    translate: 0 -9px;
+    rotate: -0.45deg;
+    scale: 1.01;
   }
   72% {
-    transform: translateX(-50%) translateY(-3px) rotate(0.2deg) scale(1.004);
-  }
-  100% {
-    transform: translateX(-50%) translateY(0) rotate(0) scale(1);
+    translate: 0 -3px;
+    rotate: 0.2deg;
+    scale: 1.004;
   }
 }
 :where(.vaka-landing) .vaka-cursor {
@@ -3855,6 +3852,9 @@ html.vaka-landing-active,
 @media (max-width: 820px) {
   :where(.vaka-landing) .hero {
     padding-top: 140px !important;
+  }
+  :where(.vaka-landing) .hero-character-image {
+    --mascot-float-lift: -6px;
   }
   :where(.vaka-landing) .vaka-cursor {
     display: none !important;

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,29 +12,22 @@ import {
 import styles from "./ProfileSidebar.module.css";
 import { avatars } from "@/lib/profile-avatars";
 
-const baseMenuItems = [
-  {
-    label: "پروفایل من",
-    href: "/profile",
-    icon: "user-round",
-  },
-  {
-    label: "کارهای من",
-    href: "/employer/tasks",
-    icon: "clipboard-list",
-  },
-  {
-    label: "پیشنهادهای دریافتی",
-    href: "/employer/bids",
-    icon: "messages-square",
-  },
-];
+type MenuItem = { label: string; href: string; icon: string };
 
-const workerMenuItem = {
-  label: "پیشنهادهای من",
+const profileMenuItem = { label: "پروفایل من", href: "/profile", icon: "user-round" };
+
+const sentOfferMenuItem = {
+  label: "پیشنهادهای ارسالی",
   href: "/worker/bids",
-  icon: "messages-square",
+  icon: "send",
 };
+
+const receivedOfferMenuItem = { label: "پیشنهادهای دریافتی", href: "/employer/bids", icon: "inbox" };
+
+const taskMenuItems = [
+  { label: "کارهای واگذارشده به من", href: "/user/tasks", icon: "clipboard-check" },
+  { label: "کارهای منتشرشده من", href: "/employer/tasks", icon: "send" },
+];
 
 const skillsMenuItem = {
   label: "مهارت‌ها و شرایط فعالیت",
@@ -65,6 +58,18 @@ function MenuIcon({ name }: { name: string }) {
       </>
     ),
 
+    "clipboard-check": (
+      <path d="M9 4h6m-6 0H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2m-6 0V3h6v1m-6 9 2 2 4-4" />
+    ),
+
+    send: (
+      <path d="m3 3 18 9-18 9 4-9-4-9Zm4 9h14" />
+    ),
+
+    inbox: (
+      <path d="M12 3v9m-3-3 3 3 3-3M7 8H6l-3 6v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5l-3-6h-1M3 14h5l2 3h4l2-3h5" />
+    ),
+
     "messages-square": (
       <>
         <path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2v-5.5A7.5 7.5 0 1 1 21 11.5Z" />
@@ -89,6 +94,47 @@ function MenuIcon({ name }: { name: string }) {
     >
       {paths[name]}
     </svg>
+  );
+}
+
+function isCurrentMenuItem(pathname: string, href: string) {
+  return pathname === href || (href !== "/profile" && pathname.startsWith(`${href}/`));
+}
+
+function MenuGroup({ label, icon, items, pathname }: { label: string; icon: string; items: MenuItem[]; pathname: string }) {
+  const submenuId = useId();
+  const [expanded, setExpanded] = useState(false);
+  const active = items.some(({ href }) => isCurrentMenuItem(pathname, href));
+
+  return (
+    <div>
+      <button
+        type="button"
+        className={`${styles.menuItem} ${styles.menuToggle} ${active ? styles.active : ""}`}
+        aria-expanded={expanded}
+        aria-controls={submenuId}
+        onClick={() => setExpanded(value => !value)}
+      >
+        <MenuIcon name={icon} />
+        <span className={styles.menuLabel}>{label}</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d={expanded ? "m5 9 7 7 7-7" : "m14 5-7 7 7 7"} />
+        </svg>
+      </button>
+      <div className={styles.submenu} id={submenuId} hidden={!expanded}>
+        {items.map(item => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={styles.menuItem}
+            aria-current={isCurrentMenuItem(pathname, item.href) ? "page" : undefined}
+          >
+            <MenuIcon name={item.icon} />
+            <span className={styles.menuLabel}>{item.label}</span>
+          </Link>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -143,16 +189,9 @@ function ProfileSidebarContent() {
 
   const verified = isVerified(profile?.verification_status);
 
-const isApprovedExecutor =
-  profile?.verification_status === "APPROVED";
-
-const menuItems = [
-  baseMenuItems[0],
-  ...(isApprovedExecutor ? [skillsMenuItem] : []),
-  ...baseMenuItems.slice(1),
-  ...(verified ? [workerMenuItem] : []),
-];
-
+  const isApprovedExecutor = profile?.verification_status === "APPROVED";
+  const menuItems = isApprovedExecutor ? [profileMenuItem, skillsMenuItem] : [profileMenuItem];
+  const offerMenuItems = verified ? [sentOfferMenuItem, receivedOfferMenuItem] : [receivedOfferMenuItem];
 
   // دریافت اطلاعات پروفایل
   useEffect(() => {
@@ -304,10 +343,7 @@ const menuItems = [
           aria-label="منوی پروفایل"
         >
           {menuItems.map((item) => {
-            const active =
-              pathname === item.href ||
-              (item.href !== "/profile" &&
-                pathname.startsWith(`${item.href}/`));
+            const active = isCurrentMenuItem(pathname, item.href);
 
             return (
               <Link
@@ -326,6 +362,8 @@ const menuItems = [
               </Link>
             );
           })}
+          <MenuGroup label="مدیریت کارها" icon="clipboard-list" items={taskMenuItems} pathname={pathname} />
+          <MenuGroup label="مدیریت پیشنهادها" icon="messages-square" items={offerMenuItems} pathname={pathname} />
         </nav>
       </div>
 

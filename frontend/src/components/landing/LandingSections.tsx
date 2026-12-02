@@ -1,5 +1,7 @@
 import Link from "next/link";
 import {
+  useEffect,
+  useRef,
   useState,
   type CSSProperties,
   type ComponentPropsWithoutRef,
@@ -167,46 +169,70 @@ export function Hero({ audience, onAudienceChange }: HeroProps) {
   );
 }
 
+const tickerItems = [
+  ["✦", "فرصت‌های شغلی تازه"],
+  ["✳", "کشف مهارت‌ها"],
+  ["✦", "ارتباط مستقیم با کارفرما"],
+  ["✳", "مسیر رشد حرفه‌ای"],
+  ["✦", "همکاری هوشمند"],
+  ["✳", "فرصت برای همه"],
+] as const;
+
 export function Ticker() {
+  const viewport = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const [copies, setCopies] = useState(4);
+
+  useEffect(() => {
+    const viewportElement = viewport.current;
+    const trackElement = track.current;
+    if (!viewportElement || !trackElement) return;
+
+    const fillTicker = () => {
+      const cycleWidth = Number.parseFloat(
+        getComputedStyle(trackElement).width,
+      );
+      if (cycleWidth > 0) {
+        setCopies(
+          Math.ceil((viewportElement.clientWidth + 1) / cycleWidth) + 1,
+        );
+      }
+    };
+
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", fillTicker);
+      const frame = requestAnimationFrame(fillTicker);
+      return () => {
+        cancelAnimationFrame(frame);
+        window.removeEventListener("resize", fillTicker);
+      };
+    }
+
+    const observer = new ResizeObserver(fillTicker);
+    observer.observe(viewportElement);
+    observer.observe(trackElement);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div aria-label="خدمات واکا" className="ticker">
-      <div className="ticker-track">
-        <span className="ticker-item">
-          <b>✦</b> فرصت‌های شغلی تازه
-        </span>
-        <span className="ticker-item">
-          <b>✳</b> کشف مهارت‌ها
-        </span>
-        <span className="ticker-item">
-          <b>✦</b> ارتباط مستقیم با کارفرما
-        </span>
-        <span className="ticker-item">
-          <b>✳</b> مسیر رشد حرفه‌ای
-        </span>
-        <span className="ticker-item">
-          <b>✦</b> همکاری هوشمند
-        </span>
-        <span className="ticker-item">
-          <b>✳</b> فرصت برای همه
-        </span>
-        <span className="ticker-item">
-          <b>✦</b> فرصت‌های شغلی تازه
-        </span>
-        <span className="ticker-item">
-          <b>✳</b> کشف مهارت‌ها
-        </span>
-        <span className="ticker-item">
-          <b>✦</b> ارتباط مستقیم با کارفرما
-        </span>
-        <span className="ticker-item">
-          <b>✳</b> مسیر رشد حرفه‌ای
-        </span>
-        <span className="ticker-item">
-          <b>✦</b> همکاری هوشمند
-        </span>
-        <span className="ticker-item">
-          <b>✳</b> فرصت برای همه
-        </span>
+    <div ref={viewport} aria-label="خدمات واکا" className="ticker">
+      <div ref={track} className="ticker-track">
+        {Array.from({ length: copies }, (_, index) => (
+          <div
+            key={index}
+            aria-hidden={index > 0 ? true : undefined}
+            className="ticker-cycle"
+            style={
+              { "--ticker-copy-offset": `${index * -100}%` } as CSSProperties
+            }
+          >
+            {tickerItems.map(([icon, title]) => (
+              <span className="ticker-item" key={title}>
+                <b>{icon}</b> {title}
+              </span>
+            ))}
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -762,29 +788,29 @@ export function Stats() {
         <div className="stats-grid">
           <div className="stat-card reveal">
             <span className="stat-icon">♙</span>
-            <div className="stat-value" data-count="12000" data-suffix="+">
-              ۰
+            <div className="stat-value" data-count="12000" data-prefix="+">
+              +۰
             </div>
             <div className="stat-label">متخصص و جویای فرصت</div>
           </div>
           <div className="stat-card reveal">
             <span className="stat-icon">▣</span>
-            <div className="stat-value" data-count="8500" data-suffix="+">
-              ۰
+            <div className="stat-value" data-count="8500" data-prefix="+">
+              +۰
             </div>
             <div className="stat-label">فرصت شغلی منتشرشده</div>
           </div>
           <div className="stat-card reveal">
             <span className="stat-icon">✦</span>
             <div className="stat-value" data-count="92" data-suffix="٪">
-              ۰
+              ۰٪
             </div>
             <div className="stat-label">رضایت کاربران در نمونه نمایشی</div>
           </div>
           <div className="stat-card reveal">
             <span className="stat-icon">↗</span>
-            <div className="stat-value" data-count="6400" data-suffix="+">
-              ۰
+            <div className="stat-value" data-count="6400" data-prefix="+">
+              +۰
             </div>
             <div className="stat-label">ارتباط و همکاری شکل‌گرفته</div>
           </div>
@@ -1023,9 +1049,9 @@ export function Faq() {
             اگر درباره مسیر استفاده از واکا سؤالی داری، جواب چند پرسش رایج رو
             اینجا پیدا می‌کنی.
           </p>
-          <a className="btn btn-ghost" href="#join">
+          <Link className="btn btn-ghost" href="/register">
             شروع مسیر <span>←</span>
-          </a>
+          </Link>
         </div>
         <div className="faq-list reveal">
           <div className={openIndex === 0 ? "faq-item open" : "faq-item"}>
@@ -1144,44 +1170,6 @@ export function Faq() {
                 متصل بشن.
               </p>
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function Join() {
-  return (
-    <section className="final-cta cinematic-frame" id="join">
-      <div className="container">
-        <div className="cta-panel reveal">
-          <div className="cta-copy">
-            <span className="eyebrow">قدم بعدی از همین‌جا شروع می‌شه</span>
-            <h2>
-              آماده‌ای مسیرت رو
-              <br />
-              <span style={{ color: "var(--peach)" }}>با واکا بسازی؟</span>
-            </h2>
-            <p>
-              چه دنبال یک فرصت تازه باشی، چه بخوای تیم بهتری بسازی؛ جای تو در
-              دنیای واکا خالیه.
-            </p>
-            <div className="cta-actions">
-              <a className="btn btn-peach" href="#match">
-                پیدا کردن مسیر من <span>←</span>
-              </a>
-              <a className="btn btn-light" href="#categories">
-                مرور دسته‌ها
-              </a>
-            </div>
-          </div>
-          <div className="cta-art">
-            <Artwork
-              alt="متخصص واکا آماده شروع یک مسیر تازه"
-              loading="lazy"
-              src="/images/landing/category-parcel.webp"
-            />
           </div>
         </div>
       </div>

@@ -63,8 +63,8 @@ function animateStats(root: HTMLElement) {
     const displayed = Math.floor(
       Number(element.dataset.count) * (1 - (1 - progress) ** 3),
     );
-    element.textContent =
-      formatNumber(displayed) + (element.dataset.suffix ?? "");
+    const { prefix = "", suffix = "" } = element.dataset;
+    element.textContent = `${prefix}${formatNumber(displayed)}${suffix}`;
   };
   if (
     !("IntersectionObserver" in window) ||

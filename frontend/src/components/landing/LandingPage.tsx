@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Artwork,
   Categories,
@@ -9,7 +9,6 @@ import {
   Faq,
   Footer,
   Hero,
-  Join,
   Journey,
   LandingOverlays,
   Match,
@@ -30,50 +29,7 @@ import {
 import { scrollToLandingSection, useLandingMotion } from "./useLandingMotion";
 import "./landing.css";
 
-const savedOrdersKey = "vaka-saved-jobs";
-const savedOrdersEvent = "vaka:saved-landing-orders";
 const emptySelections = [null, null, null] as const;
-let fallbackSaved = "[]";
-
-function subscribeToSavedOrders(listener: () => void) {
-  window.addEventListener("storage", listener);
-  window.addEventListener(savedOrdersEvent, listener);
-  return () => {
-    window.removeEventListener("storage", listener);
-    window.removeEventListener(savedOrdersEvent, listener);
-  };
-}
-
-function readSavedOrders() {
-  try {
-    return localStorage.getItem(savedOrdersKey) ?? fallbackSaved;
-  } catch {
-    return fallbackSaved;
-  }
-}
-
-function parseSavedOrders(snapshot: string): Set<number> {
-  try {
-    const value: unknown = JSON.parse(snapshot);
-    return new Set(
-      Array.isArray(value)
-        ? value.filter((id): id is number => typeof id === "number")
-        : [],
-    );
-  } catch {
-    return new Set();
-  }
-}
-
-function storeSavedOrders(saved: Set<number>) {
-  fallbackSaved = JSON.stringify([...saved]);
-  try {
-    localStorage.setItem(savedOrdersKey, fallbackSaved);
-  } catch {
-    // Keep saves available for the current visit when browser storage is blocked.
-  }
-  window.dispatchEvent(new Event(savedOrdersEvent));
-}
 
 export default function LandingPage() {
   const root = useRef<HTMLDivElement>(null);
@@ -90,12 +46,6 @@ export default function LandingPage() {
   const [selections, setSelections] =
     useState<readonly (string | null)[]>(emptySelections);
   const [showResult, setShowResult] = useState(false);
-  const savedSnapshot = useSyncExternalStore(
-    subscribeToSavedOrders,
-    readSavedOrders,
-    () => "[]",
-  );
-  const savedOrders = parseSavedOrders(savedSnapshot);
   const result = showResult ? getMatchResult(selections) : null;
   useLandingMotion(root);
 
@@ -134,19 +84,6 @@ export default function LandingPage() {
     setStep(0);
     setShowResult(false);
     scrollTo("match");
-  }
-
-  function toggleSavedOrder(id: number) {
-    const saved = parseSavedOrders(readSavedOrders());
-    if (saved.has(id)) saved.delete(id);
-    else saved.add(id);
-
-    storeSavedOrders(saved);
-    announce(
-      saved.has(id)
-        ? "سفارش به ذخیره‌های تو اضافه شد"
-        : "سفارش از ذخیره‌ها حذف شد",
-    );
   }
 
   useEffect(() => {
@@ -213,8 +150,6 @@ export default function LandingPage() {
               <OrderCard
                 key={order.id}
                 order={order}
-                saved={savedOrders.has(order.id)}
-                onSave={() => toggleSavedOrder(order.id)}
                 onOpen={() => setActiveOrder(order)}
               />
             ))
@@ -275,7 +210,6 @@ export default function LandingPage() {
         <Testimonials onScroll={scrollTestimonials} />
         <EverydayTasks />
         <Faq />
-        <Join />
       </main>
       <Footer />
       <LandingOverlays
@@ -295,13 +229,9 @@ export default function LandingPage() {
 
 function OrderCard({
   order,
-  saved,
-  onSave,
   onOpen,
 }: {
   order: SampleOrder;
-  saved: boolean;
-  onSave: () => void;
   onOpen: () => void;
 }) {
   return (
@@ -310,23 +240,6 @@ function OrderCard({
         <span className="job-avatar">
           <Artwork src={order.artwork} alt="" loading="lazy" />
         </span>
-        <button
-          type="button"
-          className={saved ? "job-save saved" : "job-save"}
-          aria-pressed={saved}
-          aria-label={saved ? "حذف از ذخیره‌ها" : "ذخیره سفارش"}
-          onClick={onSave}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill={saved ? "currentColor" : "none"}
-            stroke="currentColor"
-            strokeWidth="1.8"
-            aria-hidden="true"
-          >
-            <path d="M6 4.8A1.8 1.8 0 0 1 7.8 3h8.4A1.8 1.8 0 0 1 18 4.8V21l-6-3.7L6 21z" />
-          </svg>
-        </button>
       </div>
       <h3>{order.title}</h3>
       <div className="job-company">{order.company}</div>

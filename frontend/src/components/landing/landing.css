@@ -603,11 +603,17 @@ html.vaka-landing-active {
   box-shadow: 0 15px 30px rgba(21, 86, 77, 0.12);
 }
 :where(.vaka-landing) .ticker-track {
+  display: grid;
+  width: max-content;
+  animation: vaka-landing-ticker 34s linear infinite;
+}
+:where(.vaka-landing) .ticker-cycle {
+  grid-area: 1 / 1;
   display: flex;
   align-items: center;
   gap: 34px;
-  width: max-content;
-  animation: vaka-landing-ticker 34s linear infinite;
+  padding-inline-end: 34px;
+  transform: translateX(var(--ticker-copy-offset));
 }
 :where(.vaka-landing) .ticker-item {
   display: flex;
@@ -863,27 +869,6 @@ html.vaka-landing-active {
   justify-content: space-between;
   position: relative;
   z-index: 1;
-}
-:where(.vaka-landing) .job-save {
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: white;
-  color: #8b9b95;
-  display: grid;
-  place-items: center;
-  transition: 0.2s;
-}
-:where(.vaka-landing) .job-save:hover,
-:where(.vaka-landing) .job-save.saved {
-  color: var(--peach);
-  border-color: #f4c7a6;
-  background: #fff8f2;
-}
-:where(.vaka-landing) .job-save svg {
-  width: 17px;
-  height: 17px;
 }
 :where(.vaka-landing) .job-card h3 {
   font-size: 17px;
@@ -1336,7 +1321,7 @@ html.vaka-landing-active {
   font-weight: 900;
 }
 :where(.vaka-landing) .app-section {
-  padding: 90px 0;
+  padding-block: clamp(36px, 4vw, 48px);
 }
 :where(.vaka-landing) .app-card {
   background: linear-gradient(110deg, #e8f4ef, #f8fbf9 60%, #fff2e8);
@@ -1544,87 +1529,6 @@ html.vaka-landing-active {
   font-size: 12px;
   line-height: 2.1;
 }
-:where(.vaka-landing) .final-cta {
-  padding: 85px 0 100px;
-}
-:where(.vaka-landing) .cta-panel {
-  position: relative;
-  overflow: hidden;
-  border-radius: 38px;
-  background: linear-gradient(110deg, #164f47, #1f6f62 65%, #278674);
-  color: white;
-  padding: 58px 60px;
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  align-items: center;
-  min-height: 370px;
-  box-shadow: 0 25px 70px rgba(21, 86, 77, 0.2);
-}
-:where(.vaka-landing) .cta-panel:before {
-  content: "";
-  position: absolute;
-  width: 450px;
-  height: 450px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 50%;
-  left: -150px;
-  top: -270px;
-}
-:where(.vaka-landing) .cta-panel:after {
-  content: "";
-  position: absolute;
-  width: 300px;
-  height: 300px;
-  border-radius: 50%;
-  background: rgba(255, 179, 122, 0.13);
-  right: 42%;
-  bottom: -220px;
-}
-:where(.vaka-landing) .cta-copy {
-  position: relative;
-  z-index: 2;
-}
-:where(.vaka-landing) .cta-copy .eyebrow {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.15);
-  color: #d8f1e9;
-}
-:where(.vaka-landing) .cta-copy h2 {
-  font-size: clamp(32px, 4vw, 51px);
-  line-height: 1.4;
-  margin: 17px 0 12px;
-}
-:where(.vaka-landing) .cta-copy p {
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 13px;
-  max-width: 500px;
-}
-:where(.vaka-landing) .cta-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 22px;
-}
-:where(.vaka-landing) .cta-art {
-  position: absolute;
-  left: 0;
-  bottom: -48px;
-  width: 48%;
-  height: 110%;
-  display: flex;
-  align-items: end;
-  justify-content: center;
-  z-index: 1;
-  pointer-events: none;
-}
-:where(.vaka-landing) .cta-art img {
-  height: 100%;
-  width: 100%;
-  object-fit: contain;
-  object-position: center bottom;
-  filter: drop-shadow(0 18px 25px rgba(0, 0, 0, 0.15));
-  animation: vaka-landing-characterFloat 6s ease-in-out infinite;
-}
 :where(.vaka-landing) .footer {
   padding: 35px 0 28px;
   background: #eaf2ee;
@@ -1739,7 +1643,7 @@ html.vaka-landing-active {
 }
 @keyframes vaka-landing-ticker {
   to {
-    transform: translateX(50%);
+    transform: translateX(100%);
   }
 }
 @keyframes vaka-landing-scrollDot {
@@ -1796,9 +1700,6 @@ html.vaka-landing-active {
   :where(.vaka-landing) .category-card {
     padding: 14px;
     min-height: 120px;
-  }
-  :where(.vaka-landing) .cta-panel {
-    padding: 45px;
   }
 }
 @media (max-width: 820px) {
@@ -1972,24 +1873,6 @@ html.vaka-landing-active {
   :where(.vaka-landing) .faq-intro {
     text-align: center;
   }
-  :where(.vaka-landing) .cta-panel {
-    grid-template-columns: 1fr;
-    padding: 40px 30px 280px;
-    text-align: center;
-  }
-  :where(.vaka-landing) .cta-copy p {
-    margin-inline: auto;
-  }
-  :where(.vaka-landing) .cta-actions {
-    justify-content: center;
-  }
-  :where(.vaka-landing) .cta-art {
-    width: 75%;
-    height: 300px;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: -55px;
-  }
 }
 
 @media (max-width: 560px) {
@@ -2139,17 +2022,6 @@ html.vaka-landing-active {
   :where(.vaka-landing) .faq-answer p {
     font-size: 11px;
   }
-  :where(.vaka-landing) .cta-panel {
-    padding: 32px 20px 245px;
-    border-radius: 28px;
-  }
-  :where(.vaka-landing) .cta-copy h2 {
-    font-size: 30px;
-  }
-  :where(.vaka-landing) .cta-art {
-    height: 255px;
-    width: 90%;
-  }
   :where(.vaka-landing) .floating-help {
     left: 14px;
     bottom: 14px;
@@ -2251,13 +2123,6 @@ html.vaka-landing-active {
   background: radial-gradient(
     ellipse at 80% 70%,
     rgba(214, 237, 228, 0.3),
-    transparent 35%
-  );
-}
-:where(.vaka-landing) .final-cta.cinematic-frame:before {
-  background: radial-gradient(
-    ellipse at 15% 50%,
-    rgba(255, 179, 122, 0.14),
     transparent 35%
   );
 }
@@ -2648,7 +2513,7 @@ html.vaka-landing-active {
 :where(.vaka-landing) .mascot-speech {
   position: absolute;
   z-index: 8;
-  right: -12%;
+  left: clamp(8px, 10%, 60px);
   top: 12%;
   padding: 9px 14px;
   border: 1px solid rgba(255, 255, 255, 0.9);
@@ -2767,7 +2632,6 @@ html.vaka-landing-active {
   padding: 86px 0;
 }
 :where(.vaka-landing) .testimonials-section,
-:where(.vaka-landing) .app-section,
 :where(.vaka-landing) .faq-section {
   padding: 78px 0;
 }
@@ -3527,8 +3391,8 @@ html.vaka-landing-active {
     max-width: 82%;
   }
   :where(.vaka-landing) .mascot-speech {
-    right: -10%;
-    top: 9%;
+    left: 3%;
+    top: 4%;
     font-size: 9px;
   }
   :where(.vaka-landing) .hero-copy {

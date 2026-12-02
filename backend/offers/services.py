@@ -97,7 +97,16 @@ def submit_bid(
     try:
         with transaction.atomic():
 
-            # 4. Lock and validate executor profile
+            # Lock order is Task -> Bid/Profile across bid submission,
+            # withdrawal, update and employer assignment. This avoids a
+            # profile/task lock inversion during concurrent assignment.
+            locked_task = (
+                Task.objects
+                .select_for_update()
+                .get(task_id=task.pk)
+            )
+
+            # Lock and validate executor profile only after the Task lock.
             profile = (
                 ExecutorProfile.objects
                 .select_for_update()
@@ -116,13 +125,6 @@ def submit_bid(
                 raise PermissionDenied(
                     "Your executor profile is not active."
                 )
-
-            # 5. Lock task to prevent concurrent bid submissions
-            locked_task = (
-                Task.objects
-                .select_for_update()
-                .get(task_id=task.pk)
-            )
 
             # 6. Prevent bidding on own task
             if locked_task.employer_user_id == user.pk:
@@ -380,6 +382,73 @@ def update_executor_bid(*, user, bid_id, validated_data):
             setattr(bid, field, value)
 
         bid.save()
+
+        return bid
+
+
+def withdraw_executor_bid(*, user, bid_id):
+    """
+    Withdraw (delete) an executor's own bid while it is still active.
+    """
+
+    profile = _get_executor_profile_for_bids(
+        user,
+        require_approved=True,
+    )
+
+    now = timezone.now()
+
+    with transaction.atomic():
+
+        # Consistent lock ordering: task before bid (same as accept/update).
+        initial = Bid.objects.filter(
+            bid_id=bid_id, executor_profile=profile,
+        ).values("task_id").first()
+        if initial is None:
+            raise NotFound("Bid not found.")
+        try:
+            task = Task.objects.select_for_update().get(task_id=initial["task_id"])
+        except Task.DoesNotExist:
+            raise NotFound("Task not found.")
+        try:
+            bid = Bid.objects.select_for_update().get(
+                bid_id=bid_id, executor_profile=profile,
+            )
+        except Bid.DoesNotExist:
+            raise NotFound("Bid not found.")
+
+        if bid.status != BidStatus.ACTIVE:
+            raise ValidationError({
+                "bid": "This bid can no longer be deleted."
+            })
+
+        if task.status != TaskStatus.OPEN:
+            raise ValidationError({
+                "task": "This task is no longer open for bidding."
+            })
+
+        if task.proposal_deadline_at <= now:
+            raise ValidationError({
+                "task": "The proposal deadline has passed."
+            })
+
+        if bid.expires_at is not None and bid.expires_at <= now:
+            raise ValidationError({
+                "expires_at": "This bid has expired."
+            })
+
+        previous_status = bid.status
+
+        bid.status = BidStatus.WITHDRAWN
+        bid.save(update_fields=["status", "updated_at"])
+
+        BidStatusHistory.objects.create(
+            bid=bid,
+            from_status=previous_status,
+            to_status=BidStatus.WITHDRAWN,
+            changed_by_user=user,
+            reason="Bid withdrawn by executor",
+        )
 
         return bid
 

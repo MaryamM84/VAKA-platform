@@ -15,6 +15,8 @@ from offers.models import (
     BidStatus,
     BidStatusHistory,
 )
+from payments.lifecycle import EscrowStatus
+from payments.models import EscrowReservation, Wallet, WalletTransaction
 from tasks.models import (
     Task,
     TaskCategory,
@@ -191,6 +193,12 @@ class EmployerBidDecisionAPITests(APITestCase):
             published_at=now,
         )
 
+        self.wallet = Wallet.objects.create(
+            user=self.employer,
+            currency_code="IRR",
+            available_balance=2_000_000,
+        )
+
         self.bid = Bid.objects.create(
             task=self.task,
             executor_profile=self.profile,
@@ -215,6 +223,7 @@ class EmployerBidDecisionAPITests(APITestCase):
             f"/api/offers/employer/bids/{self.bid.pk}/accept/",
             {},
             format="json",
+            HTTP_IDEMPOTENCY_KEY="frontend-accept-bid-001",
         )
 
         self.assertEqual(
@@ -226,16 +235,32 @@ class EmployerBidDecisionAPITests(APITestCase):
         self.bid.refresh_from_db()
         self.bid_two.refresh_from_db()
         self.task.refresh_from_db()
+        self.wallet.refresh_from_db()
 
         self.assertEqual(self.bid.status, BidStatus.ACCEPTED)
         self.assertEqual(self.bid_two.status, BidStatus.REJECTED)
         self.assertEqual(self.task.status, TaskStatus.ASSIGNED)
+        self.assertEqual(response.data["escrow_status"], EscrowStatus.HELD.value)
+        self.assertEqual(response.data["reserved_amount"], 500000)
+        self.assertEqual(self.wallet.available_balance, 1_500_000)
+        self.assertEqual(self.wallet.reserved_balance, 500_000)
 
+        self.assertTrue(
+            TaskStatusHistory.objects.filter(
+                task=self.task,
+                to_status=TaskStatus.FUNDING_PENDING,
+            ).exists()
+        )
         self.assertTrue(
             TaskStatusHistory.objects.filter(
                 task=self.task,
                 to_status=TaskStatus.ASSIGNED,
             ).exists()
+        )
+        self.assertEqual(EscrowReservation.objects.filter(task=self.task).count(), 1)
+        self.assertEqual(
+            WalletTransaction.objects.filter(wallet=self.wallet).count(),
+            1,
         )
 
     def test_reject_bid(self):
@@ -261,7 +286,7 @@ class EmployerBidDecisionAPITests(APITestCase):
             ).exists()
         )
 
-    def test_accepting_same_bid_twice_fails(self):
+    def test_accepting_same_bid_twice_with_same_idempotency_key_replays_result(self):
 
         url = (
             f"/api/offers/employer/bids/"
@@ -269,15 +294,38 @@ class EmployerBidDecisionAPITests(APITestCase):
         )
 
         first_response = self.client.post(
-            url, {}, format="json"
+            url,
+            {},
+            format="json",
+            HTTP_IDEMPOTENCY_KEY="frontend-accept-replay-001",
         )
 
         second_response = self.client.post(
-            url, {}, format="json"
+            url,
+            {},
+            format="json",
+            HTTP_IDEMPOTENCY_KEY="frontend-accept-replay-001",
         )
 
-        self.assertEqual(first_response.status_code, 200)
-        self.assertEqual(second_response.status_code, 409)
+        self.assertEqual(first_response.status_code, 200, first_response.data)
+        self.assertEqual(second_response.status_code, 200, second_response.data)
+        self.assertEqual(
+            first_response.data["escrow_reservation_id"],
+            second_response.data["escrow_reservation_id"],
+        )
+        self.assertEqual(EscrowReservation.objects.filter(task=self.task).count(), 1)
+        self.assertEqual(WalletTransaction.objects.filter(wallet=self.wallet).count(), 1)
+
+    def test_accept_bid_requires_idempotency_key(self):
+        response = self.client.post(
+            f"/api/offers/employer/bids/{self.bid.pk}/accept/",
+            {},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.task.refresh_from_db()
+        self.assertEqual(self.task.status, TaskStatus.OPEN)
+        self.assertEqual(EscrowReservation.objects.filter(task=self.task).count(), 0)
 
     def test_executor_cannot_accept_bid(self):
 
@@ -443,3 +491,108 @@ class EmployerTaskManagementAPITests(APITestCase):
         )
 
         self.assertEqual(response.status_code, 400)
+    def test_delete_draft_task(self):
+        url = f"/api/tasks/{self.task.pk}/"
+
+        response = self.client.delete(url)
+
+        self.assertEqual(response.status_code, 204)
+
+        self.task.refresh_from_db()
+
+        self.assertEqual(
+            self.task.status,
+            TaskStatus.CANCELLED,
+        )
+        self.assertIsNotNone(self.task.deleted_at)
+
+        self.assertTrue(
+            TaskStatusHistory.objects.filter(
+                task=self.task,
+                to_status=TaskStatus.CANCELLED,
+            ).exists()
+        )
+
+        list_response = self.client.get("/api/tasks/")
+        self.assertEqual(list_response.status_code, 200)
+
+        returned_ids = [
+            item["task_id"]
+            for item in list_response.data
+        ]
+        self.assertNotIn(str(self.task.pk), returned_ids)
+
+        second_response = self.client.delete(url)
+        self.assertEqual(second_response.status_code, 404)
+
+    def test_cannot_delete_assigned_task(self):
+        self.task.status = TaskStatus.ASSIGNED
+        self.task.save(update_fields=["status"])
+
+        response = self.client.delete(
+            f"/api/tasks/{self.task.pk}/"
+        )
+
+        self.assertEqual(response.status_code, 409)
+
+        self.task.refresh_from_db()
+        self.assertIsNone(self.task.deleted_at)
+
+    def test_cannot_delete_task_with_bid(self):
+        executor = User.objects.create_user(
+            phone="09129995003",
+            full_name="Test Executor",
+            phone_verified_at=timezone.now(),
+        )
+
+        executor_profile = ExecutorProfile.objects.create(
+            user=executor,
+        )
+
+        self.task.status = TaskStatus.OPEN
+        self.task.save(update_fields=["status"])
+
+        Bid.objects.create(
+            task=self.task,
+            executor_profile=executor_profile,
+            proposed_wage_amount=500000,
+            proposed_duration_minutes=60,
+            message="Test offer",
+            status=BidStatus.ACTIVE,
+        )
+
+        response = self.client.delete(
+            f"/api/tasks/{self.task.pk}/"
+        )
+
+        self.assertEqual(response.status_code, 409)
+
+        self.task.refresh_from_db()
+        self.assertIsNone(self.task.deleted_at)
+
+    def test_other_employer_cannot_delete_task(self):
+        other_employer = User.objects.create_user(
+            phone="09129995002",
+            full_name="Other Employer",
+            phone_verified_at=timezone.now(),
+        )
+
+        employer_role = Role.objects.get(code="EMPLOYER")
+
+        UserRole.objects.create(
+            user=other_employer,
+            role=employer_role,
+        )
+
+        self.client.force_authenticate(
+            user=other_employer,
+        )
+
+        response = self.client.delete(
+            f"/api/tasks/{self.task.pk}/"
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+        self.task.refresh_from_db()
+        self.assertIsNone(self.task.deleted_at)

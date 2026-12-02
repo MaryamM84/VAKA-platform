@@ -5,6 +5,24 @@ info:
   description: API documentation for the VAKA platform. Task creation and listing
     require an authenticated user with the EMPLOYER role.
 paths:
+  /api/admin/executors/:
+    get:
+      operationId: admin_executors_list
+      summary: List approved executors
+      tags:
+      - Admin Executors
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminExecutorListResponse'
+          description: ''
+        '403':
+          description: Administrator role required.
   /api/admin/worker-verifications/:
     get:
       operationId: admin_worker_verifications_list
@@ -141,6 +159,35 @@ paths:
           description: Invalid rejection reason or application status.
         '404':
           description: Application not found.
+  /api/admin/worker-verifications/applications/:
+    get:
+      operationId: admin_worker_verification_applications_list
+      description: Paginated applications by status, separate from the legacy pending
+        list.
+      summary: List pending, approved, rejected or all submitted applications
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - ALL
+          - APPROVED
+          - PENDING
+          - REJECTED
+        description: Defaults to ALL. NOT_SUBMITTED is not an application.
+      tags:
+      - Admin Worker Verification
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminVerificationApplicationPage'
+          description: ''
   /api/auth/login/otp/send/:
     post:
       operationId: auth_login_otp_send_create
@@ -474,6 +521,56 @@ paths:
               schema:
                 $ref: '#/components/schemas/TaskDiscovery'
           description: ''
+  /api/employer/tasks/{task_id}/executor/:
+    get:
+      operationId: employer_assigned_executor_retrieve
+      summary: View the executor assigned to my task
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Employer Task Monitoring
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployerAssignedExecutor'
+          description: ''
+        '404':
+          description: Task or assigned executor not found.
+  /api/employer/tasks/{task_id}/progress-reports/:
+    get:
+      operationId: employer_task_progress_reports_list
+      summary: View executor progress reports for my task
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Employer Task Monitoring
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProgressReportListResponse'
+          description: ''
+        '404':
+          description: Task or assigned executor not found.
   /api/executor/tasks/:
     get:
       operationId: executor_tasks_list
@@ -668,6 +765,45 @@ paths:
           description: ''
         '409':
           description: Invalid state or progress regression
+  /api/landing/recommendations/:
+    post:
+      operationId: landing_recommendations_create
+      description: Select public, open, non-expired tasks and apply validated filters.
+      summary: Recommend available tasks by category and duration
+      tags:
+      - Landing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LandingRecommendationInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LandingRecommendationInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LandingRecommendationInputRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LandingRecommendationOutput'
+          description: ''
+  /api/landing/stats/:
+    get:
+      operationId: landing_stats_retrieve
+      summary: Real platform statistics
+      tags:
+      - Landing
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LandingStats'
+          description: ''
   /api/manage/task-categories/:
     get:
       operationId: manage_task_categories_list
@@ -1829,6 +1965,122 @@ paths:
           description: Authentication required.
         '409':
           description: Application already submitted.
+  /api/profile/saved-tasks/:
+    get:
+      operationId: profile_saved_tasks_list
+      description: Select public, open, non-expired tasks and apply validated filters.
+      summary: List my currently discoverable saved tasks
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - Saved Tasks
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSavedTaskList'
+          description: ''
+  /api/profile/saved-tasks/{task_id}/:
+    put:
+      operationId: profile_saved_tasks_update
+      description: Select public, open, non-expired tasks and apply validated filters.
+      summary: Save an available task (idempotent)
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Saved Tasks
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedTask'
+          description: ''
+        '404':
+          description: Task unavailable
+    delete:
+      operationId: profile_saved_tasks_destroy
+      description: Select public, open, non-expired tasks and apply validated filters.
+      summary: Remove my bookmark (idempotent)
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Saved Tasks
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/profiles/:
+    get:
+      operationId: profiles_list
+      summary: List public workers
+      parameters:
+      - in: query
+        name: city
+        schema:
+          type: string
+          maxLength: 120
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+          maxLength: 160
+      - in: query
+        name: skill_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - Public Worker Profiles
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPublicWorkerProfileList'
+          description: ''
   /api/profiles/{profile_id}/:
     get:
       operationId: profiles_retrieve
@@ -1842,8 +2094,6 @@ paths:
       tags:
       - profiles
       security:
-      - jwtAuth: []
-      - cookieAuth: []
       - {}
       responses:
         '200':
@@ -1889,10 +2139,6 @@ paths:
       summary: List active task categories
       tags:
       - Task Catalog
-      security:
-      - jwtAuth: []
-      - cookieAuth: []
-      - {}
       responses:
         '200':
           content:
@@ -2513,8 +2759,116 @@ paths:
           description: ''
 components:
   schemas:
-    AdminWorkerVerificationDetail:
+    AdminExecutorList:
       type: object
+      properties:
+        executor_profile_id:
+          type: string
+          format: uuid
+          readOnly: true
+        user_id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          nullable: true
+        account_status:
+          type: string
+          readOnly: true
+        profile_status:
+          type: string
+          readOnly: true
+        verification_status:
+          allOf:
+          - $ref: '#/components/schemas/VerificationStatusEnum'
+          readOnly: true
+        service_area_city:
+          type: string
+          readOnly: true
+        service_area_region:
+          type: string
+          readOnly: true
+        approved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        completed_tasks_count:
+          type: integer
+          readOnly: true
+        active_tasks_count:
+          type: integer
+          readOnly: true
+      required:
+      - account_status
+      - active_tasks_count
+      - approved_at
+      - completed_tasks_count
+      - email
+      - executor_profile_id
+      - full_name
+      - phone
+      - profile_status
+      - service_area_city
+      - service_area_region
+      - user_id
+      - verification_status
+    AdminExecutorListResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminExecutorList'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    AdminVerificationApplicationPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminVerificationApplicationSummary'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    AdminVerificationApplicationSummary:
+      type: object
+      description: List-safe status and review metadata; never includes identity documents.
       properties:
         executor_profile_id:
           type: string
@@ -2524,34 +2878,6 @@ components:
           allOf:
           - $ref: '#/components/schemas/VerificationApplicant'
           readOnly: true
-        bio:
-          type: string
-          readOnly: true
-          nullable: true
-        work_interests:
-          readOnly: true
-        service_area_city:
-          type: string
-          readOnly: true
-        service_area_region:
-          type: string
-          readOnly: true
-        service_area_latitude:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
-          readOnly: true
-          nullable: true
-        service_area_longitude:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
-          readOnly: true
-          nullable: true
-        service_area_radius_km:
-          type: integer
-          readOnly: true
-          nullable: true
         verification_status:
           allOf:
           - $ref: '#/components/schemas/VerificationStatusEnum'
@@ -2566,11 +2892,6 @@ components:
           format: date-time
           readOnly: true
           nullable: true
-        reviewed_by_user:
-          type: string
-          format: uuid
-          readOnly: true
-          nullable: true
         approved_at:
           type: string
           format: date-time
@@ -2578,115 +2899,16 @@ components:
           nullable: true
         rejection_reason:
           type: string
-        required: true
-      tags:
-      - Wallet
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/WalletDepositRequestRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/WalletDepositRequestRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/WalletDepositRequestRequest'
-        required: true
-      security:
-      - jwtAuth: []
-      - cookieAuth: []
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/WalletDepositResponse'
-          description: ''
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/WalletDepositResponse'
-          description: ''
-        '400':
-          description: Invalid amount or Idempotency-Key.
-        '401':
-          description: Authentication required.
-        '409':
-          description: Idempotency conflict.
-        '503':
-          description: Gateway unavailable or simulated mode disabled.
-  /api/wallet/summary/:
-    get:
-      operationId: wallet_summary
-      summary: Get current user's wallet summary
-      tags:
-      - Wallet
-      security:
-      - jwtAuth: []
-      - cookieAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/WalletSummary'
-          description: ''
-        '401':
-          description: Authentication required.
-  /api/wallet/transactions/:
-    get:
-      operationId: wallet_transactions_list
-      parameters:
-      - name: page
-        required: false
-        in: query
-        description: A page number within the paginated result set.
-        schema:
-          type: integer
-      - name: page_size
-        required: false
-        in: query
-        description: Number of results to return per page.
-        schema:
-          type: integer
-      tags:
-      - wallet
-      security:
-      - jwtAuth: []
-      - cookieAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaginatedWalletTransactionList'
-          description: ''
-  /api/wallet/transactions/{transaction_id}/:
-    get:
-      operationId: wallet_transactions_retrieve
-      parameters:
-      - in: path
-        name: transaction_id
-        schema:
-          type: string
-          format: uuid
-        required: true
-      tags:
-      - wallet
-      security:
-      - jwtAuth: []
-      - cookieAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/WalletTransaction'
-          description: ''
-components:
-  schemas:
+          readOnly: true
+          nullable: true
+      required:
+      - applicant
+      - application_submitted_at
+      - approved_at
+      - executor_profile_id
+      - rejection_reason
+      - reviewed_at
+      - verification_status
     AdminWorkerVerificationDetail:
       type: object
       properties:
@@ -3392,6 +3614,79 @@ components:
       description: |-
         * `NATIONAL_CARD_FRONT` - NATIONAL_CARD_FRONT
         * `NATIONAL_CARD_BACK` - NATIONAL_CARD_BACK
+    EmployerAssignedExecutor:
+      type: object
+      properties:
+        task_id:
+          type: string
+          format: uuid
+        task_status:
+          type: string
+        accepted_bid_id:
+          type: string
+          format: uuid
+        executor_profile_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        bio:
+          type: string
+          nullable: true
+        avatar_type:
+          type: string
+          nullable: true
+        avatar_id:
+          type: string
+          nullable: true
+        avatar_url:
+          type: string
+          nullable: true
+        verification_status:
+          type: string
+        service_area_city:
+          type: string
+        service_area_region:
+          type: string
+        completed_tasks_count:
+          type: integer
+        active_tasks_count:
+          type: integer
+        average_rating:
+          type: number
+          format: double
+          nullable: true
+        rating_count:
+          type: integer
+          nullable: true
+        can_view_phone:
+          type: boolean
+        phone:
+          type: string
+          nullable: true
+      required:
+      - accepted_bid_id
+      - active_tasks_count
+      - avatar_id
+      - avatar_type
+      - avatar_url
+      - average_rating
+      - bio
+      - can_view_phone
+      - completed_tasks_count
+      - executor_profile_id
+      - full_name
+      - phone
+      - rating_count
+      - service_area_city
+      - service_area_region
+      - task_id
+      - task_status
+      - user_id
+      - verification_status
     EmployerBidDetail:
       type: object
       properties:
@@ -3842,69 +4137,6 @@ components:
       - description
       - receipts
     ExpenseClaimRead:
-      - name
-    DeliveryInputRequest:
-      type: object
-      properties:
-        summary:
-          type: string
-          minLength: 1
-          maxLength: 10000
-        evidence_urls:
-          type: array
-          items:
-            type: string
-            format: uri
-            minLength: 1
-            maxLength: 2048
-          maxItems: 10
-      required:
-      - summary
-    DeliveryRead:
-      type: object
-      properties:
-        delivery_id:
-          type: string
-          format: uuid
-        task_id:
-          type: string
-          format: uuid
-        summary:
-          type: string
-        evidence_urls:
-          type: array
-          items:
-            type: string
-            format: uri
-        created_at:
-          type: string
-          format: date-time
-        status:
-          type: string
-      required:
-      - created_at
-      - delivery_id
-      - evidence_urls
-      - status
-      - summary
-      - task_id
-    DirectionEnum:
-      enum:
-      - CREDIT
-      - DEBIT
-      type: string
-      description: |-
-        * `CREDIT` - Credit
-        * `DEBIT` - Debit
-    DocumentTypeEnum:
-      enum:
-      - NATIONAL_CARD_FRONT
-      - NATIONAL_CARD_BACK
-      type: string
-      description: |-
-        * `NATIONAL_CARD_FRONT` - NATIONAL_CARD_FRONT
-        * `NATIONAL_CARD_BACK` - NATIONAL_CARD_BACK
-    EmployerBidDetail:
       type: object
       properties:
         claim_id:
@@ -4002,270 +4234,64 @@ components:
           maxLength: 1000
       required:
       - reason
-      - bid_id
-      - created_at
-      - executor_bio
-      - executor_name
-      - executor_profile_id
-      - executor_verification_status
-      - expires_at
-      - message
-      - proposed_duration_minutes
-      - proposed_wage_amount
-      - status
-      - task_currency_code
-      - task_id
-      - task_title
-    ExecutorTaskCard:
+    LandingRecommendationInputRequest:
       type: object
       properties:
-        task_id:
-          type: string
-          format: uuid
-        title:
-          type: string
-        description:
-          type: string
         category_id:
           type: string
           format: uuid
-        category_name:
-          type: string
-        status:
-          type: string
-        accepted_bid_id:
-          type: string
-          format: uuid
-        agreed_wage_amount:
+        duration_minutes:
           type: integer
-        currency_code:
-          type: string
-        proposed_duration_minutes:
-          type: integer
-        assigned_at:
-          type: string
-          format: date-time
-          nullable: true
-        started_at:
-          type: string
-          format: date-time
-          nullable: true
-        execution_window_start_at:
-          type: string
-          format: date-time
-        execution_window_end_at:
-          type: string
-          format: date-time
-        due_at:
-          type: string
-          format: date-time
-          nullable: true
-        remaining_seconds:
-          type: integer
-          nullable: true
-        server_time:
-          type: string
-          format: date-time
-        progress_percent:
-          type: integer
-        reports_count:
-          type: integer
-        escrow_verified:
-          type: boolean
-        secured_amount:
-          type: integer
-          nullable: true
-        net_worker_amount:
-          type: integer
-          nullable: true
-        platform_fee_amount:
-          type: integer
-          nullable: true
-        can_start:
-          type: boolean
-        can_report_progress:
-          type: boolean
-        can_submit_delivery:
-          type: boolean
-        can_view_private_details:
-          type: boolean
+          maximum: 300
+          minimum: 1
+        mode:
+          $ref: '#/components/schemas/ModeEnum'
       required:
-      - accepted_bid_id
-      - agreed_wage_amount
-      - assigned_at
-      - can_report_progress
-      - can_start
-      - can_submit_delivery
-      - can_view_private_details
       - category_id
-      - category_name
-      - currency_code
-      - description
-      - due_at
-      - escrow_verified
-      - execution_window_end_at
-      - execution_window_start_at
-      - net_worker_amount
-      - platform_fee_amount
-      - progress_percent
-      - proposed_duration_minutes
-      - remaining_seconds
-      - reports_count
-      - secured_amount
-      - server_time
-      - started_at
-      - status
-      - task_id
-      - title
-    ExecutorTaskDetail:
+      - duration_minutes
+      - mode
+    LandingRecommendationOutput:
       type: object
       properties:
-        task_id:
-          type: string
-          format: uuid
-        title:
-          type: string
-        description:
-          type: string
-        category_id:
-          type: string
-          format: uuid
-        category_name:
-          type: string
-        status:
-          type: string
-        accepted_bid_id:
-          type: string
-          format: uuid
-        agreed_wage_amount:
-          type: integer
-        currency_code:
-          type: string
-        proposed_duration_minutes:
-          type: integer
-        assigned_at:
-          type: string
-          format: date-time
-          nullable: true
-        started_at:
-          type: string
-          format: date-time
-          nullable: true
-        execution_window_start_at:
-          type: string
-          format: date-time
-        execution_window_end_at:
-          type: string
-          format: date-time
-        due_at:
-          type: string
-          format: date-time
-          nullable: true
-        remaining_seconds:
-          type: integer
-          nullable: true
-        server_time:
-          type: string
-          format: date-time
-        progress_percent:
-          type: integer
-        reports_count:
-          type: integer
-        escrow_verified:
-          type: boolean
-        secured_amount:
-          type: integer
-          nullable: true
-        net_worker_amount:
-          type: integer
-          nullable: true
-        platform_fee_amount:
-          type: integer
-          nullable: true
-        can_start:
-          type: boolean
-        can_report_progress:
-          type: boolean
-        can_submit_delivery:
-          type: boolean
-        can_view_private_details:
-          type: boolean
-        employer:
-          $ref: '#/components/schemas/TaskEmployerSummary'
-        delivery_criteria:
-          type: string
-        item_cost_cap_amount:
-          type: integer
-          nullable: true
-        receipt_required:
-          type: boolean
-        required_skills:
+        category:
+          $ref: '#/components/schemas/TaskCategory'
+        tasks:
           type: array
           items:
-            $ref: '#/components/schemas/TaskRequirement'
-        locations:
-          type: array
-          items:
-            $ref: '#/components/schemas/TaskArea'
-        version:
-          type: integer
+            $ref: '#/components/schemas/TaskDiscovery'
+        mode_supported:
+          type: boolean
+        reason:
+          type: string
       required:
-      - accepted_bid_id
-      - agreed_wage_amount
-      - assigned_at
-      - can_report_progress
-      - can_start
-      - can_submit_delivery
-      - can_view_private_details
-      - category_id
-      - category_name
-      - currency_code
-      - delivery_criteria
-      - description
-      - due_at
-      - employer
-      - escrow_verified
-      - execution_window_end_at
-      - execution_window_start_at
-      - item_cost_cap_amount
-      - locations
-      - net_worker_amount
-      - platform_fee_amount
-      - progress_percent
-      - proposed_duration_minutes
-      - receipt_required
-      - remaining_seconds
-      - reports_count
-      - required_skills
-      - secured_amount
-      - server_time
-      - started_at
-      - status
-      - task_id
-      - title
-      - version
-    ExecutorTaskListResponse:
+      - category
+      - mode_supported
+      - reason
+      - tasks
+    LandingStats:
       type: object
       properties:
-        count:
+        specialists_count:
           type: integer
-        next:
-          type: string
-          format: uri
+          minimum: 0
+        published_tasks_count:
+          type: integer
+          minimum: 0
+        collaborations_count:
+          type: integer
+          minimum: 0
+        satisfaction_percent:
+          type: number
+          format: double
           nullable: true
-        previous:
+        period:
           type: string
-          format: uri
-          nullable: true
-        results:
-          type: array
-          items:
-            $ref: '#/components/schemas/ExecutorTaskCard'
       required:
-      - count
-      - next
-      - previous
-      - results
+      - collaborations_count
+      - period
+      - published_tasks_count
+      - satisfaction_percent
+      - specialists_count
     LocationInput:
       type: object
       properties:
@@ -4335,6 +4361,16 @@ components:
       - longitude
       - region
       - stop_order
+    ModeEnum:
+      enum:
+      - ANY
+      - IN_PERSON
+      - REMOTE
+      type: string
+      description: |-
+        * `ANY` - ANY
+        * `IN_PERSON` - IN_PERSON
+        * `REMOTE` - REMOTE
     MyProfile:
       type: object
       properties:
@@ -4479,6 +4515,52 @@ components:
       required:
       - code
       - phone
+    PaginatedPublicWorkerProfileList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicWorkerProfile'
+    PaginatedSavedTaskList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SavedTask'
     PaginatedTaskDiscoveryList:
       type: object
       required:
@@ -5038,6 +5120,25 @@ components:
       required:
       - importance
       - skill_id
+    SavedTask:
+      type: object
+      properties:
+        task_id:
+          type: string
+          format: uuid
+          readOnly: true
+        saved_at:
+          type: string
+          format: date-time
+          readOnly: true
+        task:
+          allOf:
+          - $ref: '#/components/schemas/TaskDiscovery'
+          readOnly: true
+      required:
+      - saved_at
+      - task
+      - task_id
     SavedTaskLocation:
       type: object
       properties:

@@ -35,6 +35,7 @@ from drf_spectacular.views import (
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("api/health/", health_check, name="health-check"),
+    path("api/landing/", include("discovery.landing_urls")),
     path("api/auth/", include("accounts.urls")),
     path("api/profile/", include("accounts.profile_urls")),
     path("api/profiles/", include("accounts.public_profile_urls")),

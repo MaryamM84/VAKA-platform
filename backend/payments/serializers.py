@@ -10,6 +10,12 @@ from .models import (
 
 class WalletSummarySerializer(serializers.ModelSerializer):
     total_balance = serializers.IntegerField(read_only=True)
+    reserved_labor_amount = serializers.IntegerField(read_only=True, help_text="Agreed gross labor still held for active reservations, in IRR.")
+    reserved_expense_amount = serializers.IntegerField(read_only=True, help_text="Remaining purchase budget, excluding already approved and reimbursed claims, in IRR.")
+    reserved_employer_fee_amount = serializers.IntegerField(read_only=True, help_text="Employer commission held for active reservations; not yet recognized as revenue, in IRR.")
+    reserved_task_budget = serializers.IntegerField(read_only=True, help_text="Remaining gross labor plus remaining purchase budget; excludes employer commission, in IRR. Not spendable balance.")
+    reserved_unclassified_amount = serializers.IntegerField(read_only=True, help_text="Reserved balance minus classified held components; nonzero indicates other/legacy holds or a reconciliation discrepancy, in IRR.")
+    balance_excluding_reserved_employer_fee = serializers.IntegerField(read_only=True, help_text="Available plus reserved balance minus classified employer commission, in IRR. Display only; use available_balance for spendable funds.")
 
     class Meta:
         model = Wallet
@@ -19,6 +25,12 @@ class WalletSummarySerializer(serializers.ModelSerializer):
             "total_balance",
             "available_balance",
             "reserved_balance",
+            "reserved_labor_amount",
+            "reserved_expense_amount",
+            "reserved_employer_fee_amount",
+            "reserved_task_budget",
+            "reserved_unclassified_amount",
+            "balance_excluding_reserved_employer_fee",
             "updated_at",
         )
         read_only_fields = fields
@@ -52,6 +64,8 @@ class WalletTransactionSerializer(serializers.ModelSerializer):
             WalletTransactionType.ESCROW_RESERVATION: "Escrow reservation",
             WalletTransactionType.ESCROW_RELEASE: "Escrow release",
             WalletTransactionType.ESCROW_REFUND: "Escrow refund",
+            WalletTransactionType.TASK_EARNINGS: "Task earnings",
+            WalletTransactionType.EXPENSE_REIMBURSEMENT: "Expense reimbursement",
             WalletTransactionType.PLATFORM_FEE: "Platform service fee",
             WalletTransactionType.WITHDRAWAL: "Wallet withdrawal",
             WalletTransactionType.WITHDRAWAL_FEE: "Withdrawal fee",

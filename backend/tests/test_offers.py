@@ -683,6 +683,22 @@ class MyBidsListAPITests(BidAPITestBase):
         self.assertEqual(item["task_title"], self.task_one.title)
         self.assertEqual(item["employer_name"], self.employer.full_name)
         self.assertEqual(item["task_currency_code"], self.task_one.currency_code)
+        self.assertEqual(item["task_wage_budget_amount"], self.task_one.wage_budget_amount)
+
+    def test_list_keeps_employer_budget_after_task_assignment(self):
+        bid = self.create_bid(profile=self.profile, task=self.task_one)
+        Task.objects.filter(pk=self.task_one.pk).update(status=TaskStatus.ASSIGNED)
+        Bid.objects.filter(pk=bid.pk).update(status=BidStatus.ACCEPTED)
+
+        response = self.client.get(BIDS_URL)
+
+        self.assert_api_error(response, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]["status"], BidStatus.ACCEPTED)
+        self.assertEqual(
+            response.data[0]["task_wage_budget_amount"],
+            self.task_one.wage_budget_amount,
+        )
 
     def test_list_returns_empty_array_when_executor_has_no_bids(self):
         response = self.client.get(BIDS_URL)
@@ -743,6 +759,10 @@ class MyBidDetailAPITests(BidAPITestBase):
         self.assertEqual(
             response.data["proposed_wage_amount"],
             self.own_bid.proposed_wage_amount,
+        )
+        self.assertEqual(
+            response.data["task_wage_budget_amount"],
+            self.task.wage_budget_amount,
         )
 
     def test_executor_cannot_retrieve_another_executors_bid(self):

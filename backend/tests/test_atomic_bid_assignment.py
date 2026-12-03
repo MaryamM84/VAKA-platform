@@ -127,20 +127,20 @@ class AtomicBidAssignmentAPITests(APITestCase):
         self.assertEqual(response.data["task_status"], TaskStatus.ASSIGNED)
         self.assertEqual(response.data["status"], BidStatus.ACCEPTED)
         self.assertEqual(response.data["escrow_status"], EscrowStatus.HELD.value)
-        self.assertEqual(response.data["reserved_amount"], 500000)
+        self.assertEqual(response.data["reserved_amount"], 540000)
         self.assertEqual(response.data["labor_amount"], 400000)
         self.assertEqual(response.data["expense_amount"], 100000)
-        self.assertEqual(response.data["platform_fee_rate_bps"], 1000)
-        self.assertEqual(response.data["platform_fee_amount"], 40000)
-        self.assertEqual(response.data["fee_payer"], "WORKER")
+        self.assertEqual(response.data["platform_fee_rate_bps"], 500)
+        self.assertEqual(response.data["platform_fee_amount"], 20000)
+        self.assertEqual(response.data["fee_payer"], "SPLIT")
         self.assertEqual(response.data["currency_code"], "IRR")
         self.assertRegex(response.data["escrow_public_reference"], r"^ESC-\d{6,}$")
         self.assertEqual(response.data["task_title"], self.task.title)
         self.assertEqual(response.data["executor_name"], self.worker_one.full_name)
-        self.assertFalse(response.data["fee_included_in_reserved_amount"])
+        self.assertTrue(response.data["fee_included_in_reserved_amount"])
         self.assertEqual(response.data["wallet_total_balance"], 2_000_000)
-        self.assertEqual(response.data["available_balance_after_reservation"], 1_500_000)
-        self.assertEqual(response.data["reserved_balance_after_reservation"], 500_000)
+        self.assertEqual(response.data["available_balance_after_reservation"], 1_460_000)
+        self.assertEqual(response.data["reserved_balance_after_reservation"], 540_000)
 
         self.task.refresh_from_db()
         self.bid_one.refresh_from_db()
@@ -150,15 +150,15 @@ class AtomicBidAssignmentAPITests(APITestCase):
         self.assertEqual(self.task.status, TaskStatus.ASSIGNED)
         self.assertEqual(self.bid_one.status, BidStatus.ACCEPTED)
         self.assertEqual(self.bid_two.status, BidStatus.REJECTED)
-        self.assertEqual(self.wallet.available_balance, 1_500_000)
-        self.assertEqual(self.wallet.reserved_balance, 500_000)
+        self.assertEqual(self.wallet.available_balance, 1_460_000)
+        self.assertEqual(self.wallet.reserved_balance, 540_000)
         self.assertEqual(self.wallet.total_balance, 2_000_000)
 
         reservation = EscrowReservation.objects.get(task=self.task)
         self.assertEqual(reservation.bid_id, self.bid_one.pk)
         self.assertEqual(reservation.status, EscrowStatus.HELD.value)
-        self.assertEqual(reservation.amount, 500000)
-        self.assertEqual(reservation.platform_fee_amount, 40000)
+        self.assertEqual(reservation.amount, 540000)
+        self.assertEqual(reservation.platform_fee_amount, 20000)
         self.assertEqual(
             reservation.public_reference, response.data["escrow_public_reference"]
         )
@@ -170,8 +170,8 @@ class AtomicBidAssignmentAPITests(APITestCase):
         )
         self.assertEqual(ledger.count(), 1)
         entry = ledger.get()
-        self.assertEqual(entry.available_balance_delta, -500000)
-        self.assertEqual(entry.reserved_balance_delta, 500000)
+        self.assertEqual(entry.available_balance_delta, -540000)
+        self.assertEqual(entry.reserved_balance_delta, 540000)
 
         self.assertTrue(TaskStatusHistory.objects.filter(
             task=self.task, to_status=TaskStatus.FUNDING_PENDING,
@@ -207,22 +207,22 @@ class AtomicBidAssignmentAPITests(APITestCase):
             response.data["reservation_preview"]["expense_amount"], 100000
         )
         self.assertEqual(
-            response.data["reservation_preview"]["reserved_amount"], 500000
+            response.data["reservation_preview"]["reserved_amount"], 540000
         )
         self.assertEqual(
-            response.data["reservation_preview"]["platform_fee_amount"], 40000
+            response.data["reservation_preview"]["platform_fee_amount"], 20000
         )
-        self.assertFalse(
+        self.assertTrue(
             response.data["reservation_preview"]["fee_included_in_reserved_amount"]
         )
         self.assertTrue(response.data["can_confirm"])
         self.assertIsNone(response.data["blocking_reason"])
         self.assertEqual(response.data["wallet"]["available_balance"], 2_000_000)
         self.assertEqual(
-            response.data["wallet"]["available_balance_after_reservation"], 1_500_000
+            response.data["wallet"]["available_balance_after_reservation"], 1_460_000
         )
         self.assertEqual(
-            response.data["wallet"]["reserved_balance_after_reservation"], 500_000
+            response.data["wallet"]["reserved_balance_after_reservation"], 540_000
         )
 
         self.task.refresh_from_db()
@@ -234,7 +234,7 @@ class AtomicBidAssignmentAPITests(APITestCase):
         self.assertFalse(WalletTransaction.objects.filter(wallet=self.wallet).exists())
 
     def test_assignment_preview_reports_insufficient_balance_without_reserving(self):
-        self.wallet.available_balance = 499999
+        self.wallet.available_balance = 539999
         self.wallet.save(update_fields=["available_balance", "updated_at"])
 
         response = self.client.get(
@@ -284,7 +284,7 @@ class AtomicBidAssignmentAPITests(APITestCase):
         self.assertFalse(EscrowReservation.objects.filter(task=self.task).exists())
 
     def test_insufficient_balance_rolls_back_every_assignment_and_financial_write(self):
-        self.wallet.available_balance = 499999
+        self.wallet.available_balance = 539999
         self.wallet.save(update_fields=["available_balance", "updated_at"])
 
         response = self.accept(key="insufficient-001")
@@ -298,7 +298,7 @@ class AtomicBidAssignmentAPITests(APITestCase):
         self.assertEqual(self.task.status, TaskStatus.OPEN)
         self.assertEqual(self.bid_one.status, BidStatus.ACTIVE)
         self.assertEqual(self.bid_two.status, BidStatus.ACTIVE)
-        self.assertEqual(self.wallet.available_balance, 499999)
+        self.assertEqual(self.wallet.available_balance, 539999)
         self.assertEqual(self.wallet.reserved_balance, 0)
         self.assertFalse(EscrowReservation.objects.filter(task=self.task).exists())
         self.assertFalse(WalletTransaction.objects.filter(wallet=self.wallet).exists())
@@ -537,4 +537,4 @@ class ConcurrentAtomicBidAssignmentTests(TransactionTestCase):
         self.assertEqual(EscrowReservation.objects.filter(task=self.task).count(), 1)
         self.assertEqual(WalletTransaction.objects.filter(wallet=self.wallet).count(), 1)
         accepted_bid = Bid.objects.get(task=self.task, status=BidStatus.ACCEPTED)
-        self.assertEqual(self.wallet.reserved_balance, accepted_bid.proposed_wage_amount)
+        self.assertEqual(self.wallet.reserved_balance, accepted_bid.proposed_wage_amount + accepted_bid.proposed_wage_amount // 10)

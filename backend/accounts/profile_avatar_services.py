@@ -2,7 +2,7 @@ from uuid import uuid4
 
 from django.core.files.storage import default_storage
 from django.db import transaction
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import APIException, ValidationError
 
 from .models import User
 from .profile_avatar_serializers import ALLOWED_AVATAR_FORMATS, AVATAR_PRESET_IDS
@@ -52,6 +52,8 @@ def upload_profile_avatar(*, user, image, image_format):
     new_key = default_storage.save(requested_name, image)
 
     try:
+        if not default_storage.exists(new_key):
+            raise APIException("Avatar could not be persisted in media storage.")
         locked_user.avatar_key = new_key
         locked_user.save(update_fields=["avatar_key", "updated_at"])
     except Exception:

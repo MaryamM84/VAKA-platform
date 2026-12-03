@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.files.storage import default_storage
 from PIL import Image, UnidentifiedImageError
 from rest_framework import serializers
@@ -43,6 +44,9 @@ def get_avatar_url(user, request=None):
     except (ValueError, NotImplementedError):
         return None
 
+    origin = settings.VAKA_PUBLIC_MEDIA_ORIGIN
+    if origin and url.startswith("/") and not url.startswith("//"):
+        return origin + url
     if request is not None:
         return request.build_absolute_uri(url)
     return url

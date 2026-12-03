@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, Suspense } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import DashboardLayout from "@/components/layout/dashboard/DashboardLayout";
 import styles from "./WorkerProfile.module.css";
@@ -14,6 +14,15 @@ function formatNumber(value: number | string) {
 function WorkerProfileContent() {
   const params = useParams<{ workerId: string }>();
   const workerId = params.workerId;
+  const returnTaskId = useSearchParams().get("returnTaskId");
+  const validTaskId = returnTaskId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(returnTaskId)
+    ? returnTaskId : null;
+  const backHref = validTaskId
+    ? `/employer/tasks/${encodeURIComponent(validTaskId)}/proposals`
+    : "/employer/bids";
+  const backLabel = validTaskId
+    ? "بازگشت به پیشنهادهای این کار"
+    : "بازگشت به پیشنهادهای دریافتی";
   const [worker, setWorker] = useState<PublicWorkerProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -63,7 +72,7 @@ function WorkerProfileContent() {
     return <DashboardLayout title="پروفایل مجری" description="خلاصه اطلاعات و سوابق مجری">
       <div className={styles.emptyState}>
         <strong>{error || "پروفایل موردنظر پیدا نشد."}</strong>
-        <Link href="/employer/bids">بازگشت به پیشنهادهای دریافتی</Link>
+        <Link href={backHref}>{backLabel}</Link>
       </div>
     </DashboardLayout>;
   }
@@ -119,7 +128,7 @@ function WorkerProfileContent() {
           </section>
         </div>
         <div className={styles.backLinkWrapper}>
-          <Link href="/employer/bids">بازگشت به پیشنهادهای دریافتی</Link>
+          <Link href={backHref}>{backLabel}</Link>
         </div>
       </div>
     </DashboardLayout>

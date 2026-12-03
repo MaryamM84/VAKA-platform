@@ -204,6 +204,7 @@ class TaskPublishView(GenericAPIView):
 @extend_schema_view(
     get=extend_schema(
         operation_id="task_categories_list",
+        auth=[],
         tags=["Task Catalog"],
         summary="List active task categories",
         description=(
@@ -214,6 +215,8 @@ class TaskPublishView(GenericAPIView):
     )
 )
 class TaskCategoryListView(ListAPIView):
+
+    authentication_classes = []  # Public catalog: ignore expired browser JWTs.
 
     permission_classes = [
         AllowAny,
@@ -408,6 +411,7 @@ class TaskDiscoveryQueryMixin:
         return (
             Task.objects.filter(
                 status=TaskStatus.OPEN,
+                deleted_at__isnull=True,
                 published_at__isnull=False,
                 proposal_deadline_at__gt=now,
                 execution_window_end_at__gt=now,

@@ -76,10 +76,9 @@ class FeePayer(models.TextChoices):
 class EscrowReservation(models.Model):
     """A persisted hold for the selected bid and its task.
 
-    ``amount`` is the employer-funded amount (labor + allowed expenses).
-    The platform commission is withheld from the worker's labor share during
-    settlement; it is not added to the employer's reservation and is never
-    calculated on the expense component.
+    ``amount`` is labor + expense cap + employer commission.
+    Existing platform_fee fields retain their meaning: worker commission.
+    Both commissions are snapshotted and are never charged on expenses.
     """
 
     reservation_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -110,6 +109,9 @@ class EscrowReservation(models.Model):
     currency_code = CurrencyCodeField(default="IRR")
     platform_fee_rate_bps = models.PositiveSmallIntegerField(default=1_000)
     platform_fee_amount = models.BigIntegerField()
+    # Zero for historical worker-only reservations; no retroactive debit.
+    employer_fee_rate_bps = models.PositiveSmallIntegerField(default=0)
+    employer_fee_amount = models.BigIntegerField(default=0)
     fee_payer = models.CharField(
         max_length=16,
         choices=FeePayer.choices,
@@ -143,7 +145,7 @@ class EscrowReservation(models.Model):
                 name="ck_escrow_amount_positive",
             ),
             models.CheckConstraint(
-                condition=Q(amount=F("labor_amount") + F("expense_amount")),
+                condition=Q(amount=F("labor_amount") + F("expense_amount") + F("employer_fee_amount")),
                 name="ck_escrow_amount_components",
             ),
             models.CheckConstraint(
@@ -154,6 +156,15 @@ class EscrowReservation(models.Model):
             models.CheckConstraint(
                 condition=Q(platform_fee_rate_bps__lte=10_000),
                 name="ck_escrow_fee_rate_valid",
+            ),
+            models.CheckConstraint(
+                condition=Q(employer_fee_rate_bps__lte=10_000, employer_fee_amount__gte=0)
+                & Q(employer_fee_amount__lte=F("labor_amount")),
+                name="ck_escrow_employer_fee_valid",
+            ),
+            models.CheckConstraint(
+                condition=Q(fee_payer=FeePayer.SPLIT) | Q(employer_fee_rate_bps=0, employer_fee_amount=0),
+                name="ck_escrow_employer_fee_payer",
             ),
             models.CheckConstraint(
                 condition=Q(fee_payer__in=FeePayer.values),
@@ -199,8 +210,16 @@ class EscrowReservation(models.Model):
                 errors["expense_amount"] = "Reserved expenses must match the task item cost cap."
 
         if self.labor_amount is not None and self.expense_amount is not None:
-            if self.amount != self.labor_amount + self.expense_amount:
-                errors["amount"] = "Reservation amount must equal labor plus expenses."
+            if self.employer_fee_amount is not None and self.amount != self.labor_amount + self.expense_amount + self.employer_fee_amount:
+                errors["amount"] = "Reservation amount must equal labor, expenses and employer fee."
+        if self.labor_amount is not None and self.employer_fee_rate_bps is not None:
+            try:
+                expected_employer_fee = calculate_platform_fee_amount(self.labor_amount, self.employer_fee_rate_bps)
+            except ValueError as exc:
+                errors["employer_fee_rate_bps"] = str(exc)
+            else:
+                if self.employer_fee_amount != expected_employer_fee:
+                    errors["employer_fee_amount"] = "Employer fee must match the stored labor amount and rate."
 
         if self.labor_amount is not None and self.platform_fee_rate_bps is not None:
             try:
@@ -229,6 +248,7 @@ class WalletTransactionType(models.TextChoices):
     ESCROW_RELEASE = "ESCROW_RELEASE", "Escrow release"
     ESCROW_REFUND = "ESCROW_REFUND", "Escrow refund"
     EXPENSE_REIMBURSEMENT = "EXPENSE_REIMBURSEMENT", "Expense reimbursement"
+    TASK_EARNINGS = "TASK_EARNINGS", "Task earnings"
     PLATFORM_FEE = "PLATFORM_FEE", "Platform fee"
     WITHDRAWAL = "WITHDRAWAL", "Withdrawal"
     WITHDRAWAL_FEE = "WITHDRAWAL_FEE", "Withdrawal fee"
@@ -383,6 +403,20 @@ class WalletTransaction(models.Model):
                 and self.reserved_balance_delta == -self.amount
             ):
                 errors["amount"] = "Escrow refund must move funds from reserved to available."
+
+        if self.transaction_type == WalletTransactionType.PLATFORM_FEE and self.escrow_reservation_id:
+            if not (self.direction == WalletTransactionDirection.DEBIT
+                    and self.available_balance_delta == 0
+                    and self.reserved_balance_delta == -self.amount
+                    and self.amount == self.escrow_reservation.employer_fee_amount + self.escrow_reservation.platform_fee_amount):
+                errors["amount"] = "Escrow commission must equal both snapshotted labor fees."
+
+        if self.transaction_type == WalletTransactionType.TASK_EARNINGS:
+            if not (self.direction == WalletTransactionDirection.CREDIT
+                    and self.task_id and not self.escrow_reservation_id
+                    and self.available_balance_delta == self.amount
+                    and self.reserved_balance_delta == 0):
+                errors["amount"] = "Task earnings must credit a worker's available balance."
 
         if self.transaction_type == WalletTransactionType.EXPENSE_REIMBURSEMENT:
             valid_debit = (

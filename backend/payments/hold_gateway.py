@@ -90,9 +90,13 @@ def read_verified_held_reservation(*, task_id, bid_id):
         or reservation.wallet.user_id != reservation.task.employer_user_id
         or reservation.currency_code != reservation.task.currency_code
         or reservation.currency_code != reservation.wallet.currency_code
-        or reservation.amount != reservation.labor_amount + reservation.expense_amount
+        or reservation.amount != reservation.labor_amount + reservation.expense_amount + reservation.employer_fee_amount
         or reservation.expense_amount != (reservation.task.item_cost_cap_amount or 0)
-        or reservation.fee_payer != FeePayer.WORKER
+        or reservation.fee_payer not in (FeePayer.WORKER, FeePayer.SPLIT)
+        or (reservation.fee_payer == FeePayer.WORKER and (reservation.employer_fee_amount or reservation.employer_fee_rate_bps))
+        or reservation.employer_fee_amount != calculate_platform_fee_amount(
+            reservation.labor_amount, reservation.employer_fee_rate_bps
+        )
         or reservation.bid.status != BidStatus.ACCEPTED
         or reservation.wallet.reserved_balance < (reservation.amount - reimbursed_amount)
         or reservation.platform_fee_amount != calculate_platform_fee_amount(

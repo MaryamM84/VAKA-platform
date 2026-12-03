@@ -92,3 +92,23 @@ class APISchemaTests(APITestCase):
                 "/api/offers/employer/bids/{bid_id}/reject/"
             ],
         )
+
+    def test_split_commission_and_delivery_approval_are_documented(self):
+        response = self.client.get(reverse("schema"), {"format": "json"})
+        self.assertEqual(response.status_code, 200)
+        schema = response.json()
+        self.assertIn("post", schema["paths"]["/api/employer/tasks/{task_id}/approve-delivery/"])
+        for name in ("AssignmentPreviewReservation", "BidAssignmentResponse"):
+            props = schema["components"]["schemas"][name]["properties"]
+            for field in ("employer_fee_rate_bps", "employer_fee_amount", "platform_fee_amount", "net_worker_labor_amount", "total_platform_fee_amount"):
+                self.assertIn(field, props)
+
+    def test_wallet_summary_documents_integer_balance_breakdown(self):
+        response = self.client.get(reverse("schema"), {"format": "json"})
+        self.assertEqual(response.status_code, 200)
+        properties = response.json()["components"]["schemas"]["WalletSummary"]["properties"]
+        for name in (
+            "reserved_labor_amount", "reserved_expense_amount", "reserved_employer_fee_amount",
+            "reserved_task_budget", "reserved_unclassified_amount", "balance_excluding_reserved_employer_fee",
+        ):
+            self.assertEqual(properties[name]["type"], "integer", name)

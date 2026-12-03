@@ -23,3 +23,20 @@ class EmployerAssignedExecutorSerializer(serializers.Serializer):
     can_view_phone = serializers.BooleanField()
     phone = serializers.CharField(allow_null=True)
 
+
+
+class EmployerSettlementSerializer(serializers.Serializer):
+    task_id = serializers.UUIDField()
+    reservation_id = serializers.UUIDField()
+    task_status = serializers.CharField()
+    escrow_status = serializers.CharField()
+    currency_code = serializers.CharField()
+    reserved_amount = serializers.IntegerField()
+    worker_labor_paid = serializers.IntegerField()
+    expenses_reimbursed = serializers.IntegerField()
+    unused_expenses_refunded = serializers.IntegerField()
+    employer_fee_amount = serializers.IntegerField()
+    worker_fee_amount = serializers.IntegerField()
+    total_platform_fee_amount = serializers.IntegerField()
+    worker_total_received = serializers.IntegerField()
+    employer_total_paid = serializers.IntegerField()

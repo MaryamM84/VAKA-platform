@@ -107,8 +107,8 @@ class ExpenseClaimTests(APITransactionTestCase):
         self.assertIn("/expense-claims/", response.data["receipts"][0]["url"])
         self.assertEqual(ExpenseReceipt.objects.count(), 1)
         self.employer_wallet.refresh_from_db()
-        self.assertEqual(self.employer_wallet.available_balance, 7_000_000)
-        self.assertEqual(self.employer_wallet.reserved_balance, 23_000_000)
+        self.assertEqual(self.employer_wallet.available_balance, 6_700_000)
+        self.assertEqual(self.employer_wallet.reserved_balance, 23_300_000)
         self.assertFalse(Wallet.objects.filter(user=self.worker).exists())
 
     def test_approved_claim_moves_only_expense_from_escrow_once(self):
@@ -122,8 +122,8 @@ class ExpenseClaimTests(APITransactionTestCase):
 
         self.employer_wallet.refresh_from_db()
         worker_wallet = Wallet.objects.get(user=self.worker)
-        self.assertEqual(self.employer_wallet.available_balance, 7_000_000)
-        self.assertEqual(self.employer_wallet.reserved_balance, 6_000_000)
+        self.assertEqual(self.employer_wallet.available_balance, 6_700_000)
+        self.assertEqual(self.employer_wallet.reserved_balance, 6_300_000)
         self.assertEqual(worker_wallet.available_balance, 17_000_000)
         self.assertEqual(worker_wallet.reserved_balance, 0)
         claim = ExpenseClaim.objects.get(pk=claim_id)
@@ -144,7 +144,7 @@ class ExpenseClaimTests(APITransactionTestCase):
         ).count(), 2)
         self.employer_wallet.refresh_from_db()
         worker_wallet.refresh_from_db()
-        self.assertEqual(self.employer_wallet.reserved_balance, 6_000_000)
+        self.assertEqual(self.employer_wallet.reserved_balance, 6_300_000)
         self.assertEqual(worker_wallet.available_balance, 17_000_000)
 
     def test_rejection_does_not_transfer_and_frees_claim_capacity(self):
@@ -336,7 +336,7 @@ class ExpenseClaimTests(APITransactionTestCase):
         self.assertEqual(self.client.post(self._approval_url(first_id)).status_code, 200)
         self.assertEqual(self.client.post(self._approval_url(second_id)).status_code, 200)
         self.employer_wallet.refresh_from_db()
-        self.assertEqual(self.employer_wallet.reserved_balance, 3_000_000)
+        self.assertEqual(self.employer_wallet.reserved_balance, 3_300_000)
         self.assertEqual(Wallet.objects.get(user=self.worker).available_balance, 20_000_000)
         self.assertEqual(WalletTransaction.objects.filter(
             transaction_type=WalletTransactionType.EXPENSE_REIMBURSEMENT,
@@ -357,7 +357,7 @@ class ExpenseClaimTests(APITransactionTestCase):
         self.assertEqual(response.status_code, 409, response.data)
         self.assertEqual(ExpenseClaim.objects.get(pk=claim_id).status, ExpenseClaimStatus.PENDING)
         self.employer_wallet.refresh_from_db()
-        self.assertEqual(self.employer_wallet.reserved_balance, 23_000_000)
+        self.assertEqual(self.employer_wallet.reserved_balance, 23_300_000)
         self.assertEqual(WalletTransaction.objects.filter(
             transaction_type=WalletTransactionType.EXPENSE_REIMBURSEMENT,
         ).count(), 0)
@@ -385,3 +385,97 @@ class ExpenseClaimTests(APITransactionTestCase):
         self.assertNotIn("storage_key", receipt_data)
         self.assertNotIn("private_media", receipt_data["url"])
         self.assertTrue(receipt_data["url"].endswith("/"))
+
+    def _submit_delivery_for_settlement(self):
+        from execution.models import TaskDelivery
+        TaskDelivery.objects.create(task=self.task, executor_profile=self.worker_profile, summary="Delivered")
+        Task.objects.filter(pk=self.task.pk).update(status=TaskStatus.SUBMITTED)
+        return f"/api/employer/tasks/{self.task.pk}/approve-delivery/"
+
+    def test_settlement_pays_net_labor_and_refunds_unused_expense_cap_once(self):
+        claim_id = self._submit().data["claim_id"]
+        self.client.force_authenticate(user=self.employer)
+        self.assertEqual(self.client.post(self._approval_url(claim_id)).status_code, 200)
+        url = self._submit_delivery_for_settlement()
+        response = self.client.post(url, {}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["worker_labor_paid"], 2_850_000)
+        self.assertEqual(response.data["expenses_reimbursed"], 17_000_000)
+        self.assertEqual(response.data["unused_expenses_refunded"], 3_000_000)
+        self.assertEqual(response.data["total_platform_fee_amount"], 450_000)
+        self.assertEqual(response.data["worker_total_received"], 19_850_000)
+        self.assertEqual(response.data["employer_total_paid"], 20_300_000)
+        self.employer_wallet.refresh_from_db()
+        self.task.refresh_from_db()
+        self.reservation.refresh_from_db()
+        self.assertEqual(self.employer_wallet.available_balance, 9_700_000)
+        self.assertEqual(self.employer_wallet.reserved_balance, 0)
+        self.assertEqual(Wallet.objects.get(user=self.worker).available_balance, 19_850_000)
+        self.assertEqual(self.task.status, TaskStatus.COMPLETED)
+        self.assertEqual(self.reservation.status, "RELEASED")
+        self.assertEqual(WalletTransaction.objects.get(task=self.task, transaction_type=WalletTransactionType.PLATFORM_FEE).amount, 450_000)
+        count = WalletTransaction.objects.count()
+        repeat = self.client.post(url, {}, format="json")
+        self.assertEqual(repeat.status_code, 200, repeat.data)
+        self.assertEqual(repeat.data, response.data)
+        self.assertEqual(WalletTransaction.objects.count(), count)
+
+    def test_settlement_rejects_pending_claims_and_worker_approval(self):
+        self.assertEqual(self._submit().status_code, 201)
+        url = self._submit_delivery_for_settlement()
+        self.assertEqual(self.client.post(url, {}, format="json").status_code, 403)
+        self.client.force_authenticate(user=self.employer)
+        self.assertEqual(self.client.post(url, {"amount": 1}, format="json").status_code, 400)
+        self.assertEqual(self.client.post(url, {}, format="json").status_code, 409)
+        self.employer_wallet.refresh_from_db()
+        self.assertEqual(self.employer_wallet.reserved_balance, 23_300_000)
+        self.assertFalse(Wallet.objects.filter(user=self.worker).exists())
+
+    def test_full_expense_cap_reimbursed_preserves_commission_and_net_wage(self):
+        claim_id = self._submit(amount=20_000_000).data["claim_id"]
+        self.client.force_authenticate(user=self.employer)
+        self.assertEqual(self.client.post(self._approval_url(claim_id)).status_code, 200)
+        response = self.client.post(self._submit_delivery_for_settlement(), {}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["unused_expenses_refunded"], 0)
+        self.assertEqual(response.data["worker_total_received"], 22_850_000)
+        self.assertEqual(response.data["employer_total_paid"], 23_300_000)
+        self.assertEqual(response.data["total_platform_fee_amount"], 450_000)
+
+    def test_wallet_summary_separates_held_budget_and_fee_until_settlement(self):
+        self.client.force_authenticate(user=self.employer)
+        def assert_summary(labor, expense, fee, available, reserved):
+            response = self.client.get("/api/wallet/summary/")
+            self.assertEqual(response.status_code, 200, response.data)
+            expected = {
+                "reserved_labor_amount": labor,
+                "reserved_expense_amount": expense,
+                "reserved_employer_fee_amount": fee,
+                "reserved_task_budget": labor + expense,
+                "reserved_unclassified_amount": 0,
+                "available_balance": available,
+                "reserved_balance": reserved,
+                "total_balance": available + reserved,
+                "balance_excluding_reserved_employer_fee": available + reserved - fee,
+            }
+            for name, value in expected.items():
+                self.assertEqual(response.data[name], value, name)
+
+        assert_summary(3_000_000, 20_000_000, 300_000, 6_700_000, 23_300_000)
+        # Two claims for one hold must not duplicate labor or employer fee.
+        for amount in (7_000_000, 10_000_000):
+            self.client.force_authenticate(user=self.worker)
+            claim = self._submit(amount)
+            self.assertEqual(claim.status_code, 201, claim.data)
+            self.client.force_authenticate(user=self.employer)
+            approved = self.client.post(self._approval_url(claim.data["claim_id"]))
+            self.assertEqual(approved.status_code, 200, approved.data)
+        assert_summary(3_000_000, 3_000_000, 300_000, 6_700_000, 6_300_000)
+        self.client.force_authenticate(user=self.worker)
+        assert_summary(0, 0, 0, 17_000_000, 0)
+        self.client.force_authenticate(user=self.employer)
+        settled = self.client.post(self._submit_delivery_for_settlement(), {}, format="json")
+        self.assertEqual(settled.status_code, 200, settled.data)
+        assert_summary(0, 0, 0, 9_700_000, 0)
+        self.client.force_authenticate(user=self.worker)
+        assert_summary(0, 0, 0, 19_850_000, 0)

@@ -1,0 +1,157 @@
+/* Scoped to ExpenseClaims in employer mode; other workflow cards are unchanged. */
+.card {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  direction: rtl;
+}
+
+.card .header {
+  margin: 0;
+  padding-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.card .header h2 {
+  font-weight: 750;
+  line-height: 1.7;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.card .toolbar p {
+  flex: 1 1 240px;
+  margin: 0;
+  line-height: 1.9;
+}
+
+.card .refresh,
+.card .receipts button,
+.card .decisions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  height: auto;
+  padding: 8px 14px;
+  border-radius: var(--vaka-radius-md);
+  font-size: .78rem;
+  font-weight: 650;
+  line-height: 1.7;
+  white-space: normal;
+  text-align: center;
+}
+
+.card .refresh {
+  color: var(--vaka-primary);
+  background: var(--vaka-surface);
+  border: 1px solid var(--vaka-border);
+}
+
+.refresh svg, .receiptsLabel svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+
+.claim {
+  display: grid;
+  gap: 13px;
+  padding: clamp(14px, 2.4vw, 20px);
+  min-width: 0;
+  border: 1px solid var(--vaka-border-soft);
+  border-radius: var(--vaka-radius-lg);
+  background: var(--vaka-surface);
+}
+
+.claimHeader {
+  align-items: flex-start;
+  gap: 8px 12px;
+}
+
+.amount {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.amount span, .details > div > span {
+  color: var(--vaka-text-secondary);
+  font-size: .74rem;
+}
+
+.amount strong {
+  color: var(--vaka-primary);
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  font-weight: 800;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  padding: 12px;
+  background: var(--vaka-surface-muted);
+  border-radius: var(--vaka-radius-md);
+}
+
+.details > div:first-child { flex: 1 1 200px; min-width: 0; }
+.details > div:last-child { flex: 0 1 auto; min-width: 0; }
+.card .details p { margin: 3px 0 0; font-size: .85rem; }
+.card .rejection { margin: 0; color: var(--vaka-danger); font-size: .8rem; }
+
+.receipts { gap: 8px; }
+.receiptsLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-end: auto;
+  color: var(--vaka-text-secondary);
+  font-size: .78rem;
+  font-weight: 650;
+}
+.card .receipts button {
+  background: var(--vaka-surface);
+  color: var(--vaka-primary);
+  border: 1px solid var(--vaka-border);
+}
+
+.decisions {
+  border-top: 1px solid var(--vaka-border-soft);
+  padding-top: 13px;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.card .decisions button:last-child {
+  color: var(--vaka-danger);
+  border: 1px solid color-mix(in srgb, var(--vaka-danger) 35%, var(--vaka-border));
+  background: var(--vaka-surface);
+}
+.card .refresh:not(:disabled):hover,
+.card .receipts button:not(:disabled):hover { background: var(--vaka-primary-soft); }
+.card .decisions button:last-child:not(:disabled):hover {
+  background: color-mix(in srgb, var(--vaka-danger) 8%, var(--vaka-surface));
+}
+.card .refresh:focus-visible,
+.card .receipts button:focus-visible,
+.card .decisions button:focus-visible {
+  outline: 2px solid var(--vaka-primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .card .toolbar p { flex-basis: 100%; }
+  .card .decisions button { flex: 1 1 140px; }
+  .receiptsLabel { flex-basis: 100%; }
+}

@@ -2,10 +2,12 @@ from django.urls import path
 
 from .employer_views import (
     EmployerAssignedExecutorView,
+    EmployerApproveDeliveryView,
     EmployerTaskProgressReportsView,
 )
 
 urlpatterns = [
+    path("tasks/<uuid:task_id>/approve-delivery/", EmployerApproveDeliveryView.as_view(), name="employer-approve-delivery"),
     path(
         "tasks/<uuid:task_id>/executor/",
         EmployerAssignedExecutorView.as_view(),

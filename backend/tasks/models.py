@@ -311,3 +311,21 @@ class PriceEstimate(models.Model):
                 name="ck_price_estimates_duration_1_300",
             ),
         ]
+
+
+class SavedTask(models.Model):
+    """One bookmark per account and task; independent of task lifecycle."""
+
+    id = models.BigAutoField(primary_key=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_tasks",
+    )
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="saved_by")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "saved_tasks"
+        constraints = [
+            models.UniqueConstraint(fields=["user", "task"], name="uq_saved_task_user_task"),
+        ]
+        indexes = [models.Index(fields=["user", "-created_at"], name="saved_task_user_time_idx")]

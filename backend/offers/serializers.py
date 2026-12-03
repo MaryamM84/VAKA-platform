@@ -91,6 +91,9 @@ class BidReadSerializer(serializers.ModelSerializer):
     task_currency_code = serializers.CharField(
         source="task.currency_code", read_only=True
     )
+    task_wage_budget_amount = serializers.IntegerField(
+        source="task.wage_budget_amount", read_only=True
+    )
 
     executor_profile_id = serializers.UUIDField(read_only=True)
 
@@ -103,6 +106,7 @@ class BidReadSerializer(serializers.ModelSerializer):
             "task_title",
             "employer_name",
             "task_currency_code",
+            "task_wage_budget_amount",
             "executor_profile_id",
             "proposed_wage_amount",
             "proposed_duration_minutes",
@@ -368,9 +372,13 @@ class AssignmentPreviewReservationSerializer(serializers.Serializer):
     reserved_amount = serializers.IntegerField()
     currency_code = serializers.CharField()
     platform_fee_rate_bps = serializers.IntegerField()
-    platform_fee_amount = serializers.IntegerField()
+    platform_fee_amount = serializers.IntegerField(help_text="Worker labor commission only (IRR).")
+    employer_fee_rate_bps = serializers.IntegerField()
+    employer_fee_amount = serializers.IntegerField()
+    net_worker_labor_amount = serializers.IntegerField()
+    total_platform_fee_amount = serializers.IntegerField(help_text="Combined employer and worker labor commissions (IRR).")
     fee_payer = serializers.CharField()
-    fee_included_in_reserved_amount = serializers.BooleanField()
+    fee_included_in_reserved_amount = serializers.BooleanField(help_text="True when the employer commission is included in escrow; the worker commission is already part of labor.")
 
 
 class AssignmentPreviewWalletSerializer(serializers.Serializer):
@@ -408,9 +416,13 @@ class BidAssignmentResponseSerializer(BidDecisionResponseSerializer):
     expense_amount = serializers.IntegerField(read_only=True)
     currency_code = serializers.CharField(read_only=True)
     platform_fee_rate_bps = serializers.IntegerField(read_only=True)
-    platform_fee_amount = serializers.IntegerField(read_only=True)
+    platform_fee_amount = serializers.IntegerField(read_only=True, help_text="Worker labor commission only (IRR).")
+    employer_fee_rate_bps = serializers.IntegerField(read_only=True)
+    employer_fee_amount = serializers.IntegerField(read_only=True)
+    net_worker_labor_amount = serializers.IntegerField(read_only=True)
+    total_platform_fee_amount = serializers.IntegerField(read_only=True, help_text="Combined employer and worker labor commissions (IRR).")
     fee_payer = serializers.CharField(read_only=True)
-    fee_included_in_reserved_amount = serializers.BooleanField(read_only=True)
+    fee_included_in_reserved_amount = serializers.BooleanField(read_only=True, help_text="True when the employer commission is included in escrow; the worker commission is already part of labor.")
     wallet_total_balance = serializers.IntegerField(read_only=True)
     available_balance_after_reservation = serializers.IntegerField(read_only=True)
     reserved_balance_after_reservation = serializers.IntegerField(read_only=True)

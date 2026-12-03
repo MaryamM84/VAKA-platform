@@ -345,7 +345,10 @@ function ReceivedProposalsContent() {
 
                   <div className={styles.proposalActions}>
                     <Link
-                      href={`/worker/${proposal.executor_profile_id}`}
+                      href={{
+                        pathname: `/worker/${proposal.executor_profile_id}`,
+                        query: { returnTaskId: taskId },
+                      }}
                       className={styles.profileButton}
                     >
                       مشاهده پروفایل مجری

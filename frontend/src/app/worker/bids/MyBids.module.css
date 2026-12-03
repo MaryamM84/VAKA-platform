@@ -308,10 +308,12 @@
   justify-content: space-between;
   gap: 12px;
   width: 100%;
+  flex-wrap: wrap;
 }
 
 .detailsButton,
-.withdrawButton {
+.withdrawButton,
+.editBidButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -334,6 +336,57 @@
 
 .detailsButton:hover {
   background: var(--vaka-primary-hover);
+}
+
+.editBidButton {
+  border: 1px solid var(--vaka-primary);
+  background: var(--vaka-surface);
+  color: var(--vaka-primary);
+}
+
+.editBidButton:hover {
+  background: var(--vaka-primary-pale);
+}
+
+.bidEditFields {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.bidEditFields label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vaka-text);
+}
+
+.bidEditFields input,
+.bidEditFields textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--vaka-border);
+  border-radius: var(--vaka-radius-md);
+  background: var(--vaka-surface);
+  color: var(--vaka-text);
+  font: inherit;
+}
+
+.bidActionError {
+  color: var(--vaka-danger);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.bidActions button:disabled,
+.modalHeader button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .withdrawButton {

@@ -7,7 +7,7 @@ from django.utils import timezone
 
 from accounts.models import ExecutorProfile, User
 from offers.models import Bid
-from payments.fees import calculate_platform_fee_amount, get_platform_fee_rate_bps
+from payments.fees import calculate_platform_fee_amount, get_platform_fee_rate_bps, quote_bid_fees
 from payments.lifecycle import EscrowStatus
 from payments.models import (
     EscrowReservation,
@@ -63,9 +63,17 @@ class WalletModelTests(TestCase):
 
 
 class FeePolicyTests(TestCase):
-    def test_default_platform_fee_is_ten_percent(self):
-        self.assertEqual(get_platform_fee_rate_bps(), 1000)
-        self.assertEqual(calculate_platform_fee_amount(1_000_000), 100_000)
+    def test_default_worker_fee_is_five_percent(self):
+        self.assertEqual(get_platform_fee_rate_bps(), 500)
+        self.assertEqual(calculate_platform_fee_amount(1_000_000), 50_000)
+
+    def test_split_commission_example_and_zero_purchase_cost(self):
+        quote = quote_bid_fees(100, 50)
+        self.assertEqual(quote["reserved_amount"], 160)
+        self.assertEqual(quote["net_worker_labor_amount"] + 50, 145)
+        self.assertEqual(quote["total_platform_fee_amount"], 15)
+        self.assertEqual(quote_bid_fees(100, 0)["reserved_amount"], 110)
+        self.assertEqual(quote_bid_fees(0, 50)["total_platform_fee_amount"], 0)
 
     def test_fee_is_calculated_on_labor_only_and_rounded_half_up(self):
         self.assertEqual(calculate_platform_fee_amount(1_000_005, 1000), 100_001)

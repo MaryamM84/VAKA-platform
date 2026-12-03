@@ -1,4 +1,5 @@
 from django.urls import path
+from tasks.saved_task_views import SavedTaskListView, SavedTaskDetailView
 
 from .profile_views import MyProfileView
 from .profile_avatar_views import MyProfileAvatarView
@@ -24,6 +25,8 @@ from .worker_verification_views import (WorkerVerificationDocumentUploadView,
 app_name = "profile"
 
 urlpatterns = [
+    path("saved-tasks/", SavedTaskListView.as_view(), name="saved-task-list"),
+    path("saved-tasks/<uuid:task_id>/", SavedTaskDetailView.as_view(), name="saved-task-detail"),
     path("me/",MyProfileView.as_view(),name="my-profile",),
     path("me/avatar/", MyProfileAvatarView.as_view(), name="my-profile-avatar"),
     path("me/skills/",MyWorkerSkillsView.as_view(),name="my-worker-skills",),

@@ -105,17 +105,17 @@ class ReserveFundsForBidTests(TestCase):
         )
 
         self.wallet.refresh_from_db()
-        self.assertEqual(self.wallet.available_balance, 400000)
-        self.assertEqual(self.wallet.reserved_balance, 600000)
+        self.assertEqual(self.wallet.available_balance, 350000)
+        self.assertEqual(self.wallet.reserved_balance, 650000)
         self.assertEqual(self.wallet.total_balance, 1_000_000)
 
         self.assertEqual(reservation.status, EscrowStatus.HELD.value)
         self.assertEqual(reservation.labor_amount, 500000)
         self.assertEqual(reservation.expense_amount, 100000)
-        self.assertEqual(reservation.amount, 600000)
-        self.assertEqual(reservation.platform_fee_rate_bps, 1000)
-        self.assertEqual(reservation.platform_fee_amount, 50000)
-        self.assertEqual(reservation.fee_payer, "WORKER")
+        self.assertEqual(reservation.amount, 650000)
+        self.assertEqual(reservation.platform_fee_rate_bps, 500)
+        self.assertEqual(reservation.platform_fee_amount, 25000)
+        self.assertEqual(reservation.fee_payer, "SPLIT")
 
         self.assertEqual(event.state, EscrowStatus.HELD)
         self.assertEqual(event.task_reference, str(self.task.pk))
@@ -124,9 +124,9 @@ class ReserveFundsForBidTests(TestCase):
 
         ledger = WalletTransaction.objects.get(escrow_reservation=reservation)
         self.assertEqual(ledger.transaction_type, WalletTransactionType.ESCROW_RESERVATION)
-        self.assertEqual(ledger.amount, 600000)
-        self.assertEqual(ledger.available_balance_delta, -600000)
-        self.assertEqual(ledger.reserved_balance_delta, 600000)
+        self.assertEqual(ledger.amount, 650000)
+        self.assertEqual(ledger.available_balance_delta, -650000)
+        self.assertEqual(ledger.reserved_balance_delta, 650000)
         self.assertEqual(ledger.total_balance_delta, 0)
 
     def test_insufficient_balance_rolls_back_every_financial_record(self):
@@ -186,8 +186,8 @@ class ReserveFundsForBidTests(TestCase):
         self.assertEqual(WalletTransaction.objects.count(), 1)
 
         self.wallet.refresh_from_db()
-        self.assertEqual(self.wallet.available_balance, 400000)
-        self.assertEqual(self.wallet.reserved_balance, 600000)
+        self.assertEqual(self.wallet.available_balance, 350000)
+        self.assertEqual(self.wallet.reserved_balance, 650000)
 
     def test_same_key_cannot_be_reused_for_another_bid(self):
         other_executor = User.objects.create_user(
@@ -299,3 +299,42 @@ class ReserveFundsForBidTests(TestCase):
         self.assertIsNone(
             read_verified_held_reservation(task_id=self.task.pk, bid_id=self.bid.pk)
         )
+
+    def test_legacy_worker_only_hold_still_verifies_after_policy_change(self):
+        from payments.models import FeePayer
+        old_quote = {"platform_fee_rate_bps": 1000, "platform_fee_amount": 50000,
+                     "employer_fee_rate_bps": 0, "employer_fee_amount": 0,
+                     "reserved_amount": 600000}
+        with patch("payments.services.quote_bid_fees", return_value=old_quote):
+            reservation, _ = reserve_funds_for_bid(employer=self.employer, task=self.task,
+                                                  bid=self.bid, idempotency_key="legacy-hold")
+        reservation.fee_payer = FeePayer.WORKER
+        reservation.save(update_fields=["fee_payer"])
+        self.bid.status = BidStatus.ACCEPTED
+        self.bid.save(update_fields=["status", "updated_at"])
+        reservation.full_clean()
+        self.assertIsNotNone(read_verified_held_reservation(task_id=self.task.pk, bid_id=self.bid.pk))
+
+    def test_exact_160_150_example_separates_fee_from_task_budget(self):
+        from payments.wallet_summary import get_wallet_summary
+        self.task.wage_budget_amount = 1_000_000
+        self.task.item_cost_cap_amount = 500_000
+        self.task.save(update_fields=["wage_budget_amount", "item_cost_cap_amount"])
+        self.bid.proposed_wage_amount = 1_000_000
+        self.bid.save(update_fields=["proposed_wage_amount"])
+        self.wallet.available_balance = 1_600_000
+        self.wallet.save(update_fields=["available_balance"])
+        reservation, _ = reserve_funds_for_bid(
+            employer=self.employer, task=self.task, bid=self.bid, idempotency_key="exact-example",
+        )
+        wallet = get_wallet_summary(user=self.employer)
+        self.assertEqual(wallet.total_balance, 1_600_000)
+        self.assertEqual(wallet.available_balance, 0)
+        self.assertEqual(wallet.reserved_balance, 1_600_000)
+        self.assertEqual(wallet.reserved_task_budget, 1_500_000)
+        self.assertEqual(wallet.reserved_labor_amount, 1_000_000)
+        self.assertEqual(wallet.reserved_expense_amount, 500_000)
+        self.assertEqual(wallet.reserved_employer_fee_amount, 100_000)
+        self.assertEqual(wallet.balance_excluding_reserved_employer_fee, 1_500_000)
+        self.assertEqual(wallet.reserved_unclassified_amount, 0)
+        self.assertEqual(reservation.platform_fee_amount, 50_000)

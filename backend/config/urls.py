@@ -11,30 +11,35 @@ Class-based views
     1. Add an import:  from other_app.views import Home
     2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
 Including another URLconf
-    1. Import the include() function: from django.urls import include, path
+    1. Import the include() function: from django.urls import include, path, re_path
+from accounts.public_avatar_media import public_avatar_media
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
 from django.conf import settings
 from django.conf.urls.static import static
-
+from django.urls import include, path, re_path
 from .health import health_check
-from django.urls import include, path
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularSwaggerView,
     SpectacularRedocView,
 )
 
-from drf_spectacular.views import (
-    SpectacularAPIView,
-    SpectacularRedocView,
-    SpectacularSwaggerView,
-)
+from accounts.public_avatar_media import public_avatar_media
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    # Public avatar images only.
+    re_path(
+        r"^media/avatars/(?P<user_id>[0-9a-f-]{36})/(?P<filename>[0-9a-f]{32}\.(?:jpg|png|webp))$",
+        public_avatar_media,
+        name="public-avatar-media",
+    ),
+
+    path("admin/", admin.site.urls),
     path("api/health/", health_check, name="health-check"),
+
+    path("api/landing/", include("discovery.landing_urls")),
     path("api/auth/", include("accounts.urls")),
     path("api/profile/", include("accounts.profile_urls")),
     path("api/profiles/", include("accounts.public_profile_urls")),
@@ -44,16 +49,35 @@ urlpatterns = [
     path("api/employer/", include("execution.employer_urls")),
     path("api/wallet/", include("payments.urls")),
 
-    path("api/admin/executors/", include("accounts.admin_executor_urls")),
-    path("api/admin/worker-verifications/",include("accounts.worker_verification_admin_urls"),),
-    
-    path("api/schema/",SpectacularAPIView.as_view(),name="schema",),
-    path("api/docs/",SpectacularSwaggerView.as_view(url_name="schema"),name="swagger-ui",),
-    path("api/redoc/",SpectacularRedocView.as_view(url_name="schema"),name="redoc",),
+    path(
+        "api/admin/executors/",
+        include("accounts.admin_executor_urls"),
+    ),
+    path(
+        "api/admin/worker-verifications/",
+        include("accounts.worker_verification_admin_urls"),
+    ),
 
-
+    path(
+        "api/schema/",
+        SpectacularAPIView.as_view(),
+        name="schema",
+    ),
+    path(
+        "api/docs/",
+        SpectacularSwaggerView.as_view(url_name="schema"),
+        name="swagger-ui",
+    ),
+    path(
+        "api/redoc/",
+        SpectacularRedocView.as_view(url_name="schema"),
+        name="redoc",
+    ),
 ]
 
 
 if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns += static(
+        settings.MEDIA_URL,
+        document_root=settings.MEDIA_ROOT,
+    )

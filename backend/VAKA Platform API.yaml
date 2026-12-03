@@ -521,6 +521,41 @@ paths:
               schema:
                 $ref: '#/components/schemas/TaskDiscovery'
           description: ''
+  /api/employer/tasks/{task_id}/approve-delivery/:
+    post:
+      operationId: employer_tasks_approve_delivery_create
+      description: Owner only. Worker labor commission is deducted from the agreed
+        wage; employer commission is included in escrow. Approved purchase receipts
+        are already reimbursed; unused purchase budget is refunded. Pending claims
+        must be resolved. Repeated approval does not pay twice.
+      summary: Approve delivery and settle the task into internal wallets
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Employer Task Monitoring
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployerSettlement'
+          description: ''
+        '400':
+          description: Unexpected request fields.
+        '403':
+          description: Employer role required.
+        '404':
+          description: Task not found.
+        '409':
+          description: Task, claims or escrow not eligible for settlement.
   /api/employer/tasks/{task_id}/executor/:
     get:
       operationId: employer_assigned_executor_retrieve
@@ -2692,6 +2727,13 @@ paths:
   /api/wallet/summary/:
     get:
       operationId: wallet_summary
+      description: Free wallet deposits are credited in full after confirmation. At
+        bid acceptance, escrow holds gross agreed labor, purchase cap and 10% employer
+        labor commission for new reservations. The wallet summary separates remaining
+        labor, unreimbursed purchases and held employer fee. Use available_balance
+        for spendable funds and reserved_task_budget for the remaining task budget.
+        Display fields are not additional credit. Historical reservations keep their
+        original fee snapshots. All amounts are IRR.
       summary: Get current user's wallet summary
       tags:
       - Wallet
@@ -3130,19 +3172,35 @@ components:
           type: integer
         platform_fee_amount:
           type: integer
+          description: Worker labor commission only (IRR).
+        employer_fee_rate_bps:
+          type: integer
+        employer_fee_amount:
+          type: integer
+        net_worker_labor_amount:
+          type: integer
+        total_platform_fee_amount:
+          type: integer
+          description: Combined employer and worker labor commissions (IRR).
         fee_payer:
           type: string
         fee_included_in_reserved_amount:
           type: boolean
+          description: True when the employer commission is included in escrow; the
+            worker commission is already part of labor.
       required:
       - currency_code
+      - employer_fee_amount
+      - employer_fee_rate_bps
       - expense_amount
       - fee_included_in_reserved_amount
       - fee_payer
       - labor_amount
+      - net_worker_labor_amount
       - platform_fee_amount
       - platform_fee_rate_bps
       - reserved_amount
+      - total_platform_fee_amount
     AssignmentPreviewTask:
       type: object
       properties:
@@ -3353,12 +3411,28 @@ components:
         platform_fee_amount:
           type: integer
           readOnly: true
+          description: Worker labor commission only (IRR).
+        employer_fee_rate_bps:
+          type: integer
+          readOnly: true
+        employer_fee_amount:
+          type: integer
+          readOnly: true
+        net_worker_labor_amount:
+          type: integer
+          readOnly: true
+        total_platform_fee_amount:
+          type: integer
+          readOnly: true
+          description: Combined employer and worker labor commissions (IRR).
         fee_payer:
           type: string
           readOnly: true
         fee_included_in_reserved_amount:
           type: boolean
           readOnly: true
+          description: True when the employer commission is included in escrow; the
+            worker commission is already part of labor.
         wallet_total_balance:
           type: integer
           readOnly: true
@@ -3372,6 +3446,8 @@ components:
       - available_balance_after_reservation
       - bid_id
       - currency_code
+      - employer_fee_amount
+      - employer_fee_rate_bps
       - escrow_public_reference
       - escrow_reservation_id
       - escrow_status
@@ -3380,6 +3456,7 @@ components:
       - fee_included_in_reserved_amount
       - fee_payer
       - labor_amount
+      - net_worker_labor_amount
       - platform_fee_amount
       - platform_fee_rate_bps
       - reserved_amount
@@ -3388,6 +3465,7 @@ components:
       - task_id
       - task_status
       - task_title
+      - total_platform_fee_amount
       - updated_at
       - wallet_total_balance
     BidDecisionResponse:
@@ -3439,6 +3517,9 @@ components:
         task_currency_code:
           type: string
           readOnly: true
+        task_wage_budget_amount:
+          type: integer
+          readOnly: true
         executor_profile_id:
           type: string
           format: uuid
@@ -3482,6 +3563,7 @@ components:
       - task_currency_code
       - task_id
       - task_title
+      - task_wage_budget_amount
       - updated_at
     BidSubmissionRequest:
       type: object
@@ -3863,6 +3945,54 @@ components:
       - task_currency_code
       - task_id
       - task_title
+    EmployerSettlement:
+      type: object
+      properties:
+        task_id:
+          type: string
+          format: uuid
+        reservation_id:
+          type: string
+          format: uuid
+        task_status:
+          type: string
+        escrow_status:
+          type: string
+        currency_code:
+          type: string
+        reserved_amount:
+          type: integer
+        worker_labor_paid:
+          type: integer
+        expenses_reimbursed:
+          type: integer
+        unused_expenses_refunded:
+          type: integer
+        employer_fee_amount:
+          type: integer
+        worker_fee_amount:
+          type: integer
+        total_platform_fee_amount:
+          type: integer
+        worker_total_received:
+          type: integer
+        employer_total_paid:
+          type: integer
+      required:
+      - currency_code
+      - employer_fee_amount
+      - employer_total_paid
+      - escrow_status
+      - expenses_reimbursed
+      - reservation_id
+      - reserved_amount
+      - task_id
+      - task_status
+      - total_platform_fee_amount
+      - unused_expenses_refunded
+      - worker_fee_amount
+      - worker_labor_paid
+      - worker_total_received
     ExecutorTaskCard:
       type: object
       properties:
@@ -3922,12 +4052,17 @@ components:
         secured_amount:
           type: integer
           nullable: true
+          description: Original employer escrow hold, including employer commission
+            for new reservations.
         net_worker_amount:
           type: integer
           nullable: true
+          description: Net labor earnings only; approved purchases are reimbursed
+            separately.
         platform_fee_amount:
           type: integer
           nullable: true
+          description: Worker labor commission only.
         can_start:
           type: boolean
         can_report_progress:
@@ -4023,12 +4158,17 @@ components:
         secured_amount:
           type: integer
           nullable: true
+          description: Original employer escrow hold, including employer commission
+            for new reservations.
         net_worker_amount:
           type: integer
           nullable: true
+          description: Net labor earnings only; approved purchases are reimbursed
+            separately.
         platform_fee_amount:
           type: integer
           nullable: true
+          description: Worker labor commission only.
         can_start:
           type: boolean
         can_report_progress:
@@ -6041,14 +6181,49 @@ components:
         reserved_balance:
           type: integer
           readOnly: true
+        reserved_labor_amount:
+          type: integer
+          readOnly: true
+          description: Agreed gross labor still held for active reservations, in IRR.
+        reserved_expense_amount:
+          type: integer
+          readOnly: true
+          description: Remaining purchase budget, excluding already approved and reimbursed
+            claims, in IRR.
+        reserved_employer_fee_amount:
+          type: integer
+          readOnly: true
+          description: Employer commission held for active reservations; not yet recognized
+            as revenue, in IRR.
+        reserved_task_budget:
+          type: integer
+          readOnly: true
+          description: Remaining gross labor plus remaining purchase budget; excludes
+            employer commission, in IRR. Not spendable balance.
+        reserved_unclassified_amount:
+          type: integer
+          readOnly: true
+          description: Reserved balance minus classified held components; nonzero
+            indicates other/legacy holds or a reconciliation discrepancy, in IRR.
+        balance_excluding_reserved_employer_fee:
+          type: integer
+          readOnly: true
+          description: Available plus reserved balance minus classified employer commission,
+            in IRR. Display only; use available_balance for spendable funds.
         updated_at:
           type: string
           format: date-time
           readOnly: true
       required:
       - available_balance
+      - balance_excluding_reserved_employer_fee
       - currency_code
       - reserved_balance
+      - reserved_employer_fee_amount
+      - reserved_expense_amount
+      - reserved_labor_amount
+      - reserved_task_budget
+      - reserved_unclassified_amount
       - total_balance
       - updated_at
       - wallet_id

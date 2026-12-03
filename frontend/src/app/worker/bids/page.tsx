@@ -132,9 +132,12 @@ export default function MyBidsPage() {
   const [clock, setClock] = useState(0);
 
   useEffect(() => {
-    setClock(Date.now());
+    const initial = window.setTimeout(() => setClock(Date.now()), 0);
     const timer = window.setInterval(() => setClock(Date.now()), 1000);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearTimeout(initial);
+      window.clearInterval(timer);
+    };
   }, []);
 
   useEffect(() => {
@@ -246,7 +249,7 @@ export default function MyBidsPage() {
   ];
 
   function openBidAction(bid: WorkerBidApi, kind: BidAction["kind"]) {
-    if (actionLock.current || !canManageBid(bid, taskDetails[bid.task_id], Date.now())) return;
+    if (actionLock.current || !canManageBid(bid, taskDetails[bid.task_id], clock)) return;
     setActionError("");
     setEditFields({
       wage: String(bid.proposed_wage_amount),
@@ -273,7 +276,7 @@ export default function MyBidsPage() {
 
   async function confirmBidAction() {
     if (!bidAction || !actionBid || actionLock.current) return;
-    if (!canManageBid(actionBid, actionTask, Date.now())) {
+    if (!canManageBid(actionBid, actionTask, clock)) {
       setActionError("مهلت یا وضعیت پیشنهاد تغییر کرده است و امکان تغییر آن وجود ندارد.");
       return;
     }
@@ -305,7 +308,7 @@ export default function MyBidsPage() {
           payload.expires_at = null;
         } else {
           const expires = new Date(editFields.expiresAt);
-          if (!Number.isFinite(expires.getTime()) || expires.getTime() <= Date.now() ||
+          if (!Number.isFinite(expires.getTime()) || expires.getTime() <= clock ||
               !actionTask || expires.getTime() > new Date(actionTask.proposal_deadline_at).getTime()) {
             setActionError("مهلت اعتبار باید در آینده و حداکثر تا مهلت دریافت پیشنهادهای کار باشد.");
             return;

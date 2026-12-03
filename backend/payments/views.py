@@ -18,6 +18,7 @@ from .serializers import (
     WalletTransactionSerializer,
 )
 from .services import get_or_create_wallet, initiate_wallet_deposit
+from .wallet_summary import get_wallet_summary
 
 
 class WalletSummaryView(APIView):
@@ -27,10 +28,19 @@ class WalletSummaryView(APIView):
         tags=["Wallet"],
         operation_id="wallet_summary",
         summary="Get current user's wallet summary",
+        description=(
+            "Free wallet deposits are credited in full after confirmation. "
+            "At bid acceptance, escrow holds gross agreed labor, purchase cap and "
+            "10% employer labor commission for new reservations. The wallet summary "
+            "separates remaining labor, unreimbursed purchases and held employer fee. "
+            "Use available_balance for spendable funds and reserved_task_budget for "
+            "the remaining task budget. Display fields are not additional credit. "
+            "Historical reservations keep their original fee snapshots. All amounts are IRR."
+        ),
         responses={200: WalletSummarySerializer, 401: OpenApiResponse(description="Authentication required.")},
     )
     def get(self, request):
-        wallet = get_or_create_wallet(user=request.user)
+        wallet = get_wallet_summary(user=request.user)
         return Response(
             WalletSummarySerializer(wallet).data,
             status=status.HTTP_200_OK,

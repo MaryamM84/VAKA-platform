@@ -50,6 +50,7 @@ class EscrowReservationAdmin(ReadOnlyFinanceAdmin):
         "wallet",
         "amount",
         "platform_fee_amount",
+        "employer_fee_amount",
         "platform_fee_rate_bps",
         "fee_payer",
         "status",

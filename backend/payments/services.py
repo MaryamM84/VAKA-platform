@@ -14,7 +14,7 @@ from rest_framework.exceptions import APIException, PermissionDenied, Validation
 
 from offers.models import BidStatus
 
-from .fees import calculate_platform_fee_amount, get_platform_fee_rate_bps
+from .fees import quote_bid_fees
 from .lifecycle import (
     EscrowSnapshot,
     EscrowStatus,
@@ -137,9 +137,8 @@ def reserve_funds_for_bid(*, employer, task, bid, idempotency_key):
     state. This service locks the Wallet, writes the Escrow and append-only
     ledger entry, and records the idempotent result in the caller's transaction.
 
-    Employer reservation = bid labor + task item-cost cap.
-    VAKA fee = 10% of labor by default, paid by the worker at later settlement;
-    it is snapshotted here and is not added to the employer's reservation.
+    Employer reservation = bid labor + task item-cost cap + 10% of labor.
+    The worker's separate 5% labor fee is snapshotted for settlement.
     """
     if not employer or not getattr(employer, "is_authenticated", False):
         raise PermissionDenied("Authentication is required.")
@@ -190,12 +189,13 @@ def reserve_funds_for_bid(*, employer, task, bid, idempotency_key):
 
     labor_amount = bid.proposed_wage_amount
     expense_amount = task.item_cost_cap_amount or 0
-    reservation_amount = labor_amount + expense_amount
+    quote = quote_bid_fees(labor_amount, expense_amount)
+    reservation_amount = quote["reserved_amount"]
     if reservation_amount <= 0:
         raise WalletOperationConflict("A positive reservation amount is required.")
 
-    fee_rate_bps = get_platform_fee_rate_bps()
-    fee_amount = calculate_platform_fee_amount(labor_amount, fee_rate_bps)
+    if reservation_amount > 2**63 - 1:
+        raise WalletOperationConflict("Reservation amount exceeds the supported balance range.")
 
     wallet = get_or_create_wallet(user=employer)
     wallet = Wallet.objects.select_for_update().get(pk=wallet.pk)
@@ -215,9 +215,11 @@ def reserve_funds_for_bid(*, employer, task, bid, idempotency_key):
         expense_amount=expense_amount,
         amount=reservation_amount,
         currency_code=task.currency_code,
-        platform_fee_rate_bps=fee_rate_bps,
-        platform_fee_amount=fee_amount,
-        fee_payer=FeePayer.WORKER,
+        platform_fee_rate_bps=quote["platform_fee_rate_bps"],
+        platform_fee_amount=quote["platform_fee_amount"],
+        employer_fee_rate_bps=quote["employer_fee_rate_bps"],
+        employer_fee_amount=quote["employer_fee_amount"],
+        fee_payer=FeePayer.SPLIT,
         status=EscrowStatus.INITIATED.value,
         idempotency_key=idempotency_key,
     )

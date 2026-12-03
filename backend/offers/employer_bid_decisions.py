@@ -20,7 +20,7 @@ from tasks.models import Task, TaskStatusHistory
 
 from .models import Bid, BidStatus, BidStatusHistory
 from tasks.lifecycle import transition_task_locked
-from payments.fees import calculate_platform_fee_amount, get_platform_fee_rate_bps
+from payments.fees import quote_bid_fees
 from payments.lifecycle import EscrowStatus, VerifiedFinancialEvent
 from payments.models import FeePayer, Wallet
 from payments.services import reserve_funds_for_bid
@@ -146,11 +146,10 @@ def get_employer_bid_assignment_preview(*, user, bid_id, request=None):
     wallet = Wallet.objects.filter(user=user).first() or Wallet(user=user)
     labor_amount = int(bid.proposed_wage_amount)
     expense_amount = int(task.item_cost_cap_amount or 0)
-    reserved_amount = labor_amount + expense_amount
-    fee_rate_bps = get_platform_fee_rate_bps()
-    fee_amount = calculate_platform_fee_amount(labor_amount, fee_rate_bps)
+    quote = quote_bid_fees(labor_amount, expense_amount)
+    reserved_amount = quote["reserved_amount"]
     currency_matches = wallet.currency_code == task.currency_code
-    reservation_amount_is_positive = reserved_amount > 0
+    reservation_amount_is_positive = 0 < reserved_amount <= 2**63 - 1
     has_sufficient_balance = (
         currency_matches
         and reservation_amount_is_positive
@@ -209,10 +208,9 @@ def get_employer_bid_assignment_preview(*, user, bid_id, request=None):
             "expense_amount": expense_amount,
             "reserved_amount": reserved_amount,
             "currency_code": task.currency_code,
-            "platform_fee_rate_bps": fee_rate_bps,
-            "platform_fee_amount": fee_amount,
-            "fee_payer": FeePayer.WORKER,
-            "fee_included_in_reserved_amount": False,
+            **quote,
+            "fee_payer": FeePayer.SPLIT,
+            "fee_included_in_reserved_amount": True,
         },
         "wallet": {
             "wallet_id": wallet.pk if not wallet._state.adding else None,

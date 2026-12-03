@@ -18,6 +18,7 @@ interface UploadFieldProps {
   title: string;
   description: string;
   file: File | null;
+  hasExisting?: boolean;
   onFileChange: (file: File | null) => void;
 }
 
@@ -33,6 +34,7 @@ function UploadField({
   title,
   description,
   file,
+  hasExisting = false,
   onFileChange,
 }: UploadFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -190,8 +192,14 @@ function UploadField({
           </span>
 
           <span className="text-sm font-semibold text-[var(--vaka-text)]">
-            انتخاب تصویر
+            {hasExisting ? "جایگزینی تصویر قبلی" : "انتخاب تصویر"}
           </span>
+
+          {hasExisting && (
+            <span className="mt-1 text-xs text-[var(--vaka-success)]">
+              مدرک قبلی ثبت شده؛ در صورت نیاز می‌توانید تصویر جدید انتخاب کنید.
+            </span>
+          )}
 
           <span className="mt-1 text-xs text-[var(--vaka-text-muted)]">
             JPG، PNG یا WEBP — حداکثر ۵ مگابایت
@@ -242,53 +250,31 @@ export default function DocumentsStep({
       </div>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        {data.nationalCardFront || !hasUploadedFront ? (
-          <UploadField
-            title="روی کارت ملی"
-            description="سمت دارای عکس و مشخصات هویتی"
-            file={data.nationalCardFront}
-            onFileChange={(file) =>
-              onChange({
-                ...data,
-                nationalCardFront: file,
-              })
-            }
-          />
-        ) : (
-          <div className="rounded-2xl border border-[var(--vaka-success)]/30 bg-[var(--vaka-success)]/5 p-5">
-            <h3 className="font-semibold text-[var(--vaka-text)]">
-              روی کارت ملی
-            </h3>
+        <UploadField
+          title="روی کارت ملی"
+          description="سمت دارای عکس و مشخصات هویتی"
+          file={data.nationalCardFront}
+          hasExisting={hasUploadedFront}
+          onFileChange={(file) =>
+            onChange({
+              ...data,
+              nationalCardFront: file,
+            })
+          }
+        />
 
-            <p className="mt-3 text-sm text-[var(--vaka-success)]">
-              این مدرک قبلاً در سرور بارگذاری شده است.
-            </p>
-          </div>
-        )}
-
-        {data.nationalCardBack || !hasUploadedBack ? (
-          <UploadField
-            title="پشت کارت ملی"
-            description="تصویر کامل پشت کارت ملی"
-            file={data.nationalCardBack}
-            onFileChange={(file) =>
-              onChange({
-                ...data,
-                nationalCardBack: file,
-              })
-            }
-          />
-        ) : (
-          <div className="rounded-2xl border border-[var(--vaka-success)]/30 bg-[var(--vaka-success)]/5 p-5">
-            <h3 className="font-semibold text-[var(--vaka-text)]">
-              پشت کارت ملی
-            </h3>
-
-            <p className="mt-3 text-sm text-[var(--vaka-success)]">
-              این مدرک قبلاً در سرور بارگذاری شده است.
-            </p>
-          </div>
-        )}
+        <UploadField
+          title="پشت کارت ملی"
+          description="تصویر کامل پشت کارت ملی"
+          file={data.nationalCardBack}
+          hasExisting={hasUploadedBack}
+          onFileChange={(file) =>
+            onChange({
+              ...data,
+              nationalCardBack: file,
+            })
+          }
+        />
       </div>
 
       <div className="rounded-xl border border-[var(--vaka-border)] bg-[var(--vaka-primary-pale)] p-4">

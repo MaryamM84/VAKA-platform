@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import styles from "./SiteHeader.module.css";
 
@@ -94,6 +94,7 @@ function SearchBox({ mobile = false }: { mobile?: boolean }) {
 
 export default function SiteHeader() {
   const pathname = usePathname();
+  const router = useRouter();
   const isHome = pathname === "/";
   const user = useCurrentUser();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -107,6 +108,7 @@ export default function SiteHeader() {
       window.sessionStorage.removeItem(AUTH_KEY);
     } catch { /* Storage may be disabled. */ }
     window.dispatchEvent(new Event("vaka:auth-changed"));
+    router.replace("/login");
   }
 
   return (

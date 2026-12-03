@@ -151,6 +151,11 @@ export default function WalletPage() {
   }, [fetchWallet]);
 
   useEffect(() => {
+    // در موبایل صفحه از بالای محتوا باز شود، نه از وسط اسکرول قبلی
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, []);
+
+  useEffect(() => {
     let active = true;
 
     fetchWallet()
@@ -173,6 +178,17 @@ export default function WalletPage() {
       active = false;
     };
   }, [fetchWallet]);
+
+  useEffect(() => {
+    if (!isDepositOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isDepositOpen]);
 
   function openDepositModal() {
     setSelectedAmount(null);

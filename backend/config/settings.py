@@ -31,6 +31,10 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 
 
 load_dotenv(BASE_DIR / ".env")
+# Mount this directory persistently and share it across application replicas.
+MEDIA_ROOT = Path(os.getenv("VAKA_MEDIA_ROOT", str(MEDIA_ROOT))).resolve()
+# Optional canonical public origin, e.g. https://api.example.com.
+VAKA_PUBLIC_MEDIA_ORIGIN = os.getenv("VAKA_PUBLIC_MEDIA_ORIGIN", "").rstrip("/")
 # Wallet deposit mode: GATEWAY or SIMULATED (demo/development only).
 VAKA_WALLET_DEPOSIT_MODE = os.getenv(
     "VAKA_WALLET_DEPOSIT_MODE", "GATEWAY"

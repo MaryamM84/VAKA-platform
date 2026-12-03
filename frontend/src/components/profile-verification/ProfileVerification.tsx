@@ -8,6 +8,7 @@ import {
   getVerificationIdentity,
   getVerificationStatus,
   mapVerificationStatus,
+  deleteVerificationDocument,
   saveVerificationIdentity,
   submitVerification,
   uploadVerificationDocument,
@@ -39,6 +40,25 @@ const steps = [
   { number: 2, title: "بارگذاری مدارک" },
   { number: 3, title: "بازبینی و ثبت" },
 ];
+
+const verificationFieldLabels: Record<string, string> = {
+  first_name: "نام",
+  last_name: "نام خانوادگی",
+  national_code: "کد ملی",
+  birth_date: "تاریخ تولد",
+  iban: "شماره شبا",
+  mobile: "شماره موبایل",
+  documents: "مدارک",
+  document: "مدرک",
+};
+
+function formatVerificationError(message: string) {
+  return message.replace(
+    /(^|\s)(first_name|last_name|national_code|birth_date|iban|mobile|documents?|file)\s*:/gi,
+    (match, prefix: string, field: string) =>
+      `${prefix}${verificationFieldLabels[field.toLowerCase()] ?? field}:`,
+  );
+}
 
 export default function ProfileVerification() {
   const router = useRouter();
@@ -86,7 +106,11 @@ export default function ProfileVerification() {
         }
       } catch (loadError) {
         if (active) {
-          setError(loadError instanceof Error ? loadError.message : "دریافت وضعیت احراز هویت انجام نشد.");
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : "دریافت وضعیت احراز هویت انجام نشد.",
+          );
         }
       } finally {
         if (active) setIsLoading(false);
@@ -107,6 +131,15 @@ export default function ProfileVerification() {
     setCurrentStep((previous) => Math.max(previous - 1, 1) as VerificationStep);
   };
 
+  const canEditVerification =
+    !isLoading &&
+    (verificationStatus?.verification_status === "NOT_SUBMITTED" ||
+      verificationStatus?.verification_status === "REJECTED");
+
+  const isVerificationLocked =
+    verificationStatus?.verification_status === "PENDING" ||
+    verificationStatus?.verification_status === "APPROVED";
+
   const handleSubmit = async () => {
     if (!isConfirmed || isSubmitting) return;
 
@@ -126,7 +159,18 @@ export default function ProfileVerification() {
       ];
 
       for (const item of requiredUploads) {
-        if (!item.file || uploadedDocumentIds[item.type]) continue;
+        if (!item.file) continue;
+
+        const previousDocumentId = uploadedDocumentIds[item.type];
+        if (previousDocumentId) {
+          await deleteVerificationDocument(previousDocumentId);
+          setUploadedDocumentIds((current) => {
+            const next = { ...current };
+            delete next[item.type];
+            return next;
+          });
+        }
+
         const uploaded = await uploadVerificationDocument(item.type, item.file);
         setUploadedDocumentIds((current) => ({
           ...current,
@@ -138,7 +182,13 @@ export default function ProfileVerification() {
       setVerificationStatus(submittedStatus);
       router.replace("/profile");
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "ثبت درخواست احراز هویت انجام نشد.");
+      setError(
+        formatVerificationError(
+          submitError instanceof Error
+            ? submitError.message
+            : "ثبت درخواست احراز هویت انجام نشد.",
+        ),
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -156,6 +206,8 @@ export default function ProfileVerification() {
           </p>
         </div>
 
+        {canEditVerification && (
+          <>
         {/* Three-step progress indicator */}
         <nav aria-label="مراحل احراز هویت" className="mb-8">
           <ol className="flex items-center gap-2 sm:gap-3">
@@ -244,6 +296,17 @@ export default function ProfileVerification() {
             onConfirmChange={setIsConfirmed}
             isPreparing={isSubmitting}
           />
+        )}
+
+          </>
+        )}
+
+        {isVerificationLocked && (
+          <div className="rounded-xl border border-[var(--vaka-warning)]/30 bg-[var(--vaka-warning)]/10 p-4 text-sm leading-7 text-[var(--vaka-text)]">
+            {verificationStatus?.verification_status === "PENDING"
+              ? "درخواست احراز هویت شما در حال بررسی است. تا اعلام نتیجه، امکان ویرایش یا ثبت درخواست جدید وجود ندارد."
+              : "احراز هویت شما تأیید شده است و نیازی به ثبت درخواست مجدد ندارید."}
+          </div>
         )}
 
         {notice && (

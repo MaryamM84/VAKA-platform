@@ -144,8 +144,7 @@ export default function IdentityStep({
                 type="text"
                 inputMode={
                   field.name === "nationalCode" ||
-                  field.name === "mobile" ||
-                  field.name === "iban"
+                  field.name === "mobile"
                     ? "numeric"
                     : "text"
                 }

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import DatePicker from "react-multi-date-picker";
 import DateObject from "react-date-object";
@@ -118,6 +118,7 @@ export default function EditProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+  const skipUnloadWarningRef = useRef(false);
   const router = useRouter();
 
   // دریافت اطلاعات استان‌ها از فایل JSON محلی
@@ -186,6 +187,7 @@ export default function EditProfilePage() {
     if (!isDirty) return;
 
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (skipUnloadWarningRef.current) return;
       event.preventDefault();
       event.returnValue = "";
     };
@@ -276,12 +278,12 @@ export default function EditProfilePage() {
       };
 
       setFormValues(savedValues);
-
       setInitialValues(savedValues);
       notifyProfileUpdated(updatedProfile);
 
       // پس از ذخیره موفق، صفحه اصلی پروفایل را با دریافت دوباره اطلاعات باز کن.
       // بارگذاری کامل صفحه باعث می‌شود اطلاعات تازه از API خوانده شوند.
+      skipUnloadWarningRef.current = true;
       window.location.assign("/profile");
     } catch (error) {
       setSaveError(getErrorMessage(error));

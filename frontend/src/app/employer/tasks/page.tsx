@@ -14,11 +14,12 @@ import {
   getEmployerBids,
   deleteEmployerTask,
   updateEmployerTask,
+  publishEmployerTask,
   type EmployerTaskApi,
   type EmployerTaskUpdate,
 } from "@/lib/employer-api";
 
-type TaskStatus = "pending" | "inProgress" | "completed" | "rejected";
+type TaskStatus = "draft" | "pending" | "inProgress" | "completed" | "rejected";
 
 type Task = {
   id: string;
@@ -47,6 +48,7 @@ function managementError(error: unknown, fallback: string): string {
 function mapTaskStatus(status: string): TaskStatus {
   switch (status) {
     case "DRAFT":
+      return "draft";
     case "OPEN":
     case "FUNDING_PENDING":
       return "pending";
@@ -84,6 +86,7 @@ function mapEmployerTask(task: EmployerTaskApi, proposalCount: number): Task {
 }
 
 const statusLabels: Record<TaskStatus, string> = {
+  draft: "پیش‌انتشار",
   pending: "در انتظار پذیرش",
   inProgress: "در حال انجام",
   completed: "تکمیل‌شده",
@@ -92,6 +95,7 @@ const statusLabels: Record<TaskStatus, string> = {
 
 const tabs: { label: string; value: "all" | TaskStatus }[] = [
   { label: "همه کارها", value: "all" },
+  { label: "پیش‌انتشار", value: "draft" },
   { label: "در انتظار پذیرش", value: "pending" },
   { label: "در حال انجام", value: "inProgress" },
   { label: "تکمیل‌شده", value: "completed" },
@@ -162,11 +166,13 @@ export default function MyTasksPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [deleteTaskId, setDeleteTaskId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [publishingTaskId, setPublishingTaskId] = useState<string | null>(null);
 
   // محاسبه آمار کارها
   const taskStatistics = useMemo(
     () => ({
       total: taskItems.length,
+      draft: taskItems.filter((task) => task.status === "draft").length,
       pending: taskItems.filter((task) => task.status === "pending").length,
       inProgress: taskItems.filter(
         (task) => task.status === "inProgress"
@@ -255,6 +261,26 @@ export default function MyTasksPage() {
     }
   }
 
+  async function handlePublishTask(task: Task) {
+    if (task.raw.status !== "DRAFT" || publishingTaskId) return;
+    setPublishingTaskId(task.id);
+    setActionError(null);
+    try {
+      const published = await publishEmployerTask(task.id);
+      setTaskItems((previous) =>
+        previous.map((item) =>
+          item.id === task.id ? mapEmployerTask(published, item.proposals) : item
+        )
+      );
+    } catch (error) {
+      setActionError(
+        error instanceof Error ? error.message : "انتشار کار انجام نشد."
+      );
+    } finally {
+      setPublishingTaskId(null);
+    }
+  }
+
   return (
     <DashboardLayout
       title="کارهای من"
@@ -276,6 +302,16 @@ export default function MyTasksPage() {
             </div>
             <span className={`${styles.statIcon} ${styles.totalIcon}`}>
               ▤
+            </span>
+          </div>
+
+          <div className={styles.statCard}>
+            <div>
+              <strong>{formatPrice(taskStatistics.draft)}</strong>
+              <span>پیش‌انتشار</span>
+            </div>
+            <span className={`${styles.statIcon} ${styles.pendingIcon}`}>
+              ✎
             </span>
           </div>
 
@@ -428,6 +464,18 @@ export default function MyTasksPage() {
                         <span className="text-xs text-[var(--vaka-text-muted)]">کار دارای پیشنهاد قابل حذف یا ویرایش نیست.</span>
                       )}
                     </div>
+
+                    {task.raw.status === "DRAFT" && (
+                      <button
+                        type="button"
+                        className={styles.receivedBidsButton}
+                        disabled={publishingTaskId === task.id}
+                        onClick={() => void handlePublishTask(task)}
+                      >
+                        {publishingTaskId === task.id ? "در حال انتشار..." : "انتشار کار"}
+                        <span>←</span>
+                      </button>
+                    )}
 
                     {["ASSIGNED", "IN_PROGRESS", "SUBMITTED", "APPROVED", "DISPUTED", "CANCELLATION_REVIEW", "COMPLETED"].includes(task.raw.status) && (
                       <Link href={trackingPath(task.id)} className={styles.receivedBidsButton}>پیگیری مأموریت <span>←</span></Link>

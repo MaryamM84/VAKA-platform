@@ -288,6 +288,11 @@
   white-space: nowrap;
 }
 
+.status_draft {
+  color: var(--vaka-text-muted);
+  background: color-mix(in srgb, var(--vaka-text-muted) 12%, transparent);
+}
+
 .status_pending {
   color: var(--vaka-warning);
   background: color-mix(in srgb, var(--vaka-warning) 12%, transparent);

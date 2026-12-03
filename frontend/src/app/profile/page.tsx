@@ -233,20 +233,38 @@ export default function ProfilePage() {
           <h3>
             {verified
               ? "احراز هویت حساب شما تأیید شده است"
-              : "برای شروع فعالیت، احراز هویت خود را تکمیل کنید"}
+              : profile.verification_status?.toUpperCase() === "REJECTED"
+                ? "احراز هویت شما رد شده است"
+                : profile.verification_status?.toUpperCase() === "PENDING" ||
+                    profile.verification_status?.toUpperCase() === "SUBMITTED" ||
+                    profile.verification_status?.toUpperCase() === "UNDER_REVIEW"
+                  ? "درخواست احراز هویت شما در حال بررسی است"
+                  : "برای شروع فعالیت، احراز هویت خود را تکمیل کنید"}
           </h3>
 
           <p>
-            وضعیت احراز هویت بر اساس اطلاعات حساب شما دریافت شده است.
-            برای مشاهده یا ادامه فرایند احراز هویت از بخش مربوطه استفاده کنید.
+            {profile.verification_status?.toUpperCase() === "REJECTED"
+              ? "دلیل رد شدن را در صفحه احراز هویت مشاهده کنید و در صورت تمایل درخواست جدید ارسال کنید."
+              : profile.verification_status?.toUpperCase() === "PENDING" ||
+                  profile.verification_status?.toUpperCase() === "SUBMITTED" ||
+                  profile.verification_status?.toUpperCase() === "UNDER_REVIEW"
+                ? "پس از بررسی کارشناسان، نتیجه در همین بخش نمایش داده می‌شود. تا زمان اعلام نتیجه نیازی به ارسال مجدد نیست."
+                : "وضعیت احراز هویت بر اساس اطلاعات حساب شما دریافت شده است. برای مشاهده یا ادامه فرایند احراز هویت از بخش مربوطه استفاده کنید."}
           </p>
 
-          {!verified && (
+          {!verified &&
+            !(
+              profile.verification_status?.toUpperCase() === "PENDING" ||
+              profile.verification_status?.toUpperCase() === "SUBMITTED" ||
+              profile.verification_status?.toUpperCase() === "UNDER_REVIEW"
+            ) && (
             <Link
               href="/profile/verification"
               className={styles.verificationButton}
             >
-              شروع احراز هویت
+              {profile.verification_status?.toUpperCase() === "REJECTED"
+                ? "مشاهده دلیل و ارسال مجدد"
+                : "شروع احراز هویت"}
               <span>←</span>
             </Link>
           )}

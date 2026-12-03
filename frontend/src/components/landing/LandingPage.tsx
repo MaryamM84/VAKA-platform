@@ -3,11 +3,23 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
+  getLandingCategories,
+  getLandingStats,
+  getLandingTasks,
+  recommendLandingTasks,
+  type LandingRecommendations,
+  type LandingStats,
+  type LandingTask,
+  type RecommendationMode,
+} from "@/lib/landing-api";
+import type { TaskCategory } from "@/lib/task-api";
+import {
   Artwork,
   Categories,
   EverydayTasks,
   Faq,
   Footer,
+  getOrderArtwork,
   Hero,
   Journey,
   LandingOverlays,
@@ -17,20 +29,15 @@ import {
   Testimonials,
   Ticker,
 } from "./LandingSections";
-import {
-  formatNumber,
-  getMatchResult,
-  sampleOrders,
-  sampleOrderTaskId,
-  type Audience,
-  type Category,
-  type OrderFilter,
-  type SampleOrder,
-} from "./landing-data";
+import { formatNumber, matchSteps, type Audience } from "./landing-data";
 import { scrollToLandingSection, useLandingMotion } from "./useLandingMotion";
 import "./landing.css";
 
 const emptySelections = [null, null, null] as const;
+
+type RemoteData<T> =
+  | { status: "loading" | "error" }
+  | { status: "success"; data: T };
 
 export default function LandingPage() {
   const root = useRef<HTMLDivElement>(null);
@@ -38,27 +45,64 @@ export default function LandingPage() {
     undefined,
   );
   const [audience, setAudience] = useState<Audience>("candidate");
-  const [filter, setFilter] = useState<OrderFilter>("all");
+  const [categoriesResult, setCategoriesResult] = useState<RemoteData<TaskCategory[]>>({ status: "loading" });
+  const categories = categoriesResult.status === "success" ? categoriesResult.data : [];
+  const categoryStatus = categoriesResult.status === "loading"
+    ? "در حال دریافت دسته‌ها..."
+    : categoriesResult.status === "error"
+      ? "دریافت دسته‌های فعال ممکن نشد. صفحه را دوباره بارگذاری کن."
+      : categories.length ? "" : "هنوز دستهٔ فعالی ثبت نشده است.";
+  const [statsResult, setStatsResult] = useState<RemoteData<LandingStats>>({ status: "loading" });
+  const stats = statsResult.status === "success" ? statsResult.data : null;
+  const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [message, setMessage] = useState("");
   const [helpOpen, setHelpOpen] = useState(false);
   const [step, setStep] = useState(0);
   const [selections, setSelections] =
     useState<readonly (string | null)[]>(emptySelections);
-  const [showResult, setShowResult] = useState(false);
-  const result = showResult ? getMatchResult(selections) : null;
-  useLandingMotion(root);
+  const recommendationRequest = useRef<AbortController | null>(null);
+  const [recommendation, setRecommendation] = useState<RemoteData<LandingRecommendations> | null>(null);
+  const [ordersRetry, setOrdersRetry] = useState(0);
+  const [ordersResult, setOrdersResult] = useState<{
+    key: string;
+    result: RemoteData<{ count: number; results: LandingTask[] }>;
+  } | null>(null);
+  useLandingMotion(root, stats);
 
-  const normalizedQuery = query.trim().toLowerCase();
-  const orders = sampleOrders.filter(
-    (order) =>
-      (filter === "all" || order.category === filter) &&
-      (!normalizedQuery ||
-        [order.title, order.company, order.label, order.description, order.city]
-          .join(" ")
-          .toLowerCase()
-          .includes(normalizedQuery)),
-  );
+  const search = query.trim();
+  const ordersKey = JSON.stringify([filter, search, ordersRetry]);
+  const orders = ordersResult?.key === ordersKey ? ordersResult.result : null;
+
+  useEffect(() => {
+    const request = new AbortController();
+    getLandingCategories(request.signal).then(
+      (data) => { if (!request.signal.aborted) setCategoriesResult({ status: "success", data }); },
+      () => { if (!request.signal.aborted) setCategoriesResult({ status: "error" }); },
+    );
+    getLandingStats(request.signal).then(
+      (data) => { if (!request.signal.aborted) setStatsResult({ status: "success", data }); },
+      () => { if (!request.signal.aborted) setStatsResult({ status: "error" }); },
+    );
+    return () => {
+      request.abort();
+      recommendationRequest.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    const request = new AbortController();
+    const timer = setTimeout(() => {
+      getLandingTasks(filter, search, request.signal).then(
+        (data) => { if (!request.signal.aborted) setOrdersResult({ key: ordersKey, result: { status: "success", data } }); },
+        () => { if (!request.signal.aborted) setOrdersResult({ key: ordersKey, result: { status: "error" } }); },
+      );
+    }, search ? 250 : 0);
+    return () => {
+      clearTimeout(timer);
+      request.abort();
+    };
+  }, [filter, search, ordersKey]);
 
   function scrollTo(id: string) {
     scrollToLandingSection(root.current?.querySelector(`#${id}`) ?? null);
@@ -79,11 +123,32 @@ export default function LandingPage() {
     );
   }
 
-  function selectCategory(category: Category) {
-    setSelections((current) => [category, current[1], current[2]]);
+  function resetRecommendation() {
+    recommendationRequest.current?.abort();
+    setRecommendation(null);
+  }
+
+  function selectCategory(categoryId: string) {
+    setSelections((current) => [categoryId, current[1], current[2]]);
     setStep(0);
-    setShowResult(false);
+    resetRecommendation();
     scrollTo("match");
+  }
+
+  function requestRecommendations(mode?: RecommendationMode) {
+    const [categoryId, duration, selection] = selections;
+    const selectedMode = mode ?? matchSteps[1].options.find(([value]) => value === selection)?.[0];
+    if (!categoryId || !duration || !selectedMode) return;
+
+    const request = new AbortController();
+    recommendationRequest.current?.abort();
+    recommendationRequest.current = request;
+    if (mode) setSelections([categoryId, duration, mode]);
+    setRecommendation({ status: "loading" });
+    recommendLandingTasks(categoryId, Number(duration), selectedMode, request.signal).then(
+      (data) => { if (!request.signal.aborted) setRecommendation({ status: "success", data }); },
+      () => { if (!request.signal.aborted) setRecommendation({ status: "error" }); },
+    );
   }
 
   useEffect(() => {
@@ -136,25 +201,37 @@ export default function LandingPage() {
       <main>
         <Hero audience={audience} onAudienceChange={changeAudience} />
         <Ticker />
-        <Categories activeFilter={filter} onCategorySelect={selectCategory} />
+        <Categories categories={categories} activeCategory={selections[0]} categoryStatus={categoryStatus} onCategorySelect={selectCategory} />
         <Journey />
         <Orders
+          categories={categories}
           activeFilter={filter}
           onFilterChange={setFilter}
           query={query}
           onQueryChange={setQuery}
-          countLabel={`${formatNumber(orders.length)} سفارش از ${formatNumber(sampleOrders.length)} سفارش نمونه نمایش داده می‌شود`}
+          countLabel={orders?.status === "success"
+            ? `${formatNumber(orders.data.results.length)} از ${formatNumber(orders.data.count)} سفارش نمایش داده می‌شود`
+            : ""}
         >
-          {orders.length ? (
-            orders.map((order) => <OrderCard key={order.id} order={order} />)
-          ) : (
+          {orders?.status === "success" && orders.data.results.map((order) => (
+            <OrderCard key={order.task_id} order={order} />
+          ))}
+          {orders?.status === "success" && !orders.data.results.length && (
+            <div className="jobs-empty">{search || filter !== "all"
+              ? "سفارش بازی با این فیلترها پیدا نشد."
+              : "فعلاً سفارش بازی برای نمایش وجود ندارد."}</div>
+          )}
+          {!orders && <div className="jobs-empty" role="status">در حال دریافت سفارش‌ها...</div>}
+          {orders?.status === "error" && (
             <div className="jobs-empty">
-              سفارشی با این مشخصات پیدا نشد. فیلترها را تغییر بده یا عبارت دیگری
-              جستجو کن.
+              <p>دریافت سفارش‌ها ممکن نشد.</p>
+              <button className="btn btn-ghost" type="button" onClick={() => setOrdersRetry(ordersRetry + 1)}>تلاش دوباره</button>
             </div>
           )}
         </Orders>
         <Match
+          categories={categories}
+          categoryStatus={categoryStatus}
           step={step}
           selections={selections}
           onSelect={(choice) =>
@@ -162,28 +239,36 @@ export default function LandingPage() {
               current.map((value, i) => (i === step ? choice : value)),
             )
           }
-          onNext={() => (step === 2 ? setShowResult(true) : setStep(step + 1))}
+          onNext={() => (step === 2 ? requestRecommendations() : setStep(step + 1))}
           onBack={() => setStep(step - 1)}
           result={
-            result && (
+            recommendation && (
               <div className="match-result active">
-                <div className="match-score">
-                  <strong>{result.score}</strong>
+                <div aria-live="polite">
+                  {recommendation.status === "loading" && <p>در حال پیدا کردن سفارش‌های مرتبط...</p>}
+                  {recommendation.status === "error" && <p>دریافت پیشنهادها ممکن نشد.</p>}
+                  {recommendation.status === "success" && (
+                    <>
+                      <h4>{`پیشنهادها برای «${recommendation.data.category.name}»`}</h4>
+                      {!recommendation.data.mode_supported ? (
+                        <p>فیلتر شیوهٔ انجام فعلاً در دسترس نیست. می‌تونی بدون این فیلتر جست‌وجو کنی.</p>
+                      ) : recommendation.data.tasks.length ? (
+                        <ul>
+                          {recommendation.data.tasks.map((task) => (
+                            <li key={task.task_id}><Link className="job-detail" href={taskHref(task.task_id)}>{task.title} ←</Link></li>
+                          ))}
+                        </ul>
+                      ) : <p>در این دسته و مدت‌زمان، سفارش بازی پیدا نشد.</p>}
+                    </>
+                  )}
                 </div>
-                <h4>یک پیشنهاد مناسب پیدا شد!</h4>
-                <p>{`برای دسته «${result.category}» با زمان‌بندی «${result.urgency}» و شیوه انجام «${result.mode}»، این پیشنهاد می‌تونه برای ثبت یک سفارش کوتاه و روزمره مناسب باشه. این نتیجه صرفاً نمایشی است.`}</p>
-                <div className="result-tags">
-                  {result.tags.map((tag) => (
-                    <span key={tag}>{tag}</span>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => scrollTo("categories")}
-                >
-                  مرور دسته‌های سفارش <span>←</span>
-                </button>
+                {recommendation.status === "error" && (
+                  <button type="button" className="btn btn-primary" onClick={() => requestRecommendations()}>تلاش دوباره</button>
+                )}
+                {recommendation.status === "success" && !recommendation.data.mode_supported && (
+                  <button type="button" className="btn btn-primary" onClick={() => requestRecommendations("ANY")}>جست‌وجو بدون فیلتر شیوه</button>
+                )}
+                <button type="button" className="btn btn-ghost" onClick={resetRecommendation}>ویرایش انتخاب‌ها</button>
                 <button
                   type="button"
                   className="btn btn-ghost"
@@ -191,7 +276,7 @@ export default function LandingPage() {
                   onClick={() => {
                     setSelections(emptySelections);
                     setStep(0);
-                    setShowResult(false);
+                    resetRecommendation();
                   }}
                 >
                   شروع دوباره
@@ -200,7 +285,7 @@ export default function LandingPage() {
             )
           }
         />
-        <Stats />
+        <Stats stats={stats} status={statsResult.status === "loading" ? "در حال دریافت آمار..." : statsResult.status === "error" ? "آمار واکا فعلاً در دسترس نیست." : ""} />
         <Testimonials onScroll={scrollTestimonials} />
         <EverydayTasks />
         <Faq />
@@ -215,27 +300,33 @@ export default function LandingPage() {
   );
 }
 
-function OrderCard({ order }: { order: SampleOrder }) {
+function taskHref(taskId: string) {
+  return `/marketplace/tasks/${encodeURIComponent(taskId)}`;
+}
+
+function OrderCard({ order }: { order: LandingTask }) {
+  const city = [...new Set(order.locations.map((location) => location.city).filter(Boolean))].join("، ");
+  const isRial = order.currency_code.toUpperCase() === "IRR";
+  const budget = isRial ? order.wage_budget_amount / 10 : order.wage_budget_amount;
   return (
     <article className="job-card">
       <div className="job-card-top">
         <span className="job-avatar">
-          <Artwork src={order.artwork} alt="" loading="lazy" />
+          <Artwork src={getOrderArtwork(order.category_name)} alt="" loading="lazy" />
         </span>
       </div>
       <h3>{order.title}</h3>
-      <div className="job-company">{order.company}</div>
+      <div className="job-company">{order.description}</div>
       <div className="job-meta">
-        <span>{order.label}</span>
-        <span>{order.duration}</span>
-        <span>{order.mode}</span>
-        <span>{order.city}</span>
+        <span>{order.category_name}</span>
+        <span>{formatNumber(order.estimated_duration_minutes)} دقیقه</span>
+        {city && <span>{city}</span>}
       </div>
       <div className="job-card-bottom">
-        <span className="job-salary">{order.price}</span>
+        <span className="job-salary">{formatNumber(budget)} {isRial ? "تومان" : order.currency_code}</span>
         <Link
           className="job-detail"
-          href={`/marketplace/tasks/${sampleOrderTaskId(order.id)}`}
+          href={taskHref(order.task_id)}
         >
           جزئیات سفارش <b>←</b>
         </Link>

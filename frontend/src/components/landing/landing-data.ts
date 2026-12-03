@@ -34,24 +34,11 @@ export const audienceCopy = {
 
 export type Audience = keyof typeof audienceCopy;
 
-export const orderFilters = [
-  ["all", "همه سفارش‌ها"],
-  ["design", "خرید"],
-  ["tech", "نظافت"],
-  ["marketing", "مراقبت"],
-  ["support", "جابجایی"],
-  ["finance", "امانت"],
-  ["content", "درسی"],
-] as const;
-
-export type OrderFilter = (typeof orderFilters)[number][0];
-export type Category = Exclude<OrderFilter, "all">;
-
 export type SampleOrder = {
   id: number;
   title: string;
   company: string;
-  category: Category;
+  category: "design" | "tech" | "marketing" | "support" | "finance" | "content";
   label: string;
   duration: string;
   mode: string;
@@ -156,63 +143,22 @@ export const sampleOrders: readonly SampleOrder[] = [
 
 export const matchSteps = [
   {
-    label: "نوع کار",
-    question: "چه کاری می‌خوای بسپری؟",
+    label: "مدت انجام",
+    question: "حداکثر چقدر زمان برای انجام کار در نظر داری؟",
     options: [
-      ["design", "خرید و امور بیرون", "🛒"],
-      ["tech", "رسیدگی و نظافت سبک", "🧼"],
-      ["marketing", "همراهی و مراقبت کوتاه", "🐾"],
-      ["support", "حمل سبک و جابه‌جایی", "📦"],
-      ["finance", "تحویل، همراهی و امانت", "🛵"],
-      ["content", "درسی و نوشتاری", "✍"],
-    ],
-  },
-  {
-    label: "زمان انجام",
-    question: "سطح تجربه‌ات رو چطور توصیف می‌کنی؟",
-    options: [
-      ["junior", "همین امروز", "⚡"],
-      ["mid", "تا ۲۴ ساعت آینده", "🕒"],
-      ["senior", "تا چند روز آینده", "📅"],
-      ["flexible", "زمانش منعطفه", "∞"],
+      ["30", "۳۰ دقیقه", "⚡"],
+      ["60", "۱ ساعت", "🕒"],
+      ["120", "۲ ساعت", "🕒"],
+      ["300", "۵ ساعت", "🕒"],
     ],
   },
   {
     label: "شیوه انجام",
-    question: "چه نوع همکاری برات مناسب‌تره؟",
+    question: "چه شیوه‌ای برای انجام کار در نظر داری؟",
     options: [
-      ["remote", "در محل شما", "🏠"],
-      ["onsite", "بیرون از منزل / داخل شهر", "🛣"],
-      ["hybrid", "آنلاین / غیرحضوری", "💻"],
-      ["any", "فرقی نداره", "◎"],
+      ["ANY", "فرقی نداره", "◎"],
+      ["IN_PERSON", "حضوری", "🏠"],
+      ["REMOTE", "آنلاین / غیرحضوری", "💻"],
     ],
   },
 ] as const;
-
-const categoryTags: Record<Category, readonly string[]> = {
-  design: ["سوپرمارکت", "داروخانه"],
-  tech: ["شستن ماشین", "مرتب‌سازی"],
-  marketing: ["پت‌گردانی", "سرزدن کوتاه"],
-  support: ["حمل سبک", "وسایل کوچک"],
-  finance: ["رساندن بسته", "تحویل امانت"],
-  content: ["جزوه", "حل تمرین"],
-};
-const urgencyScores = [93, 91, 89, 90];
-
-export function getMatchResult(selections: readonly (string | null)[]) {
-  const category = matchSteps[0].options.find(([id]) => id === selections[0]);
-  const urgencyIndex = matchSteps[1].options.findIndex(
-    ([id]) => id === selections[1],
-  );
-  const mode = matchSteps[2].options.find(([id]) => id === selections[2]);
-  if (!category || urgencyIndex < 0 || !mode) return null;
-
-  const urgency = matchSteps[1].options[urgencyIndex][1];
-  return {
-    score: formatNumber(urgencyScores[urgencyIndex]) + "٪",
-    category: category[1],
-    urgency,
-    mode: mode[1],
-    tags: [...categoryTags[category[0]], urgency],
-  };
-}

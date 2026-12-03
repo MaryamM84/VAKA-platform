@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from "react";
+import type { LandingStats } from "@/lib/landing-api";
 import { formatNumber } from "./landing-data";
 
 const flowLabels = ["کشف توانایی", "کشف فرصت", "شروع همکاری"];
@@ -13,7 +14,7 @@ export function scrollToLandingSection(element: Element | null) {
   });
 }
 
-export function useLandingMotion(ref: RefObject<HTMLDivElement | null>) {
+export function useLandingMotion(ref: RefObject<HTMLDivElement | null>, stats: LandingStats | null) {
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
@@ -22,7 +23,6 @@ export function useLandingMotion(ref: RefObject<HTMLDivElement | null>) {
     const controller = new AbortController();
     const { signal } = controller;
     const reveal = observeReveal(root);
-    const stopStats = animateStats(root);
     const stopScene = animateScroll(root, signal);
     const stopPointer = setupPointerMotion(root, signal);
 
@@ -30,11 +30,14 @@ export function useLandingMotion(ref: RefObject<HTMLDivElement | null>) {
       document.documentElement.classList.remove("vaka-landing-active");
       controller.abort();
       reveal?.disconnect();
-      stopStats();
       stopScene();
       stopPointer?.();
     };
   }, [ref]);
+
+  useEffect(() => {
+    if (ref.current && stats) return animateStats(ref.current);
+  }, [ref, stats]);
 }
 
 function observeReveal(root: HTMLElement) {
@@ -60,9 +63,8 @@ function observeReveal(root: HTMLElement) {
 function animateStats(root: HTMLElement) {
   const elements = root.querySelectorAll<HTMLElement>("[data-count]");
   const paint = (element: HTMLElement, progress: number) => {
-    const displayed = Math.floor(
-      Number(element.dataset.count) * (1 - (1 - progress) ** 3),
-    );
+    const target = Number(element.dataset.count);
+    const displayed = progress === 1 ? target : Math.floor(target * (1 - (1 - progress) ** 3));
     const { prefix = "", suffix = "" } = element.dataset;
     element.textContent = `${prefix}${formatNumber(displayed)}${suffix}`;
   };

@@ -7,14 +7,13 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
+import type { LandingStats } from "@/lib/landing-api";
+import type { TaskCategory } from "@/lib/task-api";
 import {
   audienceCopy,
   matchSteps,
-  orderFilters,
   formatNumber,
   type Audience,
-  type Category,
-  type OrderFilter,
 } from "./landing-data";
 
 type HeroProps = {
@@ -22,18 +21,23 @@ type HeroProps = {
   onAudienceChange: (audience: Audience) => void;
 };
 type CategoryProps = {
-  activeFilter: OrderFilter;
-  onCategorySelect: (category: Category) => void;
+  categories: TaskCategory[];
+  activeCategory: string | null;
+  categoryStatus: string;
+  onCategorySelect: (categoryId: string) => void;
 };
 type OrderProps = {
-  activeFilter: OrderFilter;
-  onFilterChange: (filter: OrderFilter) => void;
+  categories: TaskCategory[];
+  activeFilter: string;
+  onFilterChange: (filter: string) => void;
   query: string;
   onQueryChange: (query: string) => void;
   countLabel: string;
   children: ReactNode;
 };
 type MatchProps = {
+  categories: TaskCategory[];
+  categoryStatus: string;
   step: number;
   result: ReactNode;
   selections: readonly (string | null)[];
@@ -239,45 +243,64 @@ export function Ticker() {
 
 const categoryCards = [
   {
-    category: "design",
+    aliases: ["خرید", "خرید و امور بیرون"],
     image: "category-shopping",
     title: "خرید و امور بیرون",
     description:
       "سوپرمارکت، داروخانه، خرید فوری و انجام کارهای روزانه خارج از خانه",
   },
   {
-    category: "tech",
+    aliases: ["نظافت", "رسیدگی و نظافت سبک"],
     image: "category-cleaning",
     title: "رسیدگی و نظافت سبک",
     description: "شستن ماشین، مرتب‌سازی، نظافت کوتاه و رسیدگی سبک منزل",
   },
   {
-    category: "marketing",
+    aliases: ["مراقبت", "همراهی و مراقبت کوتاه‌مدت"],
     image: "category-care",
     title: "همراهی و مراقبت کوتاه‌مدت",
     description: "پت‌گردانی، رسیدگی کوتاه، همراهی چندساعته و سرزدن روزانه",
   },
   {
-    category: "support",
+    aliases: ["جابجایی", "جابه‌جایی", "حمل سبک و جابه‌جایی"],
     image: "category-moving",
     title: "حمل سبک و جابه‌جایی",
     description: "جابجایی وسایل کوچک، کمک در انتقال و حمل سبک داخل شهر",
   },
   {
-    category: "finance",
+    aliases: ["امانت", "تحویل، همراهی و امانت"],
     image: "category-parcel",
     title: "تحویل، همراهی و امانت",
     description: "رساندن بسته، همراهی مسیر، تحویل امانت و کارهای سبک بین‌راهی",
   },
   {
-    category: "content",
+    aliases: ["درسی", "درسی و نوشتاری"],
     image: "category-study",
     title: "درسی و نوشتاری",
     description: "نوشتن جزوه، حل تمرین، تایپ، ثبت و تنظیم کارهای دانشجویی",
   },
 ] as const;
 
-export function Categories({ activeFilter, onCategorySelect }: CategoryProps) {
+function categoryNameKey(name: string) {
+  return name.replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[\s\u200c]/g, "");
+}
+
+function matchesCategory(name: string, aliases: readonly string[]) {
+  return aliases.some((alias) => categoryNameKey(alias) === categoryNameKey(name));
+}
+
+export function getOrderArtwork(name: string) {
+  const card = categoryCards.find(({ aliases }) => matchesCategory(name, aliases));
+  return `/images/landing/${card?.image ?? "category-parcel"}.webp`;
+}
+
+function categoryLabel(category: TaskCategory) {
+  return category.parent_category_name
+    ? `${category.name} (${category.parent_category_name})`
+    : category.name;
+}
+
+export function Categories({ categories, activeCategory, categoryStatus, onCategorySelect }: CategoryProps) {
   return (
     <section
       className="section category-section cinematic-frame"
@@ -291,9 +314,7 @@ export function Categories({ activeFilter, onCategorySelect }: CategoryProps) {
             <span className="gradient-text">مرتب و دسته‌بندی‌شده</span>
           </h2>
           <p>
-            این بخش از نو بازطراحی شده تا کاربر خیلی سریع نوع سفارش را پیدا کند؛
-            از خرید و نظافت گرفته تا مراقبت کوتاه‌مدت، جابه‌جایی سبک و کارهای
-            درسی.
+            دستهٔ مناسب کار روزمره‌ات را پیدا کن و سفارش‌های موجود را ببین.
           </p>
         </div>
         <div className="category-stage">
@@ -307,33 +328,33 @@ export function Categories({ activeFilter, onCategorySelect }: CategoryProps) {
             <strong>VaKa</strong>
             <small>۶ دسته اصلی برای سفارش‌های سبک، فوری و چندساعته</small>
           </div>
-          {categoryCards.map(({ category, image, title, description }) => (
-            <button
-              key={category}
-              data-category={category}
-              data-filter-active={activeFilter === category}
-              type="button"
-              className="category-card reveal"
-              onClick={() => onCategorySelect(category)}
-            >
-              <span className="category-avatar">
-                <Artwork
-                  alt=""
-                  loading="lazy"
-                  src={`/images/landing/${image}.webp`}
-                />
-              </span>
-              <span>
-                <strong>{title}</strong>
-                <small>{description}</small>
-              </span>
-              <span className="arrow">←</span>
-            </button>
-          ))}
+          {categoryCards.map(({ aliases, image, title, description }) => {
+            const matches = categories.filter(({ name }) => matchesCategory(name, aliases));
+            const categoryId = matches.length === 1 ? matches[0].category_id : null;
+            return (
+              <button
+                key={title}
+                data-filter-active={categoryId !== null && activeCategory === categoryId}
+                type="button"
+                className="category-card reveal"
+                disabled={!categoryId}
+                onClick={() => categoryId && onCategorySelect(categoryId)}
+              >
+                <span className="category-avatar">
+                  <Artwork alt="" loading="lazy" src={`/images/landing/${image}.webp`} />
+                </span>
+                <span>
+                  <strong>{title}</strong>
+                  <small>{description}</small>
+                  {!categoryId && !categoryStatus && <small>فعلاً در دسترس نیست</small>}
+                </span>
+                <span className="arrow" aria-hidden="true">{categoryId ? "←" : ""}</span>
+              </button>
+            );
+          })}
         </div>
-        <p className="category-footnote reveal">
-          روی هر دسته بزن تا نمونه سفارش‌های مرتبط رو ببینی؛{" "}
-          <strong>انجام شدن از همین‌جا شروع می‌شه.</strong>
+        <p className="category-footnote reveal" aria-live="polite">
+          {categoryStatus || "روی هر دستهٔ فعال بزن تا برای همان دسته سفارش مناسب پیدا کنی."}
         </p>
       </div>
     </section>
@@ -592,6 +613,7 @@ export function Journey() {
 }
 
 export function Orders({
+  categories,
   activeFilter,
   onFilterChange,
   query,
@@ -603,19 +625,18 @@ export function Orders({
     <section className="section jobs-section cinematic-frame" id="jobs">
       <div className="container">
         <div className="section-heading reveal">
-          <span className="eyebrow">نمونه سفارش‌های روزمره</span>
+          <span className="eyebrow">سفارش‌های روزمره</span>
           <h2>
             چند سفارش واقعی برای{" "}
             <span className="gradient-text">کارهای کوچک روزانه</span>
           </h2>
           <p>
-            عناوین و متن‌های این بخش برای کاربری اصلی سایت بازنویسی شده‌اند تا
-            نمونه سفارش‌های روزمره، ساده و قابل‌فهم نمایش داده شوند.
+            سفارش‌های باز واکا را ببین یا در عنوان و شرح آن‌ها جست‌وجو کن.
           </p>
         </div>
         <div className="jobs-toolbar reveal">
           <div className="jobs-filters">
-            {orderFilters.map(([value, label]) => (
+            {[["all", "همه سفارش‌ها"], ...categories.map((category) => [category.category_id, categoryLabel(category)])].map(([value, label]) => (
               <button
                 key={value}
                 type="button"
@@ -641,8 +662,8 @@ export function Orders({
             </svg>
             <input
               autoComplete="off"
-              placeholder="نوع سفارش، خدمت یا شهر..."
-              aria-label="جست‌وجوی سفارش‌های نمونه"
+              placeholder="عنوان یا شرح سفارش..."
+              aria-label="جست‌وجوی سفارش‌ها"
               value={query}
               onChange={(event) => onQueryChange(event.currentTarget.value)}
             />
@@ -663,6 +684,8 @@ export function Orders({
 }
 
 export function Match({
+  categories,
+  categoryStatus,
   step,
   result,
   selections,
@@ -670,7 +693,15 @@ export function Match({
   onNext,
   onBack,
 }: MatchProps) {
-  const stepLabel = `مرحله ${formatNumber(step + 1)} از ۳ · ${matchSteps[step].label}`;
+  const steps = [
+    {
+      label: "نوع کار",
+      question: "برای چه کاری دنبال سفارش می‌گردی؟",
+      options: categories.map((category) => [category.category_id, categoryLabel(category), "✦"] as const),
+    },
+    ...matchSteps,
+  ];
+  const stepLabel = `مرحله ${formatNumber(step + 1)} از ۳ · ${steps[step].label}`;
   const progress = `${((step + 1) / 3) * 100}%`;
   const selection = selections[step];
   return (
@@ -679,12 +710,11 @@ export function Match({
         <div className="match-copy reveal">
           <span className="eyebrow">پیشنهاد سریع واکا</span>
           <h2>
-            بذار ببینیم چه کاری{" "}
-            <span style={{ color: "var(--peach)" }}>می‌خوای بسپری!</span>
+            بذار سفارش مناسب رو{" "}
+            <span style={{ color: "var(--peach)" }}>پیدا کنیم!</span>
           </h2>
           <p>
-            با چند انتخاب کوتاه، دسته مناسب کارت رو پیدا کن. این ابزار نمایشی
-            بهت کمک می‌کنه سریع‌تر نوع کار روزمره‌ات رو مشخص کنی.
+            دسته و حداکثر مدت انجام را انتخاب کن تا سفارش‌های باز مرتبط را ببینی.
           </p>
           <div className="match-benefits">
             <div>
@@ -715,7 +745,7 @@ export function Match({
           <div className="match-progress">
             <span style={{ width: progress }}></span>
           </div>
-          {matchSteps.map(({ question, options }, index) => (
+          {steps.map(({ question, options }, index) => (
             <div
               key={question}
               className={
@@ -724,6 +754,7 @@ export function Match({
               data-match-step={index + 1}
             >
               <h4>{question}</h4>
+              {index === 0 && categoryStatus && <p role="status">{categoryStatus}</p>}
               <div className="match-options">
                 {options.map(([value, label, icon]) => (
                   <button
@@ -774,7 +805,13 @@ export function Match({
   );
 }
 
-export function Stats() {
+export function Stats({ stats, status }: { stats: LandingStats | null; status: string }) {
+  const metrics = [
+    ["♙", "متخصص و جویای فرصت", stats?.specialists_count, ""],
+    ["▣", "فرصت شغلی منتشرشده", stats?.published_tasks_count, ""],
+    ["✦", "رضایت کاربران", stats?.satisfaction_percent, "٪"],
+    ["↗", "ارتباط و همکاری شکل‌گرفته", stats?.collaborations_count, ""],
+  ] as const;
   return (
     <section
       aria-label="واکا در یک نگاه"
@@ -782,34 +819,15 @@ export function Stats() {
     >
       <div className="container">
         <div className="stats-grid">
-          <div className="stat-card reveal">
-            <span className="stat-icon">♙</span>
-            <div className="stat-value" data-count="12000" data-prefix="+">
-              +۰
+          {metrics.map(([icon, label, value, suffix]) => (
+            <div key={label} className="stat-card reveal">
+              <span className="stat-icon">{icon}</span>
+              <div className="stat-value" data-count={value ?? undefined} data-suffix={suffix}>
+                {value == null ? "—" : `${formatNumber(value)}${suffix}`}
+              </div>
+              <div className="stat-label">{label}</div>
             </div>
-            <div className="stat-label">متخصص و جویای فرصت</div>
-          </div>
-          <div className="stat-card reveal">
-            <span className="stat-icon">▣</span>
-            <div className="stat-value" data-count="8500" data-prefix="+">
-              +۰
-            </div>
-            <div className="stat-label">فرصت شغلی منتشرشده</div>
-          </div>
-          <div className="stat-card reveal">
-            <span className="stat-icon">✦</span>
-            <div className="stat-value" data-count="92" data-suffix="٪">
-              ۰٪
-            </div>
-            <div className="stat-label">رضایت کاربران در نمونه نمایشی</div>
-          </div>
-          <div className="stat-card reveal">
-            <span className="stat-icon">↗</span>
-            <div className="stat-value" data-count="6400" data-prefix="+">
-              +۰
-            </div>
-            <div className="stat-label">ارتباط و همکاری شکل‌گرفته</div>
-          </div>
+          ))}
         </div>
         <p
           style={{
@@ -819,8 +837,7 @@ export function Stats() {
             margin: "15px 0 0",
           }}
         >
-          اعداد بالا صرفاً نمونه نمایشی هستند و باید با آمار واقعی سامانه جایگزین
-          شوند.
+          {status || (stats?.satisfaction_percent === null && "آمار رضایت کاربران هنوز ثبت نشده است.")}
         </p>
       </div>
     </section>
@@ -1137,9 +1154,8 @@ export function Faq() {
               style={{ maxHeight: openIndex === 3 ? height : 0 }}
             >
               <p>
-                در این پیش‌نمایش، ابزار با چند انتخاب ساده و داده‌های نمونه کار
-                می‌کنه. نسخه نهایی می‌تونه به پروفایل و فرصت‌های واقعی سامانه
-                متصل بشه.
+                ابزار بر اساس دسته و حداکثر مدت انجام، سفارش‌های باز واکا را
+                جست‌وجو می‌کند. فیلتر شیوهٔ انجام فعلاً در دسترس نیست.
               </p>
             </div>
           </div>
@@ -1161,9 +1177,8 @@ export function Faq() {
               style={{ maxHeight: openIndex === 4 ? height : 0 }}
             >
               <p>
-                این صفحه یک نمونه تعاملی محلیه؛ آمار، آگهی‌ها و تجربه‌های
-                کاربران نمایشی هستن و برای انتشار باید به داده‌های واقعی واکا
-                متصل بشن.
+                آمار و سفارش‌های باز از سامانهٔ واکا دریافت می‌شن. تجربه‌های
+                بخش نظرات کاربران نمونه‌اند.
               </p>
             </div>
           </div>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import TaskDetail from "@/components/TaskDetail/TaskDetail";
 import styles from "@/components/TaskDetail/TaskDetail.module.css";
 import {
   sampleOrders,
@@ -9,19 +10,22 @@ import {
 } from "@/components/landing/landing-data";
 
 export const metadata: Metadata = {
-  title: "واکا | جزئیات سفارش نمونه",
+  title: "واکا | جزئیات سفارش",
 };
 
 export function generateStaticParams() {
   return sampleOrders.map(({ id }) => ({ taskId: sampleOrderTaskId(id) }));
 }
 
-export default async function SampleTaskPage({
+export default async function MarketplaceTaskPage({
   params,
 }: {
   params: Promise<{ taskId: string }>;
 }) {
   const { taskId } = await params;
+  if (/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(taskId)) {
+    return <TaskDetail key={taskId} id={taskId} />;
+  }
   const order = sampleOrders.find(({ id }) => sampleOrderTaskId(id) === taskId);
   if (!order) notFound();
 

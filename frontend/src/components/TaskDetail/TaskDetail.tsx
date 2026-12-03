@@ -44,11 +44,13 @@ export type EmployerInfo = {
   completionRate?: number;
 };
 
-type TaskDetailProps = {
+type TaskDetailViewProps = {
   task: Task;
   onBack: () => void;
   employer?: EmployerInfo;
 };
+
+type TaskDetailProps = TaskDetailViewProps | { id: string };
 
 type DetailResult =
   | {
@@ -404,7 +406,7 @@ function DetailIcon({ type }: { type: string }) {
    Original Figma UI - No CSS changes
 ============================================ */
 
-function TaskDetailView({ task, onBack, employer }: TaskDetailProps) {
+function TaskDetailView({ task, onBack, employer }: TaskDetailViewProps) {
   const router = useRouter();
   const hasRoute = task.locationMode === "route";
 
@@ -789,12 +791,12 @@ function TaskDetailView({ task, onBack, employer }: TaskDetailProps) {
    Connected TaskDetail
 ============================================ */
 
-export default function TaskDetail({
-  task,
-  onBack,
-  employer,
-}: TaskDetailProps) {
-  const taskId = String(task.id);
+export default function TaskDetail(props: TaskDetailProps) {
+  const task = "task" in props ? props.task : null;
+  const taskId = "id" in props ? props.id : String(props.task.id);
+  const router = useRouter();
+  const goBack = "onBack" in props ? props.onBack : () => router.push("/#jobs");
+  const employer = "employer" in props ? props.employer : undefined;
 
   const [result, setResult] = useState<DetailResult | null>(null);
 
@@ -873,15 +875,17 @@ export default function TaskDetail({
             textAlign: "right",
           }}
         >
-          {currentResult.message} اطلاعات اولیه کارت نمایش داده می‌شود.
+          {currentResult.message}{task && " اطلاعات اولیه کارت نمایش داده می‌شود."}
         </p>
       )}
 
-      <TaskDetailView
-        task={displayedTask}
-        onBack={onBack}
-        employer={employer}
-      />
+      {displayedTask ? (
+        <TaskDetailView task={displayedTask} onBack={goBack} employer={employer} />
+      ) : (
+        <button className={styles.detailBack} type="button" onClick={goBack}>
+          بازگشت به سفارش‌ها
+        </button>
+      )}
     </>
   );
 }

@@ -69,14 +69,19 @@ function useCurrentUser(): StoredUser | null {
   }, [raw]);
 }
 
-function SearchBox({ mobile = false }: { mobile?: boolean }) {
+function SearchBox({ mobile = false, isHome }: { mobile?: boolean; isHome: boolean }) {
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState(false);
   return (
     <div className={mobile ? styles.mobileSearchContainer : styles.searchContainer}>
       <form className={styles.searchForm} role="search" onSubmit={(event) => {
         event.preventDefault();
-        if (query.trim()) setNotice(true);
+        const search = query.trim();
+        if (isHome) {
+          window.dispatchEvent(new CustomEvent("vaka:landing-search", { detail: search }));
+        } else if (search) {
+          setNotice(true);
+        }
       }}>
         <button type="submit" className={styles.searchButton} aria-label="جست‌وجو">
           <Icon name="search" size={19} />
@@ -112,7 +117,10 @@ export default function SiteHeader() {
   }
 
   return (
-    <header className={styles.header}>
+    <header
+      className={isHome ? `${styles.header} ${styles.landingHeader}` : styles.header}
+      data-landing-header={isHome ? "" : undefined}
+    >
       <span className={styles.decorMint} aria-hidden="true" />
       <span className={styles.decorPeach} aria-hidden="true" />
       <span className={styles.decorDot} aria-hidden="true" />
@@ -161,7 +169,8 @@ export default function SiteHeader() {
             <div className={styles.dropdown}>
               <p className={styles.dropdownTitle}>خدمات واکا</p>
               <Link href="/employer/tasks/create" className={styles.dropdownLink}>ثبت یک کار جدید</Link>
-              <p className={styles.dropdownNote}>مرور دسته‌بندی‌ها و کارها به‌زودی فعال می‌شود.</p>
+              <Link href="/#categories" className={styles.dropdownLink}>دسته‌بندی خدمات</Link>
+              <Link href="/marketplace" className={styles.dropdownLink}>مرور سفارش‌ها</Link>
             </div>
           </details>
           <details className={styles.navDetails}>
@@ -170,12 +179,12 @@ export default function SiteHeader() {
             </summary>
             <div className={styles.dropdown}>
               <p className={styles.dropdownTitle}>ارتباط و پشتیبانی</p>
-              <p className={styles.dropdownNote}>مرکز پشتیبانی در دست راه‌اندازی است.</p>
+              <Link href="/#faq" className={styles.dropdownLink}>پرسش‌های پرتکرار</Link>
             </div>
           </details>
         </nav>
 
-        <SearchBox />
+        <SearchBox key={`desktop-${isHome}`} isHome={isHome} />
 
         <div className={styles.actions}>
           <Link href="/employer/tasks/create" className={styles.createLink}>
@@ -228,7 +237,7 @@ export default function SiteHeader() {
         </div>
       </div>
 
-      <SearchBox mobile />
+      <SearchBox key={`mobile-${isHome}`} mobile isHome={isHome} />
           {mobileOpen && (
             <nav
               className={styles.mobileNav}
@@ -252,12 +261,13 @@ export default function SiteHeader() {
                 >
                   ثبت یک کار جدید
                 </Link>
-                <p>مرور دسته‌بندی‌ها و کارها به‌زودی فعال می‌شود.</p>
+                <Link href="/#categories" onClick={() => setMobileOpen(false)}>دسته‌بندی خدمات</Link>
+                <Link href="/marketplace" onClick={() => setMobileOpen(false)}>مرور سفارش‌ها</Link>
               </details>
 
               <details className={styles.mobileNavDetails}>
               <summary>ارتباط و پشتیبانی</summary>
-              <p>مرکز پشتیبانی در دست راه‌اندازی است.</p>
+              <Link href="/#faq" onClick={() => setMobileOpen(false)}>پرسش‌های پرتکرار</Link>
               </details>
           </nav>
       )}

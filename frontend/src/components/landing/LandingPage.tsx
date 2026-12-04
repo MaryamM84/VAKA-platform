@@ -354,7 +354,7 @@ function OrderCard({ order, categoryName }: { order: LandingTask; categoryName?:
     <article className="job-card">
       <div className="job-card-top">
         <span className="job-avatar">
-          <Artwork src={getOrderArtwork(order.category_name)} alt="" loading="lazy" />
+          <Artwork src={getOrderArtwork(categoryName ?? order.category_name)} alt="" loading="lazy" />
         </span>
       </div>
       <h3>{order.title}</h3>

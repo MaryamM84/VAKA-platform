@@ -11,6 +11,7 @@ import type { LandingStats } from "@/lib/landing-api";
 import type { TaskCategory } from "@/lib/task-api";
 import {
   audienceCopy,
+  categoryIconPath,
   matchSteps,
   formatNumber,
   type Audience,
@@ -301,7 +302,7 @@ function matchesCategory(name: string, aliases: readonly string[]) {
 
 export function getOrderArtwork(name: string) {
   const card = categoryCards.find(({ aliases }) => matchesCategory(name, aliases));
-  return `/images/landing/${card?.image ?? "category-parcel"}.webp`;
+  return `${categoryIconPath}/${card?.image ?? "category-parcel"}.webp`;
 }
 
 export function Categories({ categories, activeCategory, categoryStatus, onCategorySelect }: CategoryProps) {
@@ -345,7 +346,7 @@ export function Categories({ categories, activeCategory, categoryStatus, onCateg
                 onClick={() => categoryId && onCategorySelect(categoryId)}
               >
                 <span className="category-avatar">
-                  <Artwork alt="" loading="lazy" src={`/images/landing/${image}.webp`} />
+                  <Artwork alt="" loading="lazy" src={`${categoryIconPath}/${image}.webp`} />
                 </span>
                 <span>
                   <strong>{title}</strong>
@@ -511,7 +512,7 @@ export function Journey() {
                   alt="متخصص واکا در حال معرفی مهارت‌ها"
                   className="flow-person person-profile"
                   loading="lazy"
-                  src="/images/landing/journey-profile.webp"
+                  src="/images/landing/journey/journey-profile.webp"
                 />
                 <div className="flow-ui-card profile-ui">
                   <div className="flow-card-top">
@@ -555,7 +556,7 @@ export function Journey() {
                   alt="متخصص در حال بررسی فرصت شغلی"
                   className="flow-person person-opportunity"
                   loading="lazy"
-                  src="/images/landing/journey-opportunity.webp"
+                  src="/images/landing/journey/journey-opportunity.webp"
                 />
                 <div className="flow-ui-card opportunity-ui">
                   <div className="flow-card-top">
@@ -589,13 +590,13 @@ export function Journey() {
                   alt="متخصص آماده همکاری"
                   className="flow-person person-connect-one"
                   loading="lazy"
-                  src="/images/landing/journey-worker.webp"
+                  src="/images/landing/journey/journey-worker.webp"
                 />
                 <Artwork
                   alt="سفارش‌دهنده با تبلت"
                   className="flow-person person-connect-two"
                   loading="lazy"
-                  src="/images/landing/journey-client.webp"
+                  src="/images/landing/journey/journey-client.webp"
                 />
                 <div className="flow-ui-card success-ui">
                   <span className="success-check">✓</span>
@@ -735,18 +736,17 @@ export function Match({
           </div>
         </div>
         <div className="match-panel reveal">
-          <Artwork
-            alt="همراه واکا برای پیدا کردن دسته مناسب"
-            className="match-mascot"
-            loading="lazy"
-            src="/images/landing/match-mascot.webp"
-          />
           <div className="match-panel-head">
             <div>
               <h3>پروفایل سفارش تو</h3>
               <small>{stepLabel}</small>
             </div>
-            <span className="icon-box">✦</span>
+            <Artwork
+              alt=""
+              className="match-profile-avatar"
+              loading="lazy"
+              src="/images/landing/order-profile-avatar.webp"
+            />
           </div>
           <div className="match-progress">
             <span style={{ width: progress }}></span>

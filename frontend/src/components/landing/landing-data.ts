@@ -48,7 +48,7 @@ export type SampleOrder = {
   description: string;
 };
 
-const artworkPath = "/images/landing";
+export const categoryIconPath = "/images/landing/category-icons";
 
 export function sampleOrderTaskId(orderId: SampleOrder["id"]) {
   return `sample-${orderId}`;
@@ -65,7 +65,7 @@ export const sampleOrders: readonly SampleOrder[] = [
     mode: "حضوری",
     city: "همه شهرها",
     price: "از ۲۵۰ هزار",
-    artwork: `${artworkPath}/category-care.webp`,
+    artwork: `${categoryIconPath}/category-shopping.webp`,
     description:
       "خرید اقلام روزانه از سوپرمارکت یا داروخانه و تحویل سریع به سفارش‌دهنده.",
   },
@@ -79,7 +79,7 @@ export const sampleOrders: readonly SampleOrder[] = [
     mode: "در محل شما",
     city: "همه شهرها",
     price: "از ۳۵۰ هزار",
-    artwork: `${artworkPath}/category-cleaning.webp`,
+    artwork: `${categoryIconPath}/category-cleaning.webp`,
     description:
       "شست‌وشوی خودرو، تمیزکاری اولیه و مرتب‌سازی سبک با هماهنگی قبلی در محل.",
   },
@@ -93,7 +93,7 @@ export const sampleOrders: readonly SampleOrder[] = [
     mode: "حضوری",
     city: "داخل شهر",
     price: "از ۲۵۰ هزار",
-    artwork: `${artworkPath}/category-shopping.webp`,
+    artwork: `${categoryIconPath}/category-care.webp`,
     description:
       "گرداندن حیوان خانگی، سرزدن کوتاه و مراقبت چندساعته با زمان‌بندی منعطف.",
   },
@@ -107,7 +107,7 @@ export const sampleOrders: readonly SampleOrder[] = [
     mode: "داخل شهر",
     city: "همه شهرها",
     price: "از ۴۰۰ هزار",
-    artwork: `${artworkPath}/category-moving.webp`,
+    artwork: `${categoryIconPath}/category-moving.webp`,
     description:
       "کمک برای انتقال وسایل کوچک، جابه‌جایی سبک و همراهی در مسیرهای شهری.",
   },
@@ -121,7 +121,7 @@ export const sampleOrders: readonly SampleOrder[] = [
     mode: "حضوری",
     city: "داخل شهر",
     price: "از ۳۰۰ هزار",
-    artwork: `${artworkPath}/category-parcel.webp`,
+    artwork: `${categoryIconPath}/category-parcel.webp`,
     description:
       "تحویل بسته، رساندن امانت یا همراهی کوتاه برای انجام یک کار فوری روزانه.",
   },
@@ -135,7 +135,7 @@ export const sampleOrders: readonly SampleOrder[] = [
     mode: "آنلاین",
     city: "همه شهرها",
     price: "از ۲۰۰ هزار",
-    artwork: `${artworkPath}/category-study.webp`,
+    artwork: `${categoryIconPath}/category-study.webp`,
     description:
       "کمک در نوشتن جزوه، تایپ، تنظیم فایل و انجام کارهای درسی کوتاه به‌صورت آنلاین.",
   },

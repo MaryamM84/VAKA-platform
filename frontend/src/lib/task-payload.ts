@@ -21,14 +21,30 @@ function parseNumber(value: string, fieldName: string): number {
   return result;
 }
 
+function parseTomanAsRial(value: string, fieldName: string): number {
+  const toman = parseNumber(value, fieldName);
+  const rial = toman * 10;
+
+  if (!Number.isInteger(toman) || !Number.isSafeInteger(rial) || rial < 0) {
+    throw new Error(`مقدار فیلد ${fieldName} معتبر نیست.`);
+  }
+
+  return rial;
+}
+
 export function isValidDateTime(value: string): boolean {
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
   if (!match) return false;
   const [, y, m, d, h, min] = match.map(Number);
   const date = new Date(value);
-  return Number.isFinite(date.getTime()) && date.getFullYear() === y &&
-    date.getMonth() + 1 === m && date.getDate() === d &&
-    date.getHours() === h && date.getMinutes() === min;
+  return (
+    Number.isFinite(date.getTime()) &&
+    date.getFullYear() === y &&
+    date.getMonth() + 1 === m &&
+    date.getDate() === d &&
+    date.getHours() === h &&
+    date.getMinutes() === min
+  );
 }
 
 function toISOString(value: string, fieldName: string): string {
@@ -41,16 +57,17 @@ function toISOString(value: string, fieldName: string): string {
   return date.toISOString();
 }
 
-export function buildTaskCreatePayload(
-  data: TaskFormData,
-): TaskCreatePayload {
+export function buildTaskCreatePayload(data: TaskFormData): TaskCreatePayload {
   if (!data.categoryId.trim()) {
     throw new Error("شناسه دسته‌بندی انتخاب نشده است.");
   }
 
   const payload: TaskCreatePayload = {
     category_id: data.categoryId,
-    required_skills: data.requiredSkills.map(({ skill_id }) => ({ skill_id, importance: 1 })),
+    required_skills: data.requiredSkills.map(({ skill_id }) => ({
+      skill_id,
+      importance: 1,
+    })),
     title: data.title.trim(),
     description: data.description.trim(),
     delivery_criteria: data.deliveryCriteria.trim(),
@@ -60,14 +77,11 @@ export function buildTaskCreatePayload(
       "مدت انجام کار",
     ),
 
-    wage_budget_amount: parseNumber(
-      data.wageBudgetAmount,
-      "دستمزد",
-    ),
+    wage_budget_amount: parseTomanAsRial(data.wageBudgetAmount, "دستمزد"),
 
     item_cost_cap_amount:
       data.goodsPurchaseRequired === "true"
-        ? parseNumber(data.itemCostCapAmount, "سقف هزینه خرید")
+        ? parseTomanAsRial(data.itemCostCapAmount, "سقف هزینه خرید")
         : null,
 
     receipt_required: data.invoiceRequired === "true",

@@ -15,22 +15,68 @@ export function duration(minutes: number) {
   return [hours ? `${number(hours)} ساعت` : "", remainder ? `${number(remainder)} دقیقه` : ""].filter(Boolean).join(" و ") || "—";
 }
 export const statusLabels: Record<string, string> = {ASSIGNED: "در انتظار شروع مجری", IN_PROGRESS: "در حال انجام توسط مجری", SUBMITTED: "تحویل شده، در انتظار بررسی", APPROVED: "تأیید شده", COMPLETED: "تکمیل شده", DISPUTED: "دارای اختلاف", CANCELLATION_REVIEW: "در حال بررسی لغو", CANCELLED: "لغو شده"};
-export function Steps({stage}: {stage: 2 | 3}) {
-  return <div className={styles.steps} aria-label="مراحل تسک">{["ثبت تسک", "تأیید و رزرو وجه", "اجرای مأموریت"].map((label, index) => <span key={label} className={`${styles.step} ${index + 1 <= stage ? styles.current : ""}`}><b>{index + 1 < stage ? "✓" : number(index + 1)}</b>{label}{index < 2 && <i className={styles.line}/>}</span>)}</div>;
+export function Steps({stage, tracking = false, executionStarted = false}: {stage: 2 | 3; tracking?: boolean; executionStarted?: boolean}) {
+  const Container = tracking ? "nav" : "div";
+  const labels = [tracking ? "ثبت کار" : "ثبت تسک", "تأیید و رزرو وجه", "اجرای مأموریت"];
+  const check = tracking ? <WorkflowIcon name="check"/> : "✓";
+  return (
+    <Container className={`${styles.steps} ${tracking ? styles.trackingSteps : ""}`} aria-label={tracking ? "مراحل واگذاری کار" : "مراحل تسک"}>
+      {labels.map((label, index) => {
+        const step = index + 1;
+        const checked = step < stage || (step === 3 && executionStarted);
+        return (
+          <span key={label} className={`${styles.step} ${step <= stage ? styles.current : ""}`} aria-current={tracking && step === stage ? "step" : undefined}>
+            <b aria-hidden={tracking || undefined}>{checked ? check : number(step)}</b>
+            {label}
+            {step < labels.length && <i className={styles.line} aria-hidden="true"/>}
+          </span>
+        );
+      })}
+    </Container>
+  );
 }
 export function Card({children, className = ""}: {children: ReactNode; className?: string}) {
   return <section className={`vaka-card ${styles.card} ${className}`}>{children}</section>;
 }
-export function Worker({id, name, avatarId, avatarUrl, bio, verified, rating, completed}: {id: string; name: string; avatarId?: string | null; avatarUrl?: string | null; bio?: string | null; verified?: boolean; rating?: number | string | null; completed?: number | string | null}) {
+export function Worker({id, name, avatarId, avatarUrl, bio, verified, rating, completed, tracking = false}: {id: string; name: string; avatarId?: string | null; avatarUrl?: string | null; bio?: string | null; verified?: boolean; rating?: number | string | null; completed?: number | string | null; tracking?: boolean}) {
   const preset = avatars.find(item => item.id.replace("avatar-0", "avatar_") === avatarId);
   const src = avatarUrl || preset?.src;
-  return <><div className={styles.person}>{src ? (
+  const avatar = src ? (
     // Uploaded avatars use backend-provided URLs, matching ProfileSidebar.
     // eslint-disable-next-line @next/next/no-img-element
-    <img className={styles.avatar} src={src} alt=""/>) : <div className={`${styles.avatar} ${styles.avatarFallback}`}>{name?.trim().charAt(0) || "م"}</div>}<div><h3>{name || "مجری"}</h3>{verified && <span className={styles.badge}>احراز هویت شده</span>}</div></div><p className={styles.muted}>{rating != null ? `★ ${number(Number(rating))}` : "امتیاز ثبت نشده"}{completed != null && ` | ${number(Number(completed))} کار تکمیل شده`}</p>{bio && <p className={styles.muted}>{bio}</p>}<Link className="vaka-secondary-button" href={`/worker/${encodeURIComponent(id)}`}>مشاهده پروفایل مجری</Link></>;
+    <img className={styles.avatar} src={src} alt=""/>
+  ) : (
+    <div className={`${styles.avatar} ${styles.avatarFallback}`} aria-hidden="true">
+      {tracking ? <WorkflowIcon name="user"/> : name?.trim().charAt(0) || "م"}
+    </div>
+  );
+  const profileLink = `/worker/${encodeURIComponent(id)}`;
+  const ratingText = rating != null ? `★ ${number(Number(rating))}` : null;
+
+  if (tracking) {
+    return (
+      <>
+        <div className={styles.person}>
+          {avatar}
+          <h2>{name || "مجری"}</h2>
+          <span className={styles.badge}>{verified ? "مجری احراز هویت شده" : "مجری"}</span>
+        </div>
+        <dl className={styles.workerStats}>
+          <div><dt>امتیاز مجری</dt><dd>{ratingText ?? "—"}</dd></div>
+          <div><dt>کارهای انجام موفق</dt><dd>{completed != null ? `${number(Number(completed))} کار` : "—"}</dd></div>
+        </dl>
+        {bio && <p className={styles.muted}>{bio}</p>}
+        <Link className={`vaka-secondary-button ${styles.workerProfileLink}`} href={profileLink}>
+          <WorkflowIcon name="user"/>پروفایل مجری
+        </Link>
+      </>
+    );
+  }
+
+  return <><div className={styles.person}>{avatar}<div><h3>{name || "مجری"}</h3>{verified && <span className={styles.badge}>احراز هویت شده</span>}</div></div><p className={styles.muted}>{ratingText ?? "امتیاز ثبت نشده"}{completed != null && ` | ${number(Number(completed))} کار تکمیل شده`}</p>{bio && <p className={styles.muted}>{bio}</p>}<Link className="vaka-secondary-button" href={profileLink}>مشاهده پروفایل مجری</Link></>;
 }
 
-export function WorkflowIcon({name}: {name: "timer" | "check" | "play" | "report" | "wallet" | "phone" | "lock" | "receipt"}) {
+export function WorkflowIcon({name}: {name: "timer" | "check" | "play" | "report" | "wallet" | "phone" | "lock" | "receipt" | "user"}) {
   const paths: Record<typeof name, ReactNode> = {
     timer: <><circle cx="12" cy="14" r="8"/><path d="M9 2h6M12 6V2m0 8v4m6-7 2-2"/></>,
     check: <path d="m5 12 4 4L19 6"/>, play: <path d="m9 5 11 7-11 7Z"/>,
@@ -39,6 +85,7 @@ export function WorkflowIcon({name}: {name: "timer" | "check" | "play" | "report
     phone: <path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4c0 2-2 2-3 2C9 20 4 15 3 6c0-2 0-3 2-3Z"/>,
     lock: <><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></>,
     receipt: <><path d="M5 3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2-3 2zM8 9h8m-8 4h8m-8 4h5"/></>,
+    user: <><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2z"/></>,
   };
   return <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }

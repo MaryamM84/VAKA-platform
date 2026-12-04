@@ -178,3 +178,16 @@
 
 .workflowSteps { width: 100%; display: flex; justify-content: center; margin: 0 auto 22px; }
 .workflow .pageHeader { margin-bottom: 12px; }
+.workflow .workflowHeader {
+  display: grid;
+  grid-template-columns: minmax(260px, 28%) minmax(0, 1fr);
+  gap: 12px 28px;
+  align-items: start;
+  margin-bottom: 24px;
+}
+
+.headerSteps { min-width: 0; padding-block-start: 4px; }
+
+@media (max-width: 900px) {
+  .workflow .workflowHeader { grid-template-columns: 1fr; }
+}

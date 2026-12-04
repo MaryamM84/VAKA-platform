@@ -56,13 +56,22 @@ function TrackingContent() {
   const active = status === "IN_PROGRESS";
   const submitted = ["SUBMITTED","APPROVED","COMPLETED"].includes(status);
   const finished = ["APPROVED","COMPLETED"].includes(status);
-  return <DashboardLayout title="تسک‌های من" description="پیگیری مأموریت و وضعیت اجرای تسک" variant="workflow" workflowSteps={<Steps stage={3}/>}>
+  return <DashboardLayout title="تسک‌های من" description="پیگیری مأموریت و وضعیت اجرای تسک" variant="workflow" workflowSteps={<Steps stage={3} tracking executionStarted={active || submitted}/>} workflowStepsInHeader>
     <div className={styles.stack}>
       {loading && <Card><p role="status">در حال دریافت اطلاعات مأموریت...</p></Card>}
       {error && <Card><p className={styles.error} role="alert">{error}</p><div className={styles.actions}><button className="vaka-secondary-button" onClick={() => setRefresh(n => n+1)}>تلاش مجدد</button><Link className="vaka-secondary-button" href="/employer/tasks">بازگشت به کارهای من</Link></div></Card>}
       {snapshot && t && b && <div className={styles.trackingGrid}>
+        <Card className={styles.timer}>
+          <div className={styles.timerIcon}><WorkflowIcon name="timer"/></div>
+          <div className={styles.timerContent}>
+            <p className={styles.timerLabel} title={due ? `مهلت تحویل: ${date(due)}` : "مهلت تحویل مشخص نشده"}>زمان‌سنج مهلت تحویل کار</p>
+            <div className={styles.timerValue}>
+              <strong dir="ltr" role="timer" aria-label="زمان باقی‌مانده">{active && remaining !== null ? remainingTime(remaining) : "—"}</strong>
+              <span>{active ? remaining === 0 ? "مهلت تحویل پایان یافت" : "فرصت باقی‌مانده تا تحویل نهایی" : statusLabels[status] || status}</span>
+            </div>
+          </div>
+        </Card>
         <div className={styles.stack}>
-          <Card className={styles.timer}><div className={styles.timerIcon}><WorkflowIcon name="timer"/></div><div className={styles.timerContent}><p className={styles.timerLabel}>زمان‌سنج مهلت تحویل تسک</p><div className={styles.timerValue}><strong dir="ltr">{active && remaining !== null ? remainingTime(remaining) : "—"}</strong><span>{active ? remaining === 0 ? "مهلت تحویل پایان یافت" : "فرصت باقی‌مانده تا تحویل نهایی" : statusLabels[status] || status}</span></div><small>{due ? `مهلت تحویل: ${date(due)}` : "مهلت تحویل مشخص نشده"}</small></div></Card>
           <Card><div className={styles.row}><span className={styles.badge}>{statusLabels[status] || status}</span><span className={styles.muted}>مدت پیشنهادی: {duration(b.proposed_duration_minutes)}</span></div><h2>{t.title}</h2><p className={styles.muted}>{t.description}</p><div className={`vaka-panel ${styles.total}`}><span>دستمزد توافق شده (نه موجودی صندوق)</span><strong>{money(b.proposed_wage_amount,t.currency_code || "IRR")}</strong></div><p className={styles.muted}>شرایط تحویل: {t.delivery_criteria}</p></Card>
           <Card className={styles.contactCard}><div className={styles.header}><h2 className={styles.iconHeading}><span><WorkflowIcon name="lock"/></span>اطلاعات محرمانه و دسترسی‌های مستقیم مجری</h2><span className={`${styles.badge} ${!phone ? styles.warning : styles.success}`}>{phone ? "فعال و معتبر" : "محدود"}</span></div><div className={`vaka-panel ${styles.contact}`}><b className={styles.iconHeading}><WorkflowIcon name="phone"/> شماره تماس مستقیم مجری</b>{phone ? <><p className={styles.muted}>جهت هماهنگی مستقیم در زمان اجرای کار</p><div className={styles.row}><a href={`tel:${phone}`} dir="ltr">{phone}</a><a className="vaka-primary-button" href={`tel:${phone}`}>تماس</a></div></> : <><p className={styles.muted}>{snapshot.contactError || (status === "ASSIGNED" ? "پس از شروع رسمی کار، شماره تماس فعال می‌شود." : "سرور مجوز یا شماره تماس مجری را برنگردانده است.")}</p>{snapshot.contactError && <button className="vaka-secondary-button" onClick={()=>setRefresh(n=>n+1)}>تلاش مجدد</button>}</>}</div></Card>
           <ExpenseClaims key={taskId} taskId={taskId} mode="employer"/>
@@ -70,7 +79,9 @@ function TrackingContent() {
           <Card><div className={styles.header}><h2>تأیید نهایی و تسویه امن پروژه</h2><span className={styles.badge}>{finished ? "تأیید شده" : submitted ? "تحویل شده" : "در انتظار تحویل"}</span></div><p className={styles.muted}>جزئیات مدرک تحویل و مبلغ رزرو در API کارفرما ارائه نشده است.</p><p className={styles.muted}>{finished ? "وضعیت تأیید یا تکمیل از سرور دریافت شده است." : "API تأیید تحویل و آزادسازی وجه هنوز در دسترس نیست؛ آزادسازی هزینه فاکتور در بخش درخواست هزینه جداگانه انجام می‌شود."}</p>{!finished && <button type="button" disabled className="vaka-primary-button">تأیید نهایی و آزادسازی وجه ✓</button>}</Card>
         </div>
         <aside className={styles.stack}>
-          <Card><Worker id={b.executor_profile_id} name={w?.full_name || b.executor_name} avatarId={w?.avatar_id} avatarUrl={w?.avatar_url} verified={b.executor_verification_status === "APPROVED"} rating={w?.average_rating} completed={w?.completed_tasks_count}/></Card>
+          <Card className={styles.trackingWorker}>
+            <Worker tracking id={b.executor_profile_id} name={w?.full_name || b.executor_name} avatarId={w?.avatar_id} avatarUrl={w?.avatar_url} verified={b.executor_verification_status === "APPROVED"} rating={w?.average_rating} completed={w?.completed_tasks_count}/>
+          </Card>
           <Timeline status={status} hasReport={!!reports?.length}/>
           <Link className="vaka-secondary-button" href="/employer/tasks">بازگشت به تسک‌های من</Link>
         </aside>

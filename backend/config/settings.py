@@ -39,6 +39,10 @@ VAKA_PUBLIC_MEDIA_ORIGIN = os.getenv("VAKA_PUBLIC_MEDIA_ORIGIN", "").rstrip("/")
 VAKA_WALLET_DEPOSIT_MODE = os.getenv(
     "VAKA_WALLET_DEPOSIT_MODE", "GATEWAY"
 ).strip().upper()
+# Explicit opt-in for simulated credits; only enable on an isolated demo database.
+VAKA_ALLOW_SIMULATED_DEPOSITS = (
+    os.getenv("VAKA_ALLOW_SIMULATED_DEPOSITS", "False").strip().lower() == "true"
+)
 
 VERIFICATION_PII_ENCRYPTION_KEY = os.getenv("VERIFICATION_PII_ENCRYPTION_KEY", "").strip()
 VERIFICATION_PII_HASH_KEY = os.getenv("VERIFICATION_PII_HASH_KEY", "").strip()

@@ -13,7 +13,11 @@ from payments.models import (
 )
 
 
-@override_settings(VAKA_WALLET_DEPOSIT_MODE="SIMULATED", DEBUG=True)
+@override_settings(
+    VAKA_WALLET_DEPOSIT_MODE="SIMULATED",
+    VAKA_ALLOW_SIMULATED_DEPOSITS=True,
+    DEBUG=False,
+)
 class SimulatedWalletDepositTests(APITestCase):
     url = "/api/wallet/deposit/"
 
@@ -115,12 +119,17 @@ class SimulatedWalletDepositTests(APITestCase):
         self.assertEqual(response.status_code, 401)
         self.assertFalse(WalletDeposit.objects.exists())
 
-    def test_debug_false_disables_simulated_credits(self):
-        with override_settings(DEBUG=False):
-            response = self.deposit()
-        self.assertEqual(response.status_code, 503)
-        self.assertFalse(WalletDeposit.objects.exists())
-        self.assertFalse(WalletTransaction.objects.exists())
+    def test_simulated_credits_require_explicit_opt_in(self):
+        for debug in (False, True):
+            with self.subTest(debug=debug):
+                with override_settings(
+                    DEBUG=debug, VAKA_ALLOW_SIMULATED_DEPOSITS=False,
+                ):
+                    response = self.deposit()
+                self.assertEqual(response.status_code, 503)
+                self.assertFalse(WalletDeposit.objects.exists())
+                self.assertFalse(WalletTransaction.objects.exists())
+                self.assertFalse(Wallet.objects.filter(user=self.user).exists())
 
     def test_gateway_mode_still_needs_real_provider(self):
         with override_settings(VAKA_WALLET_DEPOSIT_MODE="GATEWAY"):

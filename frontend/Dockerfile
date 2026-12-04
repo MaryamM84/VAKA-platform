@@ -1,4 +1,4 @@
-FROM docker.kernel.ir/library/node:24-alpine
+FROM node:24-alpine
 
 WORKDIR /app
 

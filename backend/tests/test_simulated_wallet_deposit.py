@@ -50,6 +50,17 @@ class SimulatedWalletDepositTests(APITestCase):
         self.assertEqual(entry.reserved_balance_delta, 0)
         self.assertIn("SIMULATED", entry.description)
 
+    def test_free_deposit_credits_full_amount_without_commission(self):
+        self.assertEqual(self.deposit(1600, "free-top-up").status_code, 201)
+        response = self.client.get("/api/wallet/summary/")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["available_balance"], 1600)
+        self.assertEqual(response.data["total_balance"], 1600)
+        self.assertEqual(response.data["balance_excluding_reserved_employer_fee"], 1600)
+        self.assertEqual(response.data["reserved_task_budget"], 0)
+        self.assertEqual(response.data["reserved_employer_fee_amount"], 0)
+        self.assertEqual(WalletTransaction.objects.count(), 1)
+
     def test_retry_same_key_does_not_double_credit(self):
         first = self.deposit()
         second = self.deposit()

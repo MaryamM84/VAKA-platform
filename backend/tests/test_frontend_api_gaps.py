@@ -241,9 +241,9 @@ class EmployerBidDecisionAPITests(APITestCase):
         self.assertEqual(self.bid_two.status, BidStatus.REJECTED)
         self.assertEqual(self.task.status, TaskStatus.ASSIGNED)
         self.assertEqual(response.data["escrow_status"], EscrowStatus.HELD.value)
-        self.assertEqual(response.data["reserved_amount"], 500000)
-        self.assertEqual(self.wallet.available_balance, 1_500_000)
-        self.assertEqual(self.wallet.reserved_balance, 500_000)
+        self.assertEqual(response.data["reserved_amount"], 550000)
+        self.assertEqual(self.wallet.available_balance, 1_450_000)
+        self.assertEqual(self.wallet.reserved_balance, 550_000)
 
         self.assertTrue(
             TaskStatusHistory.objects.filter(

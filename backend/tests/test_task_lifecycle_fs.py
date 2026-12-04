@@ -233,12 +233,12 @@ class TaskFSMIntegrationTests(APITestCase):
         self.assertEqual(response.data["task_status"], TaskStatus.ASSIGNED)
         self.assertEqual(response.data["status"], BidStatus.ACCEPTED)
         self.assertEqual(response.data["escrow_status"], EscrowStatus.HELD.value)
-        self.assertEqual(response.data["reserved_amount"], 500000)
+        self.assertEqual(response.data["reserved_amount"], 550000)
         self.assertEqual(response.data["labor_amount"], 500000)
         self.assertEqual(response.data["expense_amount"], 0)
-        self.assertEqual(response.data["platform_fee_rate_bps"], 1000)
-        self.assertEqual(response.data["platform_fee_amount"], 50000)
-        self.assertEqual(response.data["fee_payer"], "WORKER")
+        self.assertEqual(response.data["platform_fee_rate_bps"], 500)
+        self.assertEqual(response.data["platform_fee_amount"], 25000)
+        self.assertEqual(response.data["fee_payer"], "SPLIT")
 
         self.task.refresh_from_db()
         self.bid.refresh_from_db()
@@ -248,14 +248,14 @@ class TaskFSMIntegrationTests(APITestCase):
         self.assertEqual(self.task.status, TaskStatus.ASSIGNED)
         self.assertEqual(self.bid.status, BidStatus.ACCEPTED)
         self.assertEqual(self.bid_two.status, BidStatus.REJECTED)
-        self.assertEqual(self.wallet.available_balance, 1_500_000)
-        self.assertEqual(self.wallet.reserved_balance, 500_000)
+        self.assertEqual(self.wallet.available_balance, 1_450_000)
+        self.assertEqual(self.wallet.reserved_balance, 550_000)
         self.assertEqual(self.wallet.total_balance, 2_000_000)
 
         reservation = EscrowReservation.objects.get(task=self.task)
         self.assertEqual(reservation.status, EscrowStatus.HELD.value)
         self.assertEqual(reservation.bid_id, self.bid.pk)
-        self.assertEqual(reservation.amount, 500000)
+        self.assertEqual(reservation.amount, 550000)
         self.assertEqual(
             WalletTransaction.objects.filter(
                 escrow_reservation=reservation,

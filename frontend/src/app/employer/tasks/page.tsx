@@ -5,17 +5,21 @@ import { useMemo, useState, useEffect } from "react";
 import Link from "next/link";
 import DashboardLayout from "@/components/layout/dashboard/DashboardLayout";
 import VakaDialog from "@/components/ui/VakaDialog";
+import TaskEditDialog from "./TaskEditDialog";
+import { ApiRequestError } from "@/lib/task-api";
 import styles from "./MyTasks.module.css";
 import {
   getEmployerTasks,
   trackingPath,
   getEmployerBids,
-  cancelEmployerTask,
+  deleteEmployerTask,
   updateEmployerTask,
+  publishEmployerTask,
   type EmployerTaskApi,
+  type EmployerTaskUpdate,
 } from "@/lib/employer-api";
 
-type TaskStatus = "pending" | "inProgress" | "completed" | "rejected";
+type TaskStatus = "draft" | "pending" | "inProgress" | "completed" | "rejected";
 
 type Task = {
   id: string;
@@ -29,9 +33,22 @@ type Task = {
   raw: EmployerTaskApi;
 };
 
+// Match the backend's pre-assignment management restrictions, not the UI tab.
+function canChangeTask(task: Task): boolean {
+  return (task.raw.status === "DRAFT" || task.raw.status === "OPEN") && task.proposals === 0;
+}
+
+function managementError(error: unknown, fallback: string): string {
+  if (error instanceof ApiRequestError && error.status === 409) {
+    return "وضعیت کار یا پیشنهادهای آن تغییر کرده است. صفحه را تازه‌سازی کنید؛ کار دارای پیشنهاد یا مجری قابل حذف یا ویرایش نیست.";
+  }
+  return error instanceof Error ? error.message : fallback;
+}
+
 function mapTaskStatus(status: string): TaskStatus {
   switch (status) {
     case "DRAFT":
+      return "draft";
     case "OPEN":
     case "FUNDING_PENDING":
       return "pending";
@@ -69,6 +86,7 @@ function mapEmployerTask(task: EmployerTaskApi, proposalCount: number): Task {
 }
 
 const statusLabels: Record<TaskStatus, string> = {
+  draft: "پیش‌انتشار",
   pending: "در انتظار پذیرش",
   inProgress: "در حال انجام",
   completed: "تکمیل‌شده",
@@ -77,6 +95,7 @@ const statusLabels: Record<TaskStatus, string> = {
 
 const tabs: { label: string; value: "all" | TaskStatus }[] = [
   { label: "همه کارها", value: "all" },
+  { label: "پیش‌انتشار", value: "draft" },
   { label: "در انتظار پذیرش", value: "pending" },
   { label: "در حال انجام", value: "inProgress" },
   { label: "تکمیل‌شده", value: "completed" },
@@ -142,17 +161,18 @@ export default function MyTasksPage() {
   const [search, setSearch] = useState("");
   const [sortOrder, setSortOrder] = useState("newest");
   const [expandedTask, setExpandedTask] = useState<string | null>(null);
-  const [cancelTaskId, setCancelTaskId] = useState<string | null>(null);
-  const [isCancelling, setIsCancelling] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
-  const [editedTitle, setEditedTitle] = useState("");
   const [isEditing, setIsEditing] = useState(false);
+  const [deleteTaskId, setDeleteTaskId] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [publishingTaskId, setPublishingTaskId] = useState<string | null>(null);
 
   // محاسبه آمار کارها
   const taskStatistics = useMemo(
     () => ({
       total: taskItems.length,
+      draft: taskItems.filter((task) => task.status === "draft").length,
       pending: taskItems.filter((task) => task.status === "pending").length,
       inProgress: taskItems.filter(
         (task) => task.status === "inProgress"
@@ -195,52 +215,70 @@ export default function MyTasksPage() {
     return result;
   }, [taskItems, activeTab, search, sortOrder]);
 
-  const selectedTask = taskItems.find(
-    (task) => task.id === cancelTaskId
-  );
-
-  async function handleConfirmCancel() {
-    if (!cancelTaskId) return;
-    setIsCancelling(true);
-    setActionError(null);
-    try {
-      await cancelEmployerTask(cancelTaskId);
-      setTaskItems((previous) => previous.map((task) =>
-        task.id === cancelTaskId ? { ...task, status: "rejected" } : task
-      ));
-      setCancelTaskId(null);
-    } catch (error) {
-      setActionError(error instanceof Error ? error.message : "لغو کار انجام نشد.");
-    } finally {
-      setIsCancelling(false);
-    }
-  }
-
   function openEditTask(task: Task) {
-    setEditingTask(task);
-    setEditedTitle(task.raw.title);
+    if (!canChangeTask(task)) return;
     setActionError(null);
+    setEditingTask(task);
   }
 
-  async function handleEditTask() {
-    if (!editingTask || !editedTitle.trim()) return;
+  async function handleEditTask(payload: EmployerTaskUpdate) {
+    if (!editingTask || isEditing || !canChangeTask(editingTask)) return;
     setIsEditing(true);
     setActionError(null);
     try {
-      const updated = await updateEmployerTask(editingTask.id, { title: editedTitle.trim() });
+      const updated = await updateEmployerTask(editingTask.id, payload);
       setTaskItems((previous) => previous.map((item) =>
-        item.id === editingTask.id ? { ...item, title: updated.title, raw: updated } : item
+        item.id === editingTask.id ? mapEmployerTask(updated, item.proposals) : item
       ));
       setEditingTask(null);
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : "ویرایش کار انجام نشد.");
+      setActionError(managementError(error, "ویرایش کار انجام نشد."));
     } finally {
       setIsEditing(false);
     }
   }
 
-  function handleCloseModal() {
-    setCancelTaskId(null);
+  function openDeleteTask(task: Task) {
+    if (!canChangeTask(task)) return;
+    setActionError(null);
+    setDeleteTaskId(task.id);
+  }
+
+  async function handleDeleteTask() {
+    const task = taskItems.find((item) => item.id === deleteTaskId);
+    if (!task || !canChangeTask(task) || isDeleting) return;
+    setIsDeleting(true);
+    setActionError(null);
+    try {
+      await deleteEmployerTask(task.id);
+      setTaskItems((previous) => previous.filter((item) => item.id !== task.id));
+      setExpandedTask((previous) => previous === task.id ? null : previous);
+      setDeleteTaskId(null);
+    } catch (error) {
+      setActionError(managementError(error, "حذف کار انجام نشد."));
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
+  async function handlePublishTask(task: Task) {
+    if (task.raw.status !== "DRAFT" || publishingTaskId) return;
+    setPublishingTaskId(task.id);
+    setActionError(null);
+    try {
+      const published = await publishEmployerTask(task.id);
+      setTaskItems((previous) =>
+        previous.map((item) =>
+          item.id === task.id ? mapEmployerTask(published, item.proposals) : item
+        )
+      );
+    } catch (error) {
+      setActionError(
+        error instanceof Error ? error.message : "انتشار کار انجام نشد."
+      );
+    } finally {
+      setPublishingTaskId(null);
+    }
   }
 
   return (
@@ -264,6 +302,16 @@ export default function MyTasksPage() {
             </div>
             <span className={`${styles.statIcon} ${styles.totalIcon}`}>
               ▤
+            </span>
+          </div>
+
+          <div className={styles.statCard}>
+            <div>
+              <strong>{formatPrice(taskStatistics.draft)}</strong>
+              <span>پیش‌انتشار</span>
+            </div>
+            <span className={`${styles.statIcon} ${styles.pendingIcon}`}>
+              ✎
             </span>
           </div>
 
@@ -402,27 +450,32 @@ export default function MyTasksPage() {
                           : "مشاهده جزئیات"}
                       </button>
 
-                      {task.status !== "completed" &&
-                        task.status !== "rejected" && (
-                          <>
-                            <button
-                              type="button"
-                              className={styles.editButton}
-                              onClick={() => openEditTask(task)}
-                            >
-                              ویرایش عنوان
-                            </button>
-
-                            <button
-                              type="button"
-                              className={styles.cancelButton}
-                              onClick={() => setCancelTaskId(task.id)}
-                            >
-                              لغو کار
-                            </button>
-                          </>
-                        )}
+                      {canChangeTask(task) && (
+                        <>
+                          <button type="button" className={styles.editButton} onClick={() => openEditTask(task)}>
+                            ویرایش کار
+                          </button>
+                          <button type="button" className={styles.cancelButton} onClick={() => openDeleteTask(task)}>
+                            حذف کار
+                          </button>
+                        </>
+                      )}
+                      {task.raw.status === "OPEN" && task.proposals > 0 && (
+                        <span className="text-xs text-[var(--vaka-text-muted)]">کار دارای پیشنهاد قابل حذف یا ویرایش نیست.</span>
+                      )}
                     </div>
+
+                    {task.raw.status === "DRAFT" && (
+                      <button
+                        type="button"
+                        className={styles.receivedBidsButton}
+                        disabled={publishingTaskId === task.id}
+                        onClick={() => void handlePublishTask(task)}
+                      >
+                        {publishingTaskId === task.id ? "در حال انتشار..." : "انتشار کار"}
+                        <span>←</span>
+                      </button>
+                    )}
 
                     {["ASSIGNED", "IN_PROGRESS", "SUBMITTED", "APPROVED", "DISPUTED", "CANCELLATION_REVIEW", "COMPLETED"].includes(task.raw.status) && (
                       <Link href={trackingPath(task.id)} className={styles.receivedBidsButton}>پیگیری مأموریت <span>←</span></Link>
@@ -505,76 +558,24 @@ export default function MyTasksPage() {
         </section>
       </section>
 
-      {/* پنجره تأیید لغو کار */}
-      {cancelTaskId !== null && selectedTask && (
-        <div
-          className={styles.modalOverlay}
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              handleCloseModal();
-            }
-          }}
-        >
-          <section
-            className={styles.cancelModal}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="cancel-modal-title"
-            aria-describedby="cancel-modal-description"
-          >
-            <button
-              type="button"
-              className={styles.modalClose}
-              onClick={handleCloseModal}
-              aria-label="بستن پنجره"
-            >
-              ×
-            </button>
-
-            <div className={styles.cancelIcon} aria-hidden="true">
-              !
-            </div>
-
-            <h2 id="cancel-modal-title">لغو کار</h2>
-
-            <p id="cancel-modal-description">
-              آیا مطمئن هستید که می‌خواهید این کار را لغو کنید؟
-              {actionError && <span role="alert">{actionError}</span>}
-            </p>
-
-            <div className={styles.modalActions}>
-              <button
-                type="button"
-                className={styles.keepTaskButton}
-                onClick={handleCloseModal}
-                disabled={isCancelling}
-              >
-                انصراف
-              </button>
-
-              <button
-                type="button"
-                className={styles.confirmCancelButton}
-                onClick={() => void handleConfirmCancel()}
-                disabled={isCancelling}
-              >
-                {isCancelling ? "در حال لغو..." : "لغو کار"}
-              </button>
-            </div>
-          </section>
-        </div>
+      {editingTask && (
+        <TaskEditDialog
+          key={editingTask.id}
+          task={editingTask.raw}
+          error={actionError}
+          busy={isEditing}
+          onClose={() => { if (!isEditing) setEditingTask(null); }}
+          onSave={handleEditTask}
+        />
       )}
       <VakaDialog
-        open={!!editingTask}
-        title="ویرایش عنوان کار"
-        description={actionError || "عنوان جدید کار را وارد کنید."}
-        inputValue={editedTitle}
-        inputPlaceholder="عنوان کار"
-        onInputChange={setEditedTitle}
-        confirmLabel="ذخیره تغییرات"
-        busy={isEditing}
-        onCancel={() => setEditingTask(null)}
-        onConfirm={() => void handleEditTask()}
+        open={deleteTaskId !== null}
+        title="حذف کار"
+        description={actionError || `آیا از حذف «${taskItems.find((task) => task.id === deleteTaskId)?.title ?? "این کار"}» مطمئن هستید؟ این عملیات قابل بازگشت نیست.`}
+        confirmLabel="حذف کار"
+        busy={isDeleting}
+        onCancel={() => { if (!isDeleting) setDeleteTaskId(null); }}
+        onConfirm={() => void handleDeleteTask()}
       />
     </DashboardLayout>
   );

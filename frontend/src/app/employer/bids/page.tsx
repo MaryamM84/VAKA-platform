@@ -262,6 +262,16 @@ export default function EmployerBidsPage() {
 
                     <div className={styles.bidMeta}>
                       <div>
+                        <span>قیمت پیشنهادی مجری:</span>
+                        <strong>
+                          {formatNumber(
+                            Math.round(bid.proposed_wage_amount / 10)
+                          )}{" "}
+                          تومان
+                        </strong>
+                      </div>
+
+                      <div>
                         <span>زمان پیشنهادی انجام:</span>
                         <strong>
                           {formatDuration(

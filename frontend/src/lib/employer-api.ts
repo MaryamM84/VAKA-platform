@@ -1,4 +1,4 @@
-import { apiRequest, readAllPages } from "@/lib/task-api";
+import { apiRequest, apiResponse, readAllPages, type TaskLocationInput } from "@/lib/task-api";
 
 /** Task representation returned by GET /api/tasks/. */
 export interface EmployerTaskApi {
@@ -8,6 +8,7 @@ export interface EmployerTaskApi {
   category_name: string;
   title: string;
   description: string;
+  urgency?: "LOW" | "NORMAL" | "HIGH" | "URGENT";
   status: string;
   estimated_duration_minutes: number;
   wage_budget_amount: number;
@@ -22,6 +23,13 @@ export interface EmployerTaskApi {
   published_at?: string | null;
   created_at: string;
   updated_at: string;
+  saved_locations?: {
+    task_location_id: string;
+    location_type: string;
+    stop_order: number;
+    city: string | null;
+    region: string | null;
+  }[];
 }
 
 export interface EmployerBidListApi {
@@ -47,6 +55,7 @@ export type EmployerTaskUpdate = Partial<Pick<
   | "category_id"
   | "title"
   | "description"
+  | "urgency"
   | "estimated_duration_minutes"
   | "wage_budget_amount"
   | "item_cost_cap_amount"
@@ -56,7 +65,7 @@ export type EmployerTaskUpdate = Partial<Pick<
   | "deadline_at"
   | "proposal_deadline_at"
   | "delivery_criteria"
->>;
+>> & { locations?: TaskLocationInput[] };
 
 export interface EmployerBidActionResponse {
   bid_id?: string;
@@ -82,6 +91,10 @@ export function updateEmployerTask(
     method: "PATCH",
     body: JSON.stringify(payload),
   });
+}
+
+export async function deleteEmployerTask(taskId: string): Promise<void> {
+  await apiResponse(`/api/tasks/${encodeURIComponent(taskId)}/`, { method: "DELETE" });
 }
 
 export function cancelEmployerTask(taskId: string): Promise<EmployerTaskCancelResponse> {

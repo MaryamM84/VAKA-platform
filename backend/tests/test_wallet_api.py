@@ -63,6 +63,12 @@ class WalletAPITests(APITestCase):
         self.assertEqual(response.data["available_balance"], 87500)
         self.assertEqual(response.data["reserved_balance"], 12000)
         self.assertEqual(response.data["currency_code"], "IRR")
+        self.assertEqual(response.data["reserved_labor_amount"], 0)
+        self.assertEqual(response.data["reserved_expense_amount"], 0)
+        self.assertEqual(response.data["reserved_employer_fee_amount"], 0)
+        self.assertEqual(response.data["reserved_task_budget"], 0)
+        self.assertEqual(response.data["reserved_unclassified_amount"], 12000)
+        self.assertEqual(response.data["balance_excluding_reserved_employer_fee"], 99500)
 
     def test_wallet_summary_creates_an_empty_wallet_for_a_new_user(self):
         new_user = User.objects.create_user(

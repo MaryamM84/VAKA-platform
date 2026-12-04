@@ -1,52 +1,37 @@
-"""Platform commission policy used when an escrow reservation is created."""
-
-import os
-
-from django.conf import settings
-from django.core.exceptions import ImproperlyConfigured
-
+"""Commission policy for new reservations; amounts are integer Rials."""
 
 BASIS_POINTS = 10_000
-DEFAULT_PLATFORM_FEE_RATE_BPS = 1_000  # 10%, charged to the worker.
+DEFAULT_PLATFORM_FEE_RATE_BPS = 500  # worker share
+EMPLOYER_FEE_RATE_BPS = 1_000
 
 
 def get_platform_fee_rate_bps():
-    """Return the configured commission rate as basis points.
-
-    The default is 10%. The rate is copied to each EscrowReservation so later
-    policy changes do not alter an already accepted task.
-    """
-    configured_rate = getattr(settings, "VAKA_PLATFORM_FEE_RATE_BPS", None)
-    if configured_rate is None:
-        configured_rate = os.getenv(
-            "VAKA_PLATFORM_FEE_RATE_BPS",
-            str(DEFAULT_PLATFORM_FEE_RATE_BPS),
-        )
-    try:
-        rate = int(configured_rate)
-    except (TypeError, ValueError) as exc:
-        raise ImproperlyConfigured(
-            "VAKA_PLATFORM_FEE_RATE_BPS must be an integer."
-        ) from exc
-    if isinstance(rate, bool) or not isinstance(rate, int):
-        raise ImproperlyConfigured("VAKA_PLATFORM_FEE_RATE_BPS must be an integer.")
-    if not 0 <= rate <= BASIS_POINTS:
-        raise ImproperlyConfigured(
-            "VAKA_PLATFORM_FEE_RATE_BPS must be between 0 and 10000."
-        )
-    return rate
+    """Worker fee for new reservations (5%); old snapshots are unchanged."""
+    return DEFAULT_PLATFORM_FEE_RATE_BPS
 
 
 def calculate_platform_fee_amount(labor_amount, rate_bps=None):
-    """Calculate a worker-paid commission, rounded half up to one Rial."""
-    if isinstance(labor_amount, bool) or not isinstance(labor_amount, int):
-        raise ValueError("labor_amount must be an integer number of minor currency units.")
-    if labor_amount < 0:
-        raise ValueError("labor_amount cannot be negative.")
-
+    """Calculate one party's labor-only commission, rounded half up to one Rial."""
+    if isinstance(labor_amount, bool) or not isinstance(labor_amount, int) or labor_amount < 0:
+        raise ValueError("labor_amount must be a nonnegative integer number of Rials.")
     rate = get_platform_fee_rate_bps() if rate_bps is None else rate_bps
     if isinstance(rate, bool) or not isinstance(rate, int) or not 0 <= rate <= BASIS_POINTS:
         raise ValueError("rate_bps must be an integer between 0 and 10000.")
-
-    # Integer-only half-up rounding; monetary values remain integer Rials.
     return (labor_amount * rate + BASIS_POINTS // 2) // BASIS_POINTS
+
+
+def quote_bid_fees(labor_amount, expense_amount):
+    if isinstance(expense_amount, bool) or not isinstance(expense_amount, int) or expense_amount < 0:
+        raise ValueError("expense_amount must be a nonnegative integer number of Rials.")
+    worker_rate = get_platform_fee_rate_bps()
+    worker_fee = calculate_platform_fee_amount(labor_amount, worker_rate)
+    employer_fee = calculate_platform_fee_amount(labor_amount, EMPLOYER_FEE_RATE_BPS)
+    return {
+        "platform_fee_rate_bps": worker_rate,
+        "platform_fee_amount": worker_fee,
+        "employer_fee_rate_bps": EMPLOYER_FEE_RATE_BPS,
+        "employer_fee_amount": employer_fee,
+        "reserved_amount": labor_amount + expense_amount + employer_fee,
+        "net_worker_labor_amount": labor_amount - worker_fee,
+        "total_platform_fee_amount": employer_fee + worker_fee,
+    }

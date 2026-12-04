@@ -231,3 +231,19 @@ class ProfileAvatarAPITests(APITestCase):
 
         for response in (get_response, patch_response, post_response, delete_response):
             self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    @override_settings(DEBUG=False, VAKA_PUBLIC_MEDIA_ORIGIN="https://api.example.test")
+    def test_uploaded_avatar_is_public_with_debug_disabled(self):
+        upload = self.client.post(self.avatar_url, {"image": self.make_image()}, format="multipart")
+        self.assertEqual(upload.status_code, 200, upload.data)
+        key = upload.data["avatar_key"]
+        self.assertTrue(default_storage.exists(key))
+        self.assertEqual(upload.data["avatar_url"], "https://api.example.test/media/" + key)
+        self.client.force_authenticate(user=None)
+        response = self.client.get("/media/" + key)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "image/jpeg")
+        with default_storage.open(key, "rb") as stored:
+            self.assertEqual(b"".join(response.streaming_content), stored.read())
+        self.assertEqual(self.client.get("/media/private_media/receipt.png").status_code, 404)
+        self.assertEqual(self.client.get("/media/avatars/" + str(self.user.pk) + "/" + "0" * 32 + ".jpg").status_code, 404)

@@ -1,8 +1,8 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { publishEmployerTask } from "@/lib/employer-api";
 import Step1Details from "./steps/Step1Details";
 import Step2Schedule from "./steps/Step2Schedule";
 import Step3Location from "./steps/Step3Location";
@@ -104,9 +104,7 @@ function validateStep(step: number, data: TaskFormData): ValidationResult {
 
     // گام دوم: زمان‌بندی
     case 1: {
-      const duration = Number(
-        normalizeDigits(data.estimatedDurationMinutes),
-      );
+      const duration = Number(normalizeDigits(data.estimatedDurationMinutes));
 
       if (
         !data.estimatedDurationMinutes.trim() ||
@@ -134,23 +132,27 @@ function validateStep(step: number, data: TaskFormData): ValidationResult {
       }
 
       if (
-          isValidDateTime(data.executionStartTime) &&
-          isValidDateTime(data.executionWindowEndAt)
-        ) {
-          const startTime = new Date(data.executionStartTime).getTime();
-          const endTime = new Date(data.executionWindowEndAt).getTime();
-        
-          if (endTime <= startTime) {
-            errors.push(
-              "زمان پایان بازه اجرای کار باید بعد از زمان شروع باشد.",
-            );
-          }
-        }
+        isValidDateTime(data.executionStartTime) &&
+        isValidDateTime(data.executionWindowEndAt)
+      ) {
+        const startTime = new Date(data.executionStartTime).getTime();
+        const endTime = new Date(data.executionWindowEndAt).getTime();
 
-      if (isValidDateTime(data.proposalDeadlineAt) && new Date(data.proposalDeadlineAt).getTime() <= Date.now()) {
+        if (endTime <= startTime) {
+          errors.push("زمان پایان بازه اجرای کار باید بعد از زمان شروع باشد.");
+        }
+      }
+
+      if (
+        isValidDateTime(data.proposalDeadlineAt) &&
+        new Date(data.proposalDeadlineAt).getTime() <= Date.now()
+      ) {
         errors.push("مهلت دریافت پیشنهادها باید در آینده باشد.");
       }
-      if (isValidDateTime(data.executionWindowEndAt) && new Date(data.executionWindowEndAt).getTime() <= Date.now()) {
+      if (
+        isValidDateTime(data.executionWindowEndAt) &&
+        new Date(data.executionWindowEndAt).getTime() <= Date.now()
+      ) {
         errors.push("پایان بازه اجرا باید در آینده باشد.");
       }
 
@@ -253,6 +255,16 @@ export default function TaskCreationWizard() {
   const [published, setPublished] = useState(false);
   const busy = useRef(false);
   const draft = useRef<{ id: string; payload: string } | null>(null);
+  // کدام عملیات نهایی در حال انجام است: انتشار یا ذخیره پیش‌انتشار
+  const [submittingAction, setSubmittingAction] = useState<
+    "publish" | "draft" | null
+  >(null);
+
+  // اگر کار در بک‌اند ساخته شده اما انتشار شکست خورده باشد، شناسه نگه داشته
+  // می‌شود تا تلاش مجدد، کار تکراری نسازد و فقط مرحلهٔ انتشار تکرار شود.
+  const [createdTaskId, setCreatedTaskId] = useState<string | null>(null);
+  const [createdStatus, setCreatedStatus] = useState("");
+  const [isCompleted, setIsCompleted] = useState(false);
 
   const [submitError, setSubmitError] = useState("");
 
@@ -267,14 +279,26 @@ export default function TaskCreationWizard() {
     if (dialog && !dialog.open) dialog.showModal();
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previousOverflow; };
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
   }, [success]);
 
-  function handleFieldChange(field: Exclude<keyof TaskFormData, "requiredSkills">, value: string) {
+  function handleFieldChange(
+    field: Exclude<keyof TaskFormData, "requiredSkills">,
+    value: string,
+  ) {
     setFormData((previousData) => ({
       ...previousData,
       [field]: value,
-      ...(field === "categoryId" ? { requiredSkills: previousData.requiredSkills.filter(skill => skill.category_id === null || skill.category_id === value) } : {}),
+      ...(field === "categoryId"
+        ? {
+            requiredSkills: previousData.requiredSkills.filter(
+              (skill) =>
+                skill.category_id === null || skill.category_id === value,
+            ),
+          }
+        : {}),
     }));
 
     setValidationErrors([]);
@@ -322,9 +346,22 @@ export default function TaskCreationWizard() {
     scrollToTop();
   }
 
+  function notifyTaskAlreadyCreated() {
+    setValidationErrors([
+      "این کار قبلاً در سامانه ثبت شده است. برای ویرایش آن از صفحه «کارهای من» استفاده کنید.",
+    ]);
+  }
+
   function goToStep(index: number) {
     // اجازه رفتن به مراحل تکمیل‌نشده وجود ندارد.
-    if (busy.current || published || success !== null || index > currentStep) return;
+    if (busy.current || published || success !== null || index > currentStep)
+      return;
+    if (index > currentStep) return;
+
+    if (createdTaskId && index !== currentStep) {
+      notifyTaskAlreadyCreated();
+      return;
+    }
 
     setValidationErrors([]);
     setCurrentStep(index);
@@ -332,49 +369,53 @@ export default function TaskCreationWizard() {
   }
 
   function editStep(index: number) {
-    if (busy.current || published || success !== null || index < 0 || index >= currentStep) return;
+    if (
+      busy.current ||
+      published ||
+      success !== null ||
+      index < 0 ||
+      index >= currentStep
+    )
+      return;
+    if (index < 0 || index >= currentStep) return;
+
+    if (createdTaskId) {
+      notifyTaskAlreadyCreated();
+      return;
+    }
 
     setValidationErrors([]);
     setCurrentStep(index);
     scrollToTop();
   }
 
-  async function handleSubmit(action: "draft" | "publish") {
-    if (busy.current || published || success !== null) return;
-    busy.current = true;
-    setPending(action);
+  /**
+   * ثبت کار در بک‌اند.
+   * - draft: POST /api/tasks/ و ماندن در وضعیت DRAFT (پیش‌انتشار)
+   * - publish: POST /api/tasks/ و سپس POST /api/tasks/{id}/publish/
+   *   (همان endpoint که صفحهٔ «کارهای من» برای انتشار پیش‌نویس استفاده می‌کند)
+   */
+  async function handleSubmitTask(action: "publish" | "draft") {
+    if (submittingAction || isCompleted) return;
+
+    setSubmittingAction(action);
     setSubmitError("");
+    setSubmitMessage("");
+
+    let taskId = createdTaskId;
+    let status = createdStatus;
 
     try {
       const payload = buildTaskCreatePayload(formData);
-      const serialized = JSON.stringify(payload);
-      if (!draft.current) {
-        const created = await createTask(payload);
-        draft.current = { id: created.task_id, payload: serialized };
-      } else if (draft.current.payload !== serialized) {
-        await apiRequest(`/api/tasks/${encodeURIComponent(draft.current.id)}/`, {
-          method: "PATCH",
-          body: serialized,
-        });
-        draft.current.payload = serialized;
-      }
+      const createdTask = await createTask(payload);
 
-      const taskId = draft.current.id;
-      if (action === "publish") {
-        await publishEmployerTask(taskId);
-        setPublished(true);
-        setSuccess("publish");
-      } else {
-        setSuccess("draft");
-      }
+      setSubmitMessage(`تسک با موفقیت ثبت شد. شناسه: ${createdTask.task_id}`);
     } catch (error) {
-      const message = error instanceof Error ? error.message : "انجام عملیات ناموفق بود.";
-      setSubmitError(action === "publish" && draft.current
-        ? `پیش‌نویس موجود است؛ انتشار یا به‌روزرسانی انجام نشد. ${message}`
-        : message);
+      setSubmitError(
+        error instanceof Error ? error.message : "انتشار تسک انجام نشد.",
+      );
     } finally {
-      busy.current = false;
-      setPending(null);
+      setSubmittingAction(null);
     }
   }
 
@@ -386,7 +427,11 @@ export default function TaskCreationWizard() {
             {steps.map((step, index) => {
               const isActive = index === currentStep;
               const isCompleted = index < currentStep;
-              const isDisabled = index > currentStep || pending !== null || published || success !== null;
+              const isDisabled =
+                index > currentStep ||
+                pending !== null ||
+                published ||
+                success !== null;
 
               const iconPath = isCompleted ? "/icons/check.svg" : step.icon;
 
@@ -502,10 +547,14 @@ export default function TaskCreationWizard() {
             )}
 
             {currentStep === 0 ? (
-              <Step1Details data={formData} onChange={handleFieldChange} onSkillsChange={(requiredSkills) => {
-                setFormData(previous => ({ ...previous, requiredSkills }));
-                            setSubmitError("");
-              }} />
+              <Step1Details
+                data={formData}
+                onChange={handleFieldChange}
+                onSkillsChange={(requiredSkills) => {
+                  setFormData((previous) => ({ ...previous, requiredSkills }));
+                  setSubmitError("");
+                }}
+              />
             ) : currentStep === 1 ? (
               <Step2Schedule data={formData} onChange={handleFieldChange} />
             ) : currentStep === 2 ? (
@@ -517,11 +566,12 @@ export default function TaskCreationWizard() {
                 data={formData}
                 onEditStep={editStep}
                 onBack={() => editStep(3)}
-                onSaveDraft={() => void handleSubmit("draft")}
-                onPublish={() => void handleSubmit("publish")}
-                pending={pending}
-                published={published}
-                completed={success !== null}
+                onPublish={() => void handleSubmitTask("publish")}
+                onSaveDraft={() => void handleSubmitTask("draft")}
+                isPublishing={submittingAction === "publish"}
+                isSavingDraft={submittingAction === "draft"}
+                isLocked={Boolean(createdTaskId)}
+                isCompleted={isCompleted}
                 submitError={submitError}
               />
             )}
@@ -558,15 +608,32 @@ export default function TaskCreationWizard() {
           onCancel={(event) => event.preventDefault()}
           className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-sm rounded-3xl border border-[var(--vaka-border-soft)] bg-[var(--vaka-surface)] p-6 text-center text-[var(--vaka-text)] shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:p-8"
         >
-          <div className="mx-auto mb-5 flex size-16 items-center justify-center rounded-full bg-[var(--vaka-primary-soft)] text-[var(--vaka-primary)]" aria-hidden="true">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <div
+            className="mx-auto mb-5 flex size-16 items-center justify-center rounded-full bg-[var(--vaka-primary-soft)] text-[var(--vaka-primary)]"
+            aria-hidden="true"
+          >
+            <svg
+              width="34"
+              height="34"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="m5 12 4 4L19 6" />
             </svg>
           </div>
           <h2 id="task-success-title" className="text-xl font-bold leading-9">
-            {success === "publish" ? "کار شما با موفقیت منتشر شد!" : "پیش‌نویس با موفقیت ذخیره شد!"}
+            {success === "publish"
+              ? "کار شما با موفقیت منتشر شد!"
+              : "پیش‌نویس با موفقیت ذخیره شد!"}
           </h2>
-          <p id="task-success-description" className="mt-3 text-sm leading-7 text-[var(--vaka-text-secondary)]">
+          <p
+            id="task-success-description"
+            className="mt-3 text-sm leading-7 text-[var(--vaka-text-secondary)]"
+          >
             {success === "publish"
               ? "کار شما ثبت و منتشر شد. اکنون می‌توانید به صفحه خانه بازگردید."
               : "اطلاعات کار شما ذخیره شد و هنوز منتشر نشده است."}

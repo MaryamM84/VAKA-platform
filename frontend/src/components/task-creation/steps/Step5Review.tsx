@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import type { TaskFormData } from "../types";
 
 type Props = {
@@ -9,8 +10,12 @@ type Props = {
   onBack: () => void;
   onPublish: () => void;
   onSaveDraft: () => void;
-  pending: "draft" | "publish" | null;
-  published: boolean;
+  isPublishing: boolean;
+  isSavingDraft: boolean;
+  /** کار در بک‌اند ساخته شده؛ ویرایش مراحل قبل مجاز نیست */
+  isLocked: boolean;
+  /** عملیات نهایی تمام شده است */
+  isCompleted: boolean;
   submitError: string;
   completed: boolean;
 };
@@ -333,8 +338,10 @@ export default function Step5Review({
   onBack,
   onPublish,
   onSaveDraft,
-  pending,
-  published,
+  isPublishing,
+  isSavingDraft,
+  isLocked,
+  isCompleted,
   submitError,
   completed,
 }: Props) {
@@ -365,7 +372,11 @@ export default function Step5Review({
   };
 
   return (
-    <div dir="rtl" className="space-y-3 sm:space-y-4" aria-busy={pending !== null}>
+    <div
+      dir="rtl"
+      className="space-y-3 sm:space-y-4"
+      aria-busy={pending !== null}
+    >
       {/* عنوان صفحه */}
       <section className="pb-1">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -426,7 +437,13 @@ export default function Step5Review({
           </div>
 
           <div className="mt-3">
-            <SummaryValue label="مهارت‌های مورد نیاز" value={data.requiredSkills.map(skill => skill.name).join("، ") || "مهارتی انتخاب نشده است"} />
+            <SummaryValue
+              label="مهارت‌های مورد نیاز"
+              value={
+                data.requiredSkills.map((skill) => skill.name).join("، ") ||
+                "مهارتی انتخاب نشده است"
+              }
+            />
           </div>
 
           {data.deliveryCriteria && (
@@ -650,42 +667,60 @@ export default function Step5Review({
           {submitError}
         </p>
       )}
-      
+
       {/* دکمه‌های نهایی */}
       <footer className="flex flex-col gap-3 border-t border-[var(--vaka-border-soft)] pt-4 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="button"
           onClick={onBack}
-          disabled={locked}
-          className="order-3 inline-flex items-center justify-center gap-2 rounded-full border border-[var(--vaka-border)] bg-[var(--vaka-surface)] px-5 py-3 text-xs font-semibold text-[var(--vaka-text)] transition hover:bg-[var(--vaka-primary-pale)] sm:order-1"
+          disabled={isLocked || isPublishing || isSavingDraft}
+          className="order-3 inline-flex items-center justify-center gap-2 rounded-full border border-[var(--vaka-border)] bg-[var(--vaka-surface)] px-5 py-3 text-xs font-semibold text-[var(--vaka-text)] transition hover:bg-[var(--vaka-primary-pale)] disabled:cursor-not-allowed disabled:opacity-50 sm:order-1"
         >
           بازگشت به بودجه و دستمزد
         </button>
 
-        <button
-          type="button"
-          onClick={onSaveDraft}
-          disabled={locked}
-          className="order-2 inline-flex items-center justify-center gap-2 rounded-full border border-[var(--vaka-border)] bg-[var(--vaka-surface)] px-5 py-3 text-xs font-semibold text-[var(--vaka-text)] transition hover:bg-[var(--vaka-primary-pale)] disabled:cursor-not-allowed disabled:opacity-50 sm:order-2"
-        >
-          <Icon name="file" />
-          {pending === "draft" ? "در حال ذخیره..." : "ذخیره پیش‌نویس"}
-        </button>
+        {isCompleted ? (
+          <Link
+            href="/employer/tasks"
+            className="order-1 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--vaka-primary)] px-6 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[var(--vaka-primary-hover)] sm:order-3"
+          >
+            مشاهده کارهای من
+          </Link>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={onSaveDraft}
+              disabled={isSavingDraft || isPublishing}
+              className="order-2 inline-flex items-center justify-center gap-2 rounded-full border border-[var(--vaka-border)] bg-[var(--vaka-surface)] px-5 py-3 text-xs font-semibold text-[var(--vaka-text)] transition hover:bg-[var(--vaka-primary-pale)] disabled:cursor-not-allowed disabled:opacity-50 sm:order-2"
+            >
+              <Icon name="file" />
+              {isSavingDraft ? "در حال ذخیره..." : "ذخیره به‌صورت پیش‌انتشار"}
+            </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            if (!acceptedTerms) {
-              setFeedback("برای انتشار، ابتدا قوانین و شرایط را بپذیرید.");
-              return;
-            }
-            onPublish();
-          }}
-          disabled={locked}
-          className="order-1 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--vaka-primary)] px-6 py-3 text-xs font-semibold text-white transition hover:bg-[var(--vaka-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50 sm:order-3"
-        >
-          {published ? "منتشر شد" : pending === "publish" ? "در حال انتشار..." : "انتشار"}
-        </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!acceptedTerms) {
+                  setFeedback(
+                    "برای انتشار کار، ابتدا قوانین و شرایط را تأیید کنید.",
+                  );
+                  return;
+                }
+
+                onPublish();
+              }}
+              disabled={isPublishing || isSavingDraft}
+              className="order-1 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--vaka-primary)] px-6 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[var(--vaka-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50 sm:order-3"
+            >
+              {isPublishing
+                ? "در حال انتشار..."
+                : isLocked
+                  ? "تلاش مجدد برای انتشار"
+                  : "انتشار عمومی کار و دریافت پیشنهاد مجریان"}
+            </button>
+          </>
+        )}
       </footer>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import styles from "./WalletPage.module.css";
 import {
   createWalletDeposit,
@@ -151,6 +152,11 @@ export default function WalletPage() {
   }, [fetchWallet]);
 
   useEffect(() => {
+    // در موبایل صفحه از بالای محتوا باز شود، نه از وسط اسکرول قبلی
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, []);
+
+  useEffect(() => {
     let active = true;
 
     fetchWallet()
@@ -173,6 +179,17 @@ export default function WalletPage() {
       active = false;
     };
   }, [fetchWallet]);
+
+  useEffect(() => {
+    if (!isDepositOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isDepositOpen]);
 
   function openDepositModal() {
     setSelectedAmount(null);
@@ -456,7 +473,7 @@ export default function WalletPage() {
         </>
       )}
 
-      {isDepositOpen && (
+      {isDepositOpen && typeof document !== "undefined" && createPortal(
         <div className={styles.modalOverlay} onClick={closeDepositModal}>
           <section
             className={styles.depositModal}
@@ -558,7 +575,8 @@ export default function WalletPage() {
               کیف پول استفاده می‌شود.
             </p>
           </section>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

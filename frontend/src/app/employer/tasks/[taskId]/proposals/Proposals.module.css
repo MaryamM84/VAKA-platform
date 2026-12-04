@@ -262,6 +262,15 @@
   font-weight: 700;
 }
 
+.proposalMeta .proposalPrice {
+  grid-column: 1 / -1;
+}
+
+.proposalMeta .proposalPrice strong {
+  color: var(--vaka-primary);
+  font-size: 12px;
+}
+
 .proposalActions {
   display: flex;
   align-items: center;

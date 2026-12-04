@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { getAccessToken } from "@/lib/auth-api";
 import {
   fromVerificationIdentityResponse,
   getVerificationIdentity,
   getVerificationStatus,
   mapVerificationStatus,
+  deleteVerificationDocument,
   saveVerificationIdentity,
   submitVerification,
   uploadVerificationDocument,
@@ -39,7 +41,27 @@ const steps = [
   { number: 3, title: "بازبینی و ثبت" },
 ];
 
+const verificationFieldLabels: Record<string, string> = {
+  first_name: "نام",
+  last_name: "نام خانوادگی",
+  national_code: "کد ملی",
+  birth_date: "تاریخ تولد",
+  iban: "شماره شبا",
+  mobile: "شماره موبایل",
+  documents: "مدارک",
+  document: "مدرک",
+};
+
+function formatVerificationError(message: string) {
+  return message.replace(
+    /(^|\s)(first_name|last_name|national_code|birth_date|iban|mobile|documents?|file)\s*:/gi,
+    (match, prefix: string, field: string) =>
+      `${prefix}${verificationFieldLabels[field.toLowerCase()] ?? field}:`,
+  );
+}
+
 export default function ProfileVerification() {
+  const router = useRouter();
   const [currentStep, setCurrentStep] = useState<VerificationStep>(1);
   const [identity, setIdentity] = useState<IdentityFormData>(initialIdentity);
   const [documents, setDocuments] = useState<VerificationDocuments>(initialDocuments);
@@ -84,7 +106,11 @@ export default function ProfileVerification() {
         }
       } catch (loadError) {
         if (active) {
-          setError(loadError instanceof Error ? loadError.message : "دریافت وضعیت احراز هویت انجام نشد.");
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : "دریافت وضعیت احراز هویت انجام نشد.",
+          );
         }
       } finally {
         if (active) setIsLoading(false);
@@ -105,6 +131,15 @@ export default function ProfileVerification() {
     setCurrentStep((previous) => Math.max(previous - 1, 1) as VerificationStep);
   };
 
+  const canEditVerification =
+    !isLoading &&
+    (verificationStatus?.verification_status === "NOT_SUBMITTED" ||
+      verificationStatus?.verification_status === "REJECTED");
+
+  const isVerificationLocked =
+    verificationStatus?.verification_status === "PENDING" ||
+    verificationStatus?.verification_status === "APPROVED";
+
   const handleSubmit = async () => {
     if (!isConfirmed || isSubmitting) return;
 
@@ -124,7 +159,18 @@ export default function ProfileVerification() {
       ];
 
       for (const item of requiredUploads) {
-        if (!item.file || uploadedDocumentIds[item.type]) continue;
+        if (!item.file) continue;
+
+        const previousDocumentId = uploadedDocumentIds[item.type];
+        if (previousDocumentId) {
+          await deleteVerificationDocument(previousDocumentId);
+          setUploadedDocumentIds((current) => {
+            const next = { ...current };
+            delete next[item.type];
+            return next;
+          });
+        }
+
         const uploaded = await uploadVerificationDocument(item.type, item.file);
         setUploadedDocumentIds((current) => ({
           ...current,
@@ -134,16 +180,38 @@ export default function ProfileVerification() {
 
       const submittedStatus = await submitVerification();
       setVerificationStatus(submittedStatus);
-      setNotice("درخواست احراز هویت با موفقیت برای بررسی ارسال شد.");
+      router.replace("/profile");
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "ثبت درخواست احراز هویت انجام نشد.");
+      setError(
+        formatVerificationError(
+          submitError instanceof Error
+            ? submitError.message
+            : "ثبت درخواست احراز هویت انجام نشد.",
+        ),
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const isRejected = verificationStatus?.verification_status === "REJECTED";
+
+  // وضعیت و دلیل رد از پاسخ API می‌آید. در حالت Rejected بالای فرم نمایش داده
+  // می‌شود تا کاربر پیش از اصلاح و ارسال مجدد آن را ببیند.
+  const statusCard = isLoading ? (
+    <div className="rounded-xl border border-[var(--vaka-border)] bg-white p-5 text-sm text-[var(--vaka-text-secondary)]">در حال دریافت وضعیت احراز هویت...</div>
+  ) : (
+    <VerificationStatus
+      status={verificationStatus ? mapVerificationStatus(verificationStatus.verification_status) : "not_submitted"}
+      rejectionReason={verificationStatus?.rejection_reason}
+      reviewedAt={verificationStatus?.reviewed_at}
+    />
+  );
+
   return (
     <div className="space-y-6">
+      {isRejected && statusCard}
+
       <div className="rounded-2xl border border-[var(--vaka-border)] bg-white p-5 sm:p-7">
         <div className="mb-7">
           <h2 className="text-xl font-bold text-[var(--vaka-text)]">
@@ -154,6 +222,8 @@ export default function ProfileVerification() {
           </p>
         </div>
 
+        {canEditVerification && (
+          <>
         {/* Three-step progress indicator */}
         <nav aria-label="مراحل احراز هویت" className="mb-8">
           <ol className="flex items-center gap-2 sm:gap-3">
@@ -244,6 +314,17 @@ export default function ProfileVerification() {
           />
         )}
 
+          </>
+        )}
+
+        {isVerificationLocked && (
+          <div className="rounded-xl border border-[var(--vaka-warning)]/30 bg-[var(--vaka-warning)]/10 p-4 text-sm leading-7 text-[var(--vaka-text)]">
+            {verificationStatus?.verification_status === "PENDING"
+              ? "درخواست احراز هویت شما در حال بررسی است. تا اعلام نتیجه، امکان ویرایش یا ثبت درخواست جدید وجود ندارد."
+              : "احراز هویت شما تأیید شده است و نیازی به ثبت درخواست مجدد ندارید."}
+          </div>
+        )}
+
         {notice && (
           <div role="status" className="mt-5 rounded-xl border border-[var(--vaka-success)]/30 bg-[var(--vaka-success)]/10 p-4 text-sm leading-7 text-[var(--vaka-text)]">
             {notice}
@@ -256,14 +337,7 @@ export default function ProfileVerification() {
         )}
       </div>
 
-      {isLoading ? (
-        <div className="rounded-xl border border-[var(--vaka-border)] bg-white p-5 text-sm text-[var(--vaka-text-secondary)]">در حال دریافت وضعیت احراز هویت...</div>
-      ) : (
-        <VerificationStatus
-          status={verificationStatus ? mapVerificationStatus(verificationStatus.verification_status) : "not_submitted"}
-          rejectionReason={verificationStatus?.rejection_reason}
-        />
-      )}
+      {!isRejected && statusCard}
 
       <div className="rounded-xl border border-[var(--vaka-border)] bg-[var(--vaka-primary-pale)] p-4">
         <p className="text-sm leading-7 text-[var(--vaka-text-secondary)]">

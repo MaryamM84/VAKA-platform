@@ -21,10 +21,20 @@ function parseNumber(value: string, fieldName: string): number {
   return result;
 }
 
+export function isValidDateTime(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
+  if (!match) return false;
+  const [, y, m, d, h, min] = match.map(Number);
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.getFullYear() === y &&
+    date.getMonth() + 1 === m && date.getDate() === d &&
+    date.getHours() === h && date.getMinutes() === min;
+}
+
 function toISOString(value: string, fieldName: string): string {
   const date = new Date(value);
 
-  if (!value || Number.isNaN(date.getTime())) {
+  if (!isValidDateTime(value)) {
     throw new Error(`تاریخ فیلد ${fieldName} معتبر نیست.`);
   }
 
@@ -40,6 +50,7 @@ export function buildTaskCreatePayload(
 
   const payload: TaskCreatePayload = {
     category_id: data.categoryId,
+    required_skills: data.requiredSkills.map(({ skill_id }) => ({ skill_id, importance: 1 })),
     title: data.title.trim(),
     description: data.description.trim(),
     delivery_criteria: data.deliveryCriteria.trim(),

@@ -239,12 +239,34 @@
 
 .intro {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
   min-height: 62px;
   padding: 0 8px 10px;
   text-align: right;
+}
+
+.introText {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.introArtwork {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+}
+
+.introImage {
+  width: auto;
+  height: 120px;
+  object-fit: contain;
 }
 
 .intro h1 {
@@ -1213,7 +1235,12 @@
   }
 
   .intro {
+    gap: 10px;
     padding-right: 4px;
+  }
+
+  .introImage {
+    height: 72px;
   }
 
   .intro h1 {
@@ -1396,6 +1423,14 @@
 }
 
 @media (max-width: 760px) {
+  .intro {
+    gap: 12px;
+  }
+
+  .introImage {
+    height: 88px;
+  }
+
   .intro h1 {
     font-size: 18px;
   }

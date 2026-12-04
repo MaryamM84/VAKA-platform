@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { flushSync } from "react-dom";
 import {
   getLandingCategories,
   getLandingStats,
@@ -62,6 +63,7 @@ export default function LandingPage() {
     undefined,
   );
   const [audience, setAudience] = useState<Audience>("candidate");
+  const isCandidate = audience === "candidate";
   const [categoriesResult, setCategoriesResult] = useState<RemoteData<TaskCategory[]>>({ status: "loading" });
   const categories = categoriesResult.status === "success" ? categoriesResult.data : [];
   const mainCategories = categories.filter(isMainCategory);
@@ -148,10 +150,28 @@ export default function LandingPage() {
   }
 
   function selectCategory(categoryId: string) {
+    if (!isCandidate) {
+      setFilter(categoryId);
+      scrollTo("jobs");
+      return;
+    }
+
     setSelections((current) => [categoryId, current[1], current[2]]);
     setStep(0);
     resetRecommendation();
     scrollTo("match");
+  }
+
+  function followFooterRecommendation(event: ReactMouseEvent<HTMLDivElement>) {
+    if (
+      !isCandidate &&
+      !event.defaultPrevented &&
+      !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey &&
+      event.target instanceof Element &&
+      event.target.closest('footer a[href="#match"]')
+    ) {
+      flushSync(() => changeAudience("candidate"));
+    }
   }
 
   function requestRecommendations(mode?: RecommendationMode) {
@@ -216,13 +236,14 @@ export default function LandingPage() {
   }
 
   return (
-    <div ref={root} className="vaka-landing">
+    <div ref={root} className="vaka-landing" onClick={followFooterRecommendation}>
       <main>
         <Hero audience={audience} onAudienceChange={changeAudience} />
         <Ticker />
-        <Categories categories={mainCategories} activeCategory={selections[0]} categoryStatus={categoryStatus} onCategorySelect={selectCategory} />
+        <Categories categories={mainCategories} activeCategory={isCandidate ? selections[0] : filter} categoryStatus={categoryStatus} onCategorySelect={selectCategory} />
         <Journey />
         <Orders
+          audience={audience}
           categories={mainCategories}
           activeFilter={filter}
           onFilterChange={setFilter}
@@ -249,6 +270,7 @@ export default function LandingPage() {
           )}
         </Orders>
         <Match
+          hidden={!isCandidate}
           categories={mainCategories}
           categoryStatus={categoryStatus}
           step={step}
@@ -306,11 +328,12 @@ export default function LandingPage() {
         />
         <Stats stats={stats} status={statsResult.status === "loading" ? "در حال دریافت آمار..." : statsResult.status === "error" ? "آمار واکا فعلاً در دسترس نیست." : ""} />
         <Testimonials onScroll={scrollTestimonials} />
-        <EverydayTasks />
+        <EverydayTasks hidden={isCandidate} />
         <Faq />
       </main>
       <Footer />
       <LandingOverlays
+        audience={audience}
         message={message}
         helpOpen={helpOpen}
         onHelpToggle={() => setHelpOpen(!helpOpen)}

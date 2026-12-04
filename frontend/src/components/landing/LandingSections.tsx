@@ -27,6 +27,7 @@ type CategoryProps = {
   onCategorySelect: (categoryId: string) => void;
 };
 type OrderProps = {
+  audience: Audience;
   categories: TaskCategory[];
   activeFilter: string;
   onFilterChange: (filter: string) => void;
@@ -36,6 +37,7 @@ type OrderProps = {
   children: ReactNode;
 };
 type MatchProps = {
+  hidden: boolean;
   categories: TaskCategory[];
   categoryStatus: string;
   step: number;
@@ -46,6 +48,7 @@ type MatchProps = {
   onBack: () => void;
 };
 type OverlayProps = {
+  audience: Audience;
   message: string;
   helpOpen: boolean;
   onHelpToggle: () => void;
@@ -66,27 +69,34 @@ export function Hero({ audience, onAudienceChange }: HeroProps) {
     <section className="hero cinematic-frame" id="home">
       <div className="container hero-grid">
         <div className="hero-copy">
-          <div
-            aria-label="انتخاب مسیر کاربر"
-            className="audience-switch"
-            role="group"
-          >
-            <button
-              type="button"
-              className={audience === "candidate" ? "active" : undefined}
-              aria-pressed={audience === "candidate"}
-              onClick={() => onAudienceChange("candidate")}
+          <div className="audience-options">
+            <div
+              aria-describedby="landing-audience-hint"
+              aria-label="انتخاب مسیر کاربر"
+              className="audience-switch"
+              role="group"
             >
-              دنبال کارم
-            </button>
-            <button
-              type="button"
-              className={audience === "employer" ? "active" : undefined}
-              aria-pressed={audience === "employer"}
-              onClick={() => onAudienceChange("employer")}
-            >
-              نیروی کار می‌خوام
-            </button>
+              <button
+                type="button"
+                className={audience === "candidate" ? "active" : undefined}
+                aria-pressed={audience === "candidate"}
+                onClick={() => onAudienceChange("candidate")}
+              >
+                دنبال کارم
+              </button>
+              <button
+                type="button"
+                className={audience === "employer" ? "active" : undefined}
+                aria-pressed={audience === "employer"}
+                onClick={() => onAudienceChange("employer")}
+              >
+                نیروی کار می‌خوام
+              </button>
+            </div>
+            <span className="audience-hint" id="landing-audience-hint">
+              <span aria-hidden="true">✦</span>
+              مسیرت رو انتخاب کن
+            </span>
           </div>
           <h1>
             <span className="line">{copy.title[0]}</span>
@@ -607,6 +617,7 @@ export function Journey() {
 }
 
 export function Orders({
+  audience,
   categories,
   activeFilter,
   onFilterChange,
@@ -668,8 +679,8 @@ export function Orders({
         </div>
         <div className="jobs-bottom reveal">
           <span>{countLabel}</span>
-          <a className="btn btn-ghost" href="#match">
-            پیدا کردن سفارش مناسب من <span>←</span>
+          <a className="btn btn-ghost" href={audience === "candidate" ? "#match" : "#everyday-tasks"}>
+            {audience === "candidate" ? "پیدا کردن سفارش مناسب من" : "کارم رو بسپارم"} <span>←</span>
           </a>
         </div>
       </div>
@@ -678,6 +689,7 @@ export function Orders({
 }
 
 export function Match({
+  hidden,
   categories,
   categoryStatus,
   step,
@@ -699,7 +711,7 @@ export function Match({
   const progress = `${((step + 1) / 3) * 100}%`;
   const selection = selections[step];
   return (
-    <section className="section match-section cinematic-frame" id="match">
+    <section className="section match-section cinematic-frame" id="match" hidden={hidden}>
       <div className="container match-grid">
         <div className="match-copy reveal">
           <span className="eyebrow">پیشنهاد سریع واکا</span>
@@ -962,9 +974,9 @@ export function Testimonials({
   );
 }
 
-export function EverydayTasks() {
+export function EverydayTasks({ hidden }: { hidden: boolean }) {
   return (
-    <section className="app-section cinematic-frame">
+    <section className="app-section cinematic-frame" id="everyday-tasks" hidden={hidden}>
       <div className="container">
         <div className="app-card reveal">
           <div className="app-copy">
@@ -1280,6 +1292,7 @@ export function Footer() {
 }
 
 export function LandingOverlays({
+  audience,
   helpOpen,
   onHelpToggle,
   message,
@@ -1306,7 +1319,11 @@ export function LandingOverlays({
       >
         <strong>به راهنمای واکا خوش اومدی!</strong>
         <p>از کجا شروع کنیم؟ یکی از مسیرها رو انتخاب کن.</p>
-        <a href="#match">✦ پیدا کردن فرصت مناسب</a>
+        {audience === "candidate" ? (
+          <a href="#match">✦ پیدا کردن فرصت مناسب</a>
+        ) : (
+          <a href="#everyday-tasks">✦ سپردن کار</a>
+        )}
         <Link href="/marketplace">⌕ دیدن فرصت‌های شغلی</Link>
         <a href="#how">↗ آشنایی با مسیر واکا</a>
       </div>

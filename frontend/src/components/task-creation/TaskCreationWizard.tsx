@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { publishEmployerTask } from "@/lib/employer-api";
 import Step1Details from "./steps/Step1Details";
 import Step2Schedule from "./steps/Step2Schedule";
 import Step3Location from "./steps/Step3Location";
@@ -400,16 +399,10 @@ export default function TaskCreationWizard() {
 
     setSubmittingAction(action);
     setSubmitError("");
-    setSubmitMessage("");
-
-    let taskId = createdTaskId;
-    let status = createdStatus;
 
     try {
       const payload = buildTaskCreatePayload(formData);
       const createdTask = await createTask(payload);
-
-      setSubmitMessage(`تسک با موفقیت ثبت شد. شناسه: ${createdTask.task_id}`);
     } catch (error) {
       setSubmitError(
         error instanceof Error ? error.message : "انتشار تسک انجام نشد.",
@@ -568,6 +561,9 @@ export default function TaskCreationWizard() {
                 onBack={() => editStep(3)}
                 onPublish={() => void handleSubmitTask("publish")}
                 onSaveDraft={() => void handleSubmitTask("draft")}
+                pending={pending}
+                published={published}
+                completed={success !== null}
                 isPublishing={submittingAction === "publish"}
                 isSavingDraft={submittingAction === "draft"}
                 isLocked={Boolean(createdTaskId)}

@@ -10,6 +10,8 @@ type Props = {
   onBack: () => void;
   onPublish: () => void;
   onSaveDraft: () => void;
+  pending: "draft" | "publish" | null;
+  published: boolean;
   isPublishing: boolean;
   isSavingDraft: boolean;
   /** کار در بک‌اند ساخته شده؛ ویرایش مراحل قبل مجاز نیست */
@@ -338,6 +340,8 @@ export default function Step5Review({
   onBack,
   onPublish,
   onSaveDraft,
+  pending,
+  published,
   isPublishing,
   isSavingDraft,
   isLocked,

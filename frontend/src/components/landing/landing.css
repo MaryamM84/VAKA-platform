@@ -373,6 +373,13 @@ html.vaka-landing-active {
   gap: 12px;
   margin-bottom: 23px;
 }
+:where(.vaka-landing) .audience-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 17px;
+}
 :where(.vaka-landing) .audience-switch {
   display: inline-flex;
   padding: 5px;
@@ -380,7 +387,31 @@ html.vaka-landing-active {
   background: rgba(255, 255, 255, 0.7);
   border: 1px solid rgba(216, 227, 223, 0.9);
   gap: 4px;
-  margin-bottom: 17px;
+}
+:where(.vaka-landing) .audience-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 11px;
+  border: 1px solid rgba(216, 227, 223, 0.9);
+  border-radius: 14px 5px 14px 14px;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--pine);
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(31, 111, 98, 0.09);
+}
+:where(.vaka-landing) .audience-hint > span {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--peach);
+  color: #54351f;
+}
+:where(.vaka-landing) :is(.match-section, .app-section)[hidden] {
+  display: none;
 }
 :where(.vaka-landing) .audience-switch button {
   border: 0;

@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { publishEmployerTask } from "@/lib/employer-api";
 import Step1Details from "./steps/Step1Details";
 import Step2Schedule from "./steps/Step2Schedule";
 import Step3Location from "./steps/Step3Location";
@@ -262,7 +263,16 @@ export default function TaskCreationWizard() {
 
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
 
-  const [isSavingDraft, setIsSavingDraft] = useState(false);
+  // کدام عملیات نهایی در حال انجام است: انتشار یا ذخیره پیش‌انتشار
+  const [submittingAction, setSubmittingAction] = useState<
+    "publish" | "draft" | null
+  >(null);
+
+  // اگر کار در بک‌اند ساخته شده اما انتشار شکست خورده باشد، شناسه نگه داشته
+  // می‌شود تا تلاش مجدد، کار تکراری نسازد و فقط مرحلهٔ انتشار تکرار شود.
+  const [createdTaskId, setCreatedTaskId] = useState<string | null>(null);
+  const [createdStatus, setCreatedStatus] = useState("");
+  const [isCompleted, setIsCompleted] = useState(false);
 
   const [submitError, setSubmitError] = useState("");
 
@@ -318,9 +328,20 @@ export default function TaskCreationWizard() {
     scrollToTop();
   }
 
+  function notifyTaskAlreadyCreated() {
+    setValidationErrors([
+      "این کار قبلاً در سامانه ثبت شده است. برای ویرایش آن از صفحه «کارهای من» استفاده کنید.",
+    ]);
+  }
+
   function goToStep(index: number) {
     // اجازه رفتن به مراحل تکمیل‌نشده وجود ندارد.
     if (index > currentStep) return;
+
+    if (createdTaskId && index !== currentStep) {
+      notifyTaskAlreadyCreated();
+      return;
+    }
 
     setValidationErrors([]);
     setCurrentStep(index);
@@ -330,31 +351,89 @@ export default function TaskCreationWizard() {
   function editStep(index: number) {
     if (index < 0 || index >= currentStep) return;
 
+    if (createdTaskId) {
+      notifyTaskAlreadyCreated();
+      return;
+    }
+
     setValidationErrors([]);
     setCurrentStep(index);
     scrollToTop();
   }
 
-  async function handlePublishTask() {
-    setIsSavingDraft(true);
+  /**
+   * ثبت کار در بک‌اند.
+   * - draft: POST /api/tasks/ و ماندن در وضعیت DRAFT (پیش‌انتشار)
+   * - publish: POST /api/tasks/ و سپس POST /api/tasks/{id}/publish/
+   *   (همان endpoint که صفحهٔ «کارهای من» برای انتشار پیش‌نویس استفاده می‌کند)
+   */
+  async function handleSubmitTask(action: "publish" | "draft") {
+    if (submittingAction || isCompleted) return;
+
+    setSubmittingAction(action);
     setSubmitError("");
     setSubmitMessage("");
 
+    let taskId = createdTaskId;
+    let status = createdStatus;
+
     try {
-      const payload = buildTaskCreatePayload(formData);
-      const createdTask = await createTask(payload);
+      if (!taskId) {
+        const payload = buildTaskCreatePayload(formData);
+        const createdTask = await createTask(payload);
+
+        taskId = createdTask.task_id;
+        status = createdTask.status;
+
+        setCreatedTaskId(taskId);
+        setCreatedStatus(status);
+      }
+
+      if (action === "draft") {
+        if (status === "DRAFT") {
+          setSubmitMessage(
+            "کار به‌صورت پیش‌انتشار ذخیره شد. می‌توانید از «کارهای من» آن را ویرایش و بعداً منتشر کنید.",
+          );
+        } else {
+          setSubmitError(
+            `کار ثبت شد، اما وضعیت آن در سرور «${status}» است و پیش‌انتشار نیست. لطفاً وضعیت را در «کارهای من» بررسی کنید.`,
+          );
+        }
+
+        setIsCompleted(true);
+        return;
+      }
+
+      if (status === "DRAFT") {
+        const publishedTask = await publishEmployerTask(taskId);
+
+        status = publishedTask.status;
+        setCreatedStatus(status);
+      }
+
+      if (status === "DRAFT") {
+        throw new Error("وضعیت کار پس از انتشار هنوز پیش‌انتشار است.");
+      }
 
       setSubmitMessage(
-        `تسک با موفقیت ثبت شد. شناسه: ${createdTask.task_id}`,
+        "کار منتشر شد و برای دریافت پیشنهاد مجریان در دسترس قرار گرفت.",
       );
+      setIsCompleted(true);
     } catch (error) {
-      setSubmitError(
-        error instanceof Error
-          ? error.message
-          : "انتشار تسک انجام نشد.",
-      );
+      const reason =
+        error instanceof Error ? error.message : "عملیات انجام نشد.";
+
+      if (taskId) {
+        setSubmitError(
+          action === "publish"
+            ? `کار به‌صورت پیش‌انتشار ذخیره شد، اما انتشار انجام نشد: ${reason} می‌توانید دوباره تلاش کنید یا بعداً از «کارهای من» منتشرش کنید.`
+            : reason,
+        );
+      } else {
+        setSubmitError(reason);
+      }
     } finally {
-      setIsSavingDraft(false);
+      setSubmittingAction(null);
     }
   }
 
@@ -527,8 +606,12 @@ export default function TaskCreationWizard() {
                 data={formData}
                 onEditStep={editStep}
                 onBack={() => editStep(3)}
-                onPublish={handlePublishTask}
-                isPublishing={isSavingDraft}
+                onPublish={() => void handleSubmitTask("publish")}
+                onSaveDraft={() => void handleSubmitTask("draft")}
+                isPublishing={submittingAction === "publish"}
+                isSavingDraft={submittingAction === "draft"}
+                isLocked={Boolean(createdTaskId)}
+                isCompleted={isCompleted}
                 submitError={submitError}
                 submitMessage={submitMessage}
               />

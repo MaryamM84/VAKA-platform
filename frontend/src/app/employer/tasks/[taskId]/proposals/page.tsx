@@ -22,6 +22,34 @@ function formatNumber(value: number) {
   return new Intl.NumberFormat("fa-IR").format(value);
 }
 
+/**
+ * قیمت پیشنهادی مجری را از فیلد proposed_wage_amount API نمایش می‌دهد.
+ * قرارداد پروژه: مبلغ IRR به ریال است و در UI به تومان (÷۱۰) نمایش داده می‌شود.
+ * اگر API مقدار معتبری نداده باشد، مقدار ساختگی نمایش داده نمی‌شود.
+ */
+function formatProposedWage(
+  amount: number | null | undefined,
+  currencyCode: string | null | undefined
+) {
+  if (typeof amount !== "number" || !Number.isFinite(amount)) {
+    return "—";
+  }
+
+  const currency = (currencyCode ?? "").toUpperCase();
+
+  if (currency === "IRR") {
+    return `${formatNumber(Math.round(amount / 10))} تومان`;
+  }
+
+  if (currency === "IRT" || currency === "TOMAN") {
+    return `${formatNumber(amount)} تومان`;
+  }
+
+  return currency
+    ? `${formatNumber(amount)} ${currency}`
+    : `${formatNumber(amount)}`;
+}
+
 function formatDate(value: string) {
   const date = new Date(value);
 
@@ -330,6 +358,16 @@ function ReceivedProposalsContent() {
                   )}
 
                   <div className={styles.proposalMeta}>
+                    <div className={styles.proposalPrice}>
+                      <span>قیمت پیشنهادی مجری:</span>
+                      <strong>
+                        {formatProposedWage(
+                          proposal.proposed_wage_amount,
+                          proposal.task_currency_code || task.currency_code
+                        )}
+                      </strong>
+                    </div>
+
                     <div>
                       <span>زمان پیشنهادی انجام:</span>
                       <strong>

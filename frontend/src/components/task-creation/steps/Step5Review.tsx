@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import type { TaskFormData } from "../types";
 
 type Props = {
@@ -8,7 +9,13 @@ type Props = {
   onEditStep: (step: number) => void;
   onBack: () => void;
   onPublish: () => void;
+  onSaveDraft: () => void;
   isPublishing: boolean;
+  isSavingDraft: boolean;
+  /** کار در بک‌اند ساخته شده؛ ویرایش مراحل قبل مجاز نیست */
+  isLocked: boolean;
+  /** عملیات نهایی تمام شده است */
+  isCompleted: boolean;
   submitError: string;
   submitMessage: string;
 };
@@ -327,7 +334,11 @@ export default function Step5Review({
   onEditStep,
   onBack,
   onPublish,
+  onSaveDraft,
   isPublishing,
+  isSavingDraft,
+  isLocked,
+  isCompleted,
   submitError,
   submitMessage,
 }: Props) {
@@ -641,31 +652,54 @@ export default function Step5Review({
         <button
           type="button"
           onClick={onBack}
-          className="order-3 inline-flex items-center justify-center gap-2 rounded-full border border-[var(--vaka-border)] bg-[var(--vaka-surface)] px-5 py-3 text-xs font-semibold text-[var(--vaka-text)] transition hover:bg-[var(--vaka-primary-pale)] sm:order-1"
+          disabled={isLocked || isPublishing || isSavingDraft}
+          className="order-3 inline-flex items-center justify-center gap-2 rounded-full border border-[var(--vaka-border)] bg-[var(--vaka-surface)] px-5 py-3 text-xs font-semibold text-[var(--vaka-text)] transition hover:bg-[var(--vaka-primary-pale)] disabled:cursor-not-allowed disabled:opacity-50 sm:order-1"
         >
           بازگشت به بودجه و دستمزد
         </button>
 
-        {/* <button
-          type="button"
-          onClick={onSaveDraft}
-          disabled={isSavingDraft}
-          className="order-2 inline-flex items-center justify-center gap-2 rounded-full border border-[var(--vaka-border)] bg-[var(--vaka-surface)] px-5 py-3 text-xs font-semibold text-[var(--vaka-text)] transition hover:bg-[var(--vaka-primary-pale)] disabled:cursor-not-allowed disabled:opacity-50 sm:order-2"
-        >
-          <Icon name="file" />
-          {isSavingDraft ? "در حال ذخیره..." : "ذخیره به عنوان پیش‌نویس"}
-        </button> */}
+        {isCompleted ? (
+          <Link
+            href="/employer/tasks"
+            className="order-1 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--vaka-primary)] px-6 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[var(--vaka-primary-hover)] sm:order-3"
+          >
+            مشاهده کارهای من
+          </Link>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={onSaveDraft}
+              disabled={isSavingDraft || isPublishing}
+              className="order-2 inline-flex items-center justify-center gap-2 rounded-full border border-[var(--vaka-border)] bg-[var(--vaka-surface)] px-5 py-3 text-xs font-semibold text-[var(--vaka-text)] transition hover:bg-[var(--vaka-primary-pale)] disabled:cursor-not-allowed disabled:opacity-50 sm:order-2"
+            >
+              <Icon name="file" />
+              {isSavingDraft ? "در حال ذخیره..." : "ذخیره به‌صورت پیش‌انتشار"}
+            </button>
 
-        <button
-          type="button"
-          onClick={onPublish}
-          disabled={isPublishing}
-          className="..."
-        >
-          {isPublishing
-            ? "در حال انتشار..."
-            : "انتشار عمومی کار و دریافت پیشنهاد مجریان"}
-        </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!acceptedTerms) {
+                  setFeedback(
+                    "برای انتشار کار، ابتدا قوانین و شرایط را تأیید کنید.",
+                  );
+                  return;
+                }
+
+                onPublish();
+              }}
+              disabled={isPublishing || isSavingDraft}
+              className="order-1 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--vaka-primary)] px-6 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[var(--vaka-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50 sm:order-3"
+            >
+              {isPublishing
+                ? "در حال انتشار..."
+                : isLocked
+                  ? "تلاش مجدد برای انتشار"
+                  : "انتشار عمومی کار و دریافت پیشنهاد مجریان"}
+            </button>
+          </>
+        )}
       </footer>
     </div>
   );

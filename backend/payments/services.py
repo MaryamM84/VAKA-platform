@@ -444,11 +444,11 @@ def initiate_wallet_deposit(*, user, amount, idempotency_key):
         raise PaymentGatewayUnavailable("Wallet deposit mode is invalid.")
 
     if deposit_mode == "SIMULATED":
-        # Explicit opt-in AND DEBUG are required. Never mint credits in a live
-        # payments environment; use an isolated demo/development database.
-        if not settings.DEBUG:
+        # Require explicit opt-in independently of Django DEBUG. Never enable
+        # simulated credits on a live payments database.
+        if not getattr(settings, "VAKA_ALLOW_SIMULATED_DEPOSITS", False):
             raise PaymentGatewayUnavailable(
-                "Simulated wallet deposits are disabled when DEBUG=False."
+                "Simulated wallet deposits are disabled by server configuration."
             )
         return _create_simulated_wallet_deposit(
             user=user, amount=amount, idempotency_key=idempotency_key,

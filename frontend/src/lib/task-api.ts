@@ -43,6 +43,7 @@ export interface TaskCreatePayload {
   proposal_deadline_at: string;
   delivery_criteria: string;
   locations?: TaskLocationInput[];
+  required_skills?: { skill_id: string; importance: number }[];
 }
 
 export interface CreatedTask {

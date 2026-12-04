@@ -8,9 +8,11 @@ type Props = {
   onEditStep: (step: number) => void;
   onBack: () => void;
   onPublish: () => void;
-  isPublishing: boolean;
+  onSaveDraft: () => void;
+  pending: "draft" | "publish" | null;
+  published: boolean;
   submitError: string;
-  submitMessage: string;
+  completed: boolean;
 };
 
 // تبدیل اعداد فارسی و عربی به انگلیسی برای پردازش
@@ -127,10 +129,12 @@ function SectionHeader({
   title,
   icon,
   onEdit,
+  disabled,
 }: {
   title: string;
   icon: "edit" | "clock" | "pin" | "wallet" | "file";
   onEdit: () => void;
+  disabled: boolean;
 }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-3">
@@ -144,6 +148,7 @@ function SectionHeader({
       <button
         type="button"
         onClick={onEdit}
+        disabled={disabled}
         className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[var(--vaka-primary)] hover:text-[var(--vaka-primary-hover)]"
       >
         <Icon name="edit" />
@@ -327,12 +332,15 @@ export default function Step5Review({
   onEditStep,
   onBack,
   onPublish,
-  isPublishing,
+  onSaveDraft,
+  pending,
+  published,
   submitError,
-  submitMessage,
+  completed,
 }: Props) {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [feedback, setFeedback] = useState("");
+  const locked = pending !== null || published || completed;
 
   const isRoute = data.locationMode === "route";
   const needsGoods = data.goodsPurchaseRequired === "true";
@@ -357,7 +365,7 @@ export default function Step5Review({
   };
 
   return (
-    <div dir="rtl" className="space-y-3 sm:space-y-4">
+    <div dir="rtl" className="space-y-3 sm:space-y-4" aria-busy={pending !== null}>
       {/* عنوان صفحه */}
       <section className="pb-1">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -387,6 +395,7 @@ export default function Step5Review({
         <SectionHeader
           title="مشخصات و عنوان کار"
           icon="edit"
+          disabled={locked}
           onEdit={() => onEditStep(0)}
         />
 
@@ -416,6 +425,10 @@ export default function Step5Review({
             </p>
           </div>
 
+          <div className="mt-3">
+            <SummaryValue label="مهارت‌های مورد نیاز" value={data.requiredSkills.map(skill => skill.name).join("، ") || "مهارتی انتخاب نشده است"} />
+          </div>
+
           {data.deliveryCriteria && (
             <div className="mt-3 rounded-xl bg-[var(--vaka-primary-pale)] p-3">
               <p className="text-[11px] font-bold text-[var(--vaka-primary)]">
@@ -435,6 +448,7 @@ export default function Step5Review({
         <SectionHeader
           title="زمان‌بندی و فوریت"
           icon="clock"
+          disabled={locked}
           onEdit={() => onEditStep(1)}
         />
 
@@ -471,6 +485,10 @@ export default function Step5Review({
             label="پایان بازه اجرا"
             value={formatDate(data.executionWindowEndAt)}
           />
+          <SummaryValue
+            label="مهلت نهایی انجام کار"
+            value={formatDate(data.deadlineAt)}
+          />
         </div>
       </section>
 
@@ -479,6 +497,7 @@ export default function Step5Review({
         <SectionHeader
           title="محدوده جغرافیایی و حریم خصوصی"
           icon="pin"
+          disabled={locked}
           onEdit={() => onEditStep(2)}
         />
 
@@ -540,6 +559,7 @@ export default function Step5Review({
         <SectionHeader
           title="بودجه مالی و صندوق امانت واکا"
           icon="wallet"
+          disabled={locked}
           onEdit={() => onEditStep(3)}
         />
 
@@ -594,6 +614,7 @@ export default function Step5Review({
             id="review-accept-terms"
             type="checkbox"
             checked={acceptedTerms}
+            disabled={locked}
             onChange={(event) => {
               setAcceptedTerms(event.target.checked);
               setFeedback("");
@@ -630,41 +651,40 @@ export default function Step5Review({
         </p>
       )}
       
-      {submitMessage && (
-        <p className="mt-4 text-sm text-green-600" role="status">
-          {submitMessage}
-        </p>
-      )}
-
       {/* دکمه‌های نهایی */}
       <footer className="flex flex-col gap-3 border-t border-[var(--vaka-border-soft)] pt-4 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="button"
           onClick={onBack}
+          disabled={locked}
           className="order-3 inline-flex items-center justify-center gap-2 rounded-full border border-[var(--vaka-border)] bg-[var(--vaka-surface)] px-5 py-3 text-xs font-semibold text-[var(--vaka-text)] transition hover:bg-[var(--vaka-primary-pale)] sm:order-1"
         >
           بازگشت به بودجه و دستمزد
         </button>
 
-        {/* <button
+        <button
           type="button"
           onClick={onSaveDraft}
-          disabled={isSavingDraft}
+          disabled={locked}
           className="order-2 inline-flex items-center justify-center gap-2 rounded-full border border-[var(--vaka-border)] bg-[var(--vaka-surface)] px-5 py-3 text-xs font-semibold text-[var(--vaka-text)] transition hover:bg-[var(--vaka-primary-pale)] disabled:cursor-not-allowed disabled:opacity-50 sm:order-2"
         >
           <Icon name="file" />
-          {isSavingDraft ? "در حال ذخیره..." : "ذخیره به عنوان پیش‌نویس"}
-        </button> */}
+          {pending === "draft" ? "در حال ذخیره..." : "ذخیره پیش‌نویس"}
+        </button>
 
         <button
           type="button"
-          onClick={onPublish}
-          disabled={isPublishing}
-          className="..."
+          onClick={() => {
+            if (!acceptedTerms) {
+              setFeedback("برای انتشار، ابتدا قوانین و شرایط را بپذیرید.");
+              return;
+            }
+            onPublish();
+          }}
+          disabled={locked}
+          className="order-1 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--vaka-primary)] px-6 py-3 text-xs font-semibold text-white transition hover:bg-[var(--vaka-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50 sm:order-3"
         >
-          {isPublishing
-            ? "در حال انتشار..."
-            : "انتشار عمومی کار و دریافت پیشنهاد مجریان"}
+          {published ? "منتشر شد" : pending === "publish" ? "در حال انتشار..." : "انتشار"}
         </button>
       </footer>
     </div>

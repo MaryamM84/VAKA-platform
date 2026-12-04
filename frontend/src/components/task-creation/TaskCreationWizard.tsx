@@ -1,14 +1,16 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import Step1Details from "./steps/Step1Details";
 import Step2Schedule from "./steps/Step2Schedule";
 import Step3Location from "./steps/Step3Location";
 import Step4Budget from "./steps/Step4Budget";
 import Step5Review from "./steps/Step5Review";
-import { createTask } from "@/lib/task-api";
-import { buildTaskCreatePayload } from "@/lib/task-payload";
+import { createTask, apiRequest } from "@/lib/task-api";
+import { publishEmployerTask } from "@/lib/employer-api";
+import { buildTaskCreatePayload, isValidDateTime } from "@/lib/task-payload";
 import { initialTaskFormData, type TaskFormData } from "./types";
 
 const steps = [
@@ -48,28 +50,6 @@ function normalizeDigits(value: string): string {
   return value
     .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
     .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
-}
-
-function isValidDateTime(value: string): boolean {
-  if (!value) return false;
-
-  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
-
-  if (!match) return false;
-
-  const [, year, month, day, hour, minute] = match;
-
-  return (
-    Number(year) > 0 &&
-    Number(month) >= 1 &&
-    Number(month) <= 12 &&
-    Number(day) >= 1 &&
-    Number(day) <= 31 &&
-    Number(hour) >= 0 &&
-    Number(hour) <= 23 &&
-    Number(minute) >= 0 &&
-    Number(minute) <= 59
-  );
 }
 
 function isValidCoordinates(latitude: string, longitude: string): boolean {
@@ -167,6 +147,13 @@ function validateStep(step: number, data: TaskFormData): ValidationResult {
           }
         }
 
+      if (isValidDateTime(data.proposalDeadlineAt) && new Date(data.proposalDeadlineAt).getTime() <= Date.now()) {
+        errors.push("مهلت دریافت پیشنهادها باید در آینده باشد.");
+      }
+      if (isValidDateTime(data.executionWindowEndAt) && new Date(data.executionWindowEndAt).getTime() <= Date.now()) {
+        errors.push("پایان بازه اجرا باید در آینده باشد.");
+      }
+
       // مهلت نهایی انجام کار اختیاری است.
       if (data.deadlineAt.trim() && !isValidDateTime(data.deadlineAt)) {
         errors.push("تاریخ و ساعت مهلت نهایی انجام کار معتبر نیست.");
@@ -262,19 +249,36 @@ export default function TaskCreationWizard() {
 
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
 
-  const [isSavingDraft, setIsSavingDraft] = useState(false);
+  const [pending, setPending] = useState<"draft" | "publish" | null>(null);
+  const [published, setPublished] = useState(false);
+  const busy = useRef(false);
+  const draft = useRef<{ id: string; payload: string } | null>(null);
 
   const [submitError, setSubmitError] = useState("");
 
-  const [submitMessage, setSubmitMessage] = useState("");
+  const router = useRouter();
+  const [success, setSuccess] = useState<"draft" | "publish" | null>(null);
+  const successDialog = useRef<HTMLDialogElement>(null);
+  const [leaving, setLeaving] = useState(false);
 
-  function handleFieldChange(field: keyof TaskFormData, value: string) {
+  useEffect(() => {
+    if (!success) return;
+    const dialog = successDialog.current;
+    if (dialog && !dialog.open) dialog.showModal();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [success]);
+
+  function handleFieldChange(field: Exclude<keyof TaskFormData, "requiredSkills">, value: string) {
     setFormData((previousData) => ({
       ...previousData,
       [field]: value,
+      ...(field === "categoryId" ? { requiredSkills: previousData.requiredSkills.filter(skill => skill.category_id === null || skill.category_id === value) } : {}),
     }));
 
     setValidationErrors([]);
+    setSubmitError("");
   }
 
   const isFirstStep = currentStep === 0;
@@ -320,7 +324,7 @@ export default function TaskCreationWizard() {
 
   function goToStep(index: number) {
     // اجازه رفتن به مراحل تکمیل‌نشده وجود ندارد.
-    if (index > currentStep) return;
+    if (busy.current || published || success !== null || index > currentStep) return;
 
     setValidationErrors([]);
     setCurrentStep(index);
@@ -328,33 +332,49 @@ export default function TaskCreationWizard() {
   }
 
   function editStep(index: number) {
-    if (index < 0 || index >= currentStep) return;
+    if (busy.current || published || success !== null || index < 0 || index >= currentStep) return;
 
     setValidationErrors([]);
     setCurrentStep(index);
     scrollToTop();
   }
 
-  async function handlePublishTask() {
-    setIsSavingDraft(true);
+  async function handleSubmit(action: "draft" | "publish") {
+    if (busy.current || published || success !== null) return;
+    busy.current = true;
+    setPending(action);
     setSubmitError("");
-    setSubmitMessage("");
 
     try {
       const payload = buildTaskCreatePayload(formData);
-      const createdTask = await createTask(payload);
+      const serialized = JSON.stringify(payload);
+      if (!draft.current) {
+        const created = await createTask(payload);
+        draft.current = { id: created.task_id, payload: serialized };
+      } else if (draft.current.payload !== serialized) {
+        await apiRequest(`/api/tasks/${encodeURIComponent(draft.current.id)}/`, {
+          method: "PATCH",
+          body: serialized,
+        });
+        draft.current.payload = serialized;
+      }
 
-      setSubmitMessage(
-        `تسک با موفقیت ثبت شد. شناسه: ${createdTask.task_id}`,
-      );
+      const taskId = draft.current.id;
+      if (action === "publish") {
+        await publishEmployerTask(taskId);
+        setPublished(true);
+        setSuccess("publish");
+      } else {
+        setSuccess("draft");
+      }
     } catch (error) {
-      setSubmitError(
-        error instanceof Error
-          ? error.message
-          : "انتشار تسک انجام نشد.",
-      );
+      const message = error instanceof Error ? error.message : "انجام عملیات ناموفق بود.";
+      setSubmitError(action === "publish" && draft.current
+        ? `پیش‌نویس موجود است؛ انتشار یا به‌روزرسانی انجام نشد. ${message}`
+        : message);
     } finally {
-      setIsSavingDraft(false);
+      busy.current = false;
+      setPending(null);
     }
   }
 
@@ -366,7 +386,7 @@ export default function TaskCreationWizard() {
             {steps.map((step, index) => {
               const isActive = index === currentStep;
               const isCompleted = index < currentStep;
-              const isDisabled = index > currentStep;
+              const isDisabled = index > currentStep || pending !== null || published || success !== null;
 
               const iconPath = isCompleted ? "/icons/check.svg" : step.icon;
 
@@ -457,39 +477,6 @@ export default function TaskCreationWizard() {
         </nav>
 
         <section className="overflow-hidden rounded-3xl border border-[var(--vaka-border-soft)] bg-[var(--vaka-surface)] shadow-sm">
-          <header className="border-b border-[var(--vaka-border-soft)] px-5 py-7 sm:px-8 sm:py-8">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <span className="inline-flex rounded-full bg-[var(--vaka-primary-soft)] px-3 py-1.5 text-xs font-medium text-[var(--vaka-primary)]">
-                  ایجاد کار جدید
-                </span>
-
-                <h1 className="mt-4 text-xl font-bold text-[var(--vaka-text)] sm:text-2xl">
-                  گام {currentStep + 1} از {steps.length}:{" "}
-                  {steps[currentStep].title}
-                </h1>
-              </div>
-            </div>
-
-            <div
-              className="mt-6 h-2 overflow-hidden rounded-full bg-[var(--vaka-primary-pale)]"
-              role="progressbar"
-              aria-label="میزان پیشرفت مراحل فرم"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(
-                ((currentStep + 1) / steps.length) * 100,
-              )}
-            >
-              <div
-                className="h-full rounded-full bg-[var(--vaka-primary)] transition-all duration-300"
-                style={{
-                  width: `${((currentStep + 1) / steps.length) * 100}%`,
-                }}
-              />
-            </div>
-          </header>
-
           <div className="min-h-80 px-5 py-8 sm:px-8 sm:py-10">
             {validationErrors.length > 0 && (
               <div
@@ -515,7 +502,10 @@ export default function TaskCreationWizard() {
             )}
 
             {currentStep === 0 ? (
-              <Step1Details data={formData} onChange={handleFieldChange} />
+              <Step1Details data={formData} onChange={handleFieldChange} onSkillsChange={(requiredSkills) => {
+                setFormData(previous => ({ ...previous, requiredSkills }));
+                            setSubmitError("");
+              }} />
             ) : currentStep === 1 ? (
               <Step2Schedule data={formData} onChange={handleFieldChange} />
             ) : currentStep === 2 ? (
@@ -527,10 +517,12 @@ export default function TaskCreationWizard() {
                 data={formData}
                 onEditStep={editStep}
                 onBack={() => editStep(3)}
-                onPublish={handlePublishTask}
-                isPublishing={isSavingDraft}
+                onSaveDraft={() => void handleSubmit("draft")}
+                onPublish={() => void handleSubmit("publish")}
+                pending={pending}
+                published={published}
+                completed={success !== null}
                 submitError={submitError}
-                submitMessage={submitMessage}
               />
             )}
           </div>
@@ -557,6 +549,42 @@ export default function TaskCreationWizard() {
           )}
         </section>
       </div>
+      {success && (
+        <dialog
+          ref={successDialog}
+          dir="rtl"
+          aria-labelledby="task-success-title"
+          aria-describedby="task-success-description"
+          onCancel={(event) => event.preventDefault()}
+          className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-sm rounded-3xl border border-[var(--vaka-border-soft)] bg-[var(--vaka-surface)] p-6 text-center text-[var(--vaka-text)] shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:p-8"
+        >
+          <div className="mx-auto mb-5 flex size-16 items-center justify-center rounded-full bg-[var(--vaka-primary-soft)] text-[var(--vaka-primary)]" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m5 12 4 4L19 6" />
+            </svg>
+          </div>
+          <h2 id="task-success-title" className="text-xl font-bold leading-9">
+            {success === "publish" ? "کار شما با موفقیت منتشر شد!" : "پیش‌نویس با موفقیت ذخیره شد!"}
+          </h2>
+          <p id="task-success-description" className="mt-3 text-sm leading-7 text-[var(--vaka-text-secondary)]">
+            {success === "publish"
+              ? "کار شما ثبت و منتشر شد. اکنون می‌توانید به صفحه خانه بازگردید."
+              : "اطلاعات کار شما ذخیره شد و هنوز منتشر نشده است."}
+          </p>
+          <button
+            type="button"
+            autoFocus
+            disabled={leaving}
+            onClick={() => {
+              setLeaving(true);
+              router.replace("/");
+            }}
+            className="mt-6 w-full rounded-full bg-[var(--vaka-primary)] px-6 py-3 text-sm font-bold text-white transition hover:bg-[var(--vaka-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--vaka-primary)] disabled:opacity-60"
+          >
+            {leaving ? "در حال انتقال..." : "باشه، بازگشت به خانه"}
+          </button>
+        </dialog>
+      )}
     </main>
   );
 }

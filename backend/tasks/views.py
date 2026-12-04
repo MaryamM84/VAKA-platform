@@ -8,7 +8,7 @@ from django.db.models.expressions import RawSQL
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.generics import (
     GenericAPIView,
@@ -346,6 +346,10 @@ DISCOVERY_PARAMETERS = [
         description="Match tasks directly in this active category.",
     ),
     OpenApiParameter(
+        "include_subcategories", OpenApiTypes.BOOL, OpenApiParameter.QUERY,
+        description="Also match tasks in active descendants of category_id.",
+    ),
+    OpenApiParameter(
         "min_budget", OpenApiTypes.INT, OpenApiParameter.QUERY,
         description="Minimum executor wage in IRR.",
     ),
@@ -386,7 +390,8 @@ DISCOVERY_PARAMETERS = [
 
 # The category is already fixed by the path on category-task endpoints.
 CATEGORY_TASK_PARAMETERS = [
-    param for param in DISCOVERY_PARAMETERS if param.name != "category_id"
+    param for param in DISCOVERY_PARAMETERS
+    if param.name not in {"category_id", "include_subcategories"}
 ]
 
 
@@ -425,6 +430,26 @@ class TaskDiscoveryQueryMixin:
                 Prefetch("locations", queryset=public_locations),
             )
         )
+
+    def filter_category(self, queryset, category_id, *, include_subcategories=False):
+        if not include_subcategories:
+            return queryset.filter(category_id=category_id)
+
+        children_by_parent = {}
+        for child_id, parent_id in TaskCategory.objects.filter(
+            is_active=True, parent_category__isnull=False,
+        ).values_list("category_id", "parent_category_id"):
+            children_by_parent.setdefault(parent_id, []).append(child_id)
+
+        category_ids = {category_id}
+        pending = [category_id]
+        while pending:
+            for child_id in children_by_parent.get(pending.pop(), ()):
+                if child_id not in category_ids:
+                    category_ids.add(child_id)
+                    pending.append(child_id)
+
+        return queryset.filter(category_id__in=category_ids)
 
     def _nonnegative_int(self, name):
         value = self.request.query_params.get(name)
@@ -476,7 +501,15 @@ class TaskDiscoveryQueryMixin:
                 raise ValidationError({
                     "category_id": "Category does not exist or is inactive."
                 })
-            queryset = queryset.filter(category_id=category_id)
+            try:
+                include_subcategories = serializers.BooleanField().run_validation(
+                    params.get("include_subcategories", "false"),
+                )
+            except ValidationError as error:
+                raise ValidationError({"include_subcategories": error.detail}) from error
+            queryset = self.filter_category(
+                queryset, category_id, include_subcategories=include_subcategories,
+            )
 
         min_budget = self._nonnegative_int("min_budget")
         max_budget = self._nonnegative_int("max_budget")

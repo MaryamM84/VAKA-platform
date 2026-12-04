@@ -47,6 +47,7 @@ class LandingRecommendationInputSerializer(serializers.Serializer):
     )
     duration_minutes = serializers.IntegerField(min_value=1, max_value=300)
     mode = serializers.ChoiceField(choices=["ANY", "IN_PERSON", "REMOTE"])
+    include_subcategories = serializers.BooleanField(default=False)
 
 
 class LandingRecommendationOutputSerializer(serializers.Serializer):
@@ -73,8 +74,11 @@ class LandingRecommendationView(TaskDiscoveryQueryMixin, APIView):
         supported = values["mode"] == "ANY"
         tasks = []
         if supported:
-            tasks = list(self.discoverable_queryset().filter(
-                category=category,
+            queryset = self.filter_category(
+                self.discoverable_queryset(), category.pk,
+                include_subcategories=values["include_subcategories"],
+            )
+            tasks = list(queryset.filter(
                 estimated_duration_minutes__lte=values["duration_minutes"],
             ).order_by("-published_at", "task_id")[:6])
         if not supported:

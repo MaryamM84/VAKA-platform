@@ -294,12 +294,6 @@ export function getOrderArtwork(name: string) {
   return `/images/landing/${card?.image ?? "category-parcel"}.webp`;
 }
 
-function categoryLabel(category: TaskCategory) {
-  return category.parent_category_name
-    ? `${category.name} (${category.parent_category_name})`
-    : category.name;
-}
-
 export function Categories({ categories, activeCategory, categoryStatus, onCategorySelect }: CategoryProps) {
   return (
     <section
@@ -636,7 +630,7 @@ export function Orders({
         </div>
         <div className="jobs-toolbar reveal">
           <div className="jobs-filters">
-            {[["all", "همه سفارش‌ها"], ...categories.map((category) => [category.category_id, categoryLabel(category)])].map(([value, label]) => (
+            {[["all", "همه سفارش‌ها"], ...categories.map(({ category_id, name }) => [category_id, name])].map(([value, label]) => (
               <button
                 key={value}
                 type="button"
@@ -697,7 +691,7 @@ export function Match({
     {
       label: "نوع کار",
       question: "برای چه کاری دنبال سفارش می‌گردی؟",
-      options: categories.map((category) => [category.category_id, categoryLabel(category), "✦"] as const),
+      options: categories.map(({ category_id, name }) => [category_id, name, "✦"] as const),
     },
     ...matchSteps,
   ];

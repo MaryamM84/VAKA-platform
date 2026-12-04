@@ -10,6 +10,8 @@ type Props = {
   onBack: () => void;
   onPublish: () => void;
   onSaveDraft: () => void;
+  pending: "draft" | "publish" | null;
+  published: boolean;
   isPublishing: boolean;
   isSavingDraft: boolean;
   /** کار در بک‌اند ساخته شده؛ ویرایش مراحل قبل مجاز نیست */
@@ -17,7 +19,7 @@ type Props = {
   /** عملیات نهایی تمام شده است */
   isCompleted: boolean;
   submitError: string;
-  submitMessage: string;
+  completed: boolean;
 };
 
 // تبدیل اعداد فارسی و عربی به انگلیسی برای پردازش
@@ -134,10 +136,12 @@ function SectionHeader({
   title,
   icon,
   onEdit,
+  disabled,
 }: {
   title: string;
   icon: "edit" | "clock" | "pin" | "wallet" | "file";
   onEdit: () => void;
+  disabled: boolean;
 }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-3">
@@ -151,6 +155,7 @@ function SectionHeader({
       <button
         type="button"
         onClick={onEdit}
+        disabled={disabled}
         className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[var(--vaka-primary)] hover:text-[var(--vaka-primary-hover)]"
       >
         <Icon name="edit" />
@@ -335,15 +340,18 @@ export default function Step5Review({
   onBack,
   onPublish,
   onSaveDraft,
+  pending,
+  published,
   isPublishing,
   isSavingDraft,
   isLocked,
   isCompleted,
   submitError,
-  submitMessage,
+  completed,
 }: Props) {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [feedback, setFeedback] = useState("");
+  const locked = pending !== null || published || completed;
 
   const isRoute = data.locationMode === "route";
   const needsGoods = data.goodsPurchaseRequired === "true";
@@ -368,7 +376,11 @@ export default function Step5Review({
   };
 
   return (
-    <div dir="rtl" className="space-y-3 sm:space-y-4">
+    <div
+      dir="rtl"
+      className="space-y-3 sm:space-y-4"
+      aria-busy={pending !== null}
+    >
       {/* عنوان صفحه */}
       <section className="pb-1">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -398,6 +410,7 @@ export default function Step5Review({
         <SectionHeader
           title="مشخصات و عنوان کار"
           icon="edit"
+          disabled={locked}
           onEdit={() => onEditStep(0)}
         />
 
@@ -427,6 +440,16 @@ export default function Step5Review({
             </p>
           </div>
 
+          <div className="mt-3">
+            <SummaryValue
+              label="مهارت‌های مورد نیاز"
+              value={
+                data.requiredSkills.map((skill) => skill.name).join("، ") ||
+                "مهارتی انتخاب نشده است"
+              }
+            />
+          </div>
+
           {data.deliveryCriteria && (
             <div className="mt-3 rounded-xl bg-[var(--vaka-primary-pale)] p-3">
               <p className="text-[11px] font-bold text-[var(--vaka-primary)]">
@@ -446,6 +469,7 @@ export default function Step5Review({
         <SectionHeader
           title="زمان‌بندی و فوریت"
           icon="clock"
+          disabled={locked}
           onEdit={() => onEditStep(1)}
         />
 
@@ -482,6 +506,10 @@ export default function Step5Review({
             label="پایان بازه اجرا"
             value={formatDate(data.executionWindowEndAt)}
           />
+          <SummaryValue
+            label="مهلت نهایی انجام کار"
+            value={formatDate(data.deadlineAt)}
+          />
         </div>
       </section>
 
@@ -490,6 +518,7 @@ export default function Step5Review({
         <SectionHeader
           title="محدوده جغرافیایی و حریم خصوصی"
           icon="pin"
+          disabled={locked}
           onEdit={() => onEditStep(2)}
         />
 
@@ -551,6 +580,7 @@ export default function Step5Review({
         <SectionHeader
           title="بودجه مالی و صندوق امانت واکا"
           icon="wallet"
+          disabled={locked}
           onEdit={() => onEditStep(3)}
         />
 
@@ -605,6 +635,7 @@ export default function Step5Review({
             id="review-accept-terms"
             type="checkbox"
             checked={acceptedTerms}
+            disabled={locked}
             onChange={(event) => {
               setAcceptedTerms(event.target.checked);
               setFeedback("");
@@ -638,12 +669,6 @@ export default function Step5Review({
       {submitError && (
         <p className="mt-4 text-sm text-red-600" role="alert">
           {submitError}
-        </p>
-      )}
-      
-      {submitMessage && (
-        <p className="mt-4 text-sm text-green-600" role="status">
-          {submitMessage}
         </p>
       )}
 

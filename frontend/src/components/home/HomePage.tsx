@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import { createPortal } from "react-dom";
 import TaskDetail from "@/components/TaskDetail/TaskDetail";
 import type { Task } from "@/components/TaskDetail/types";
 import { getAccessToken } from "@/lib/auth-api";
 import { getTaskCategories, type TaskCategory } from "@/lib/task-api";
 import styles from "./HomePage.module.css";
+import homeJobsHero from "./home-jobs-hero.png";
 
 type ApiLocation = {
   task_location_id: string;
@@ -1028,11 +1030,22 @@ export default function HomePage() {
 
             <section className={styles.mainContent}>
               <div className={styles.intro}>
-                <h1>کارهای مناسب مهارتتان را پیدا کنید</h1>
-                <p>
-                  بین فرصت‌های متنوع کار دلخواه خودتان را جستجو و پیشنهاد خود را
-                  ثبت کنید.
-                </p>
+                <div className={styles.introText}>
+                  <h1>کارهای مناسب مهارتتان را پیدا کنید</h1>
+                  <p>
+                    بین فرصت‌های متنوع کار دلخواه خودتان را جستجو و پیشنهاد خود
+                    را ثبت کنید.
+                  </p>
+                </div>
+
+                <div className={styles.introArtwork} aria-hidden="true">
+                  <Image
+                    src={homeJobsHero}
+                    alt=""
+                    className={styles.introImage}
+                    priority
+                  />
+                </div>
               </div>
 
               <div className={styles.toolbar}>

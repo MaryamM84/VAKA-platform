@@ -5,7 +5,7 @@ import type { FormEvent, ReactNode } from "react";
 import type { TaskFormData } from "../types";
 import "leaflet/dist/leaflet.css";
 
-type Field = keyof TaskFormData;
+type Field = Exclude<keyof TaskFormData, "requiredSkills">;
 
 type Props = {
   data: TaskFormData;

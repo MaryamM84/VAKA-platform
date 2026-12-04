@@ -5,7 +5,7 @@ import type { TaskFormData } from "../types";
 
 interface Step4BudgetProps {
   data: TaskFormData;
-  onChange: (field: keyof TaskFormData, value: string) => void;
+  onChange: (field: Exclude<keyof TaskFormData, "requiredSkills">, value: string) => void;
 }
 
 const inputClassName =

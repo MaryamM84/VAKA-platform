@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import type { TaskFormData } from "../types";
 import DatePicker from "react-multi-date-picker";
 import persian from "react-date-object/calendars/persian";
@@ -8,7 +7,7 @@ import persian_fa from "react-date-object/locales/persian_fa";
 
 interface Step2ScheduleProps {
   data: TaskFormData;
-  onChange: (field: keyof TaskFormData, value: string) => void;
+  onChange: (field: Exclude<keyof TaskFormData, "requiredSkills">, value: string) => void;
 }
 
 const durationOptions = [15, 30, 45, 60, 120, 180];
@@ -49,38 +48,15 @@ function formatMinutes(minutes: number) {
 }
 
 function toPickerValue(value: string) {
-  if (!value) return null;
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return null;
-
-  return date;
+  const datePart = value.split("T")[0];
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(datePart)) return null;
+  const date = new Date(`${datePart}T12:00:00`);
+  return Number.isNaN(date.getTime()) ? null : date;
 }
 
-function toLocalDateTime(value: {
-  year: number;
-  month: number;
-  day: number;
-  hour?: number;
-  minute?: number;
-}) {
-  const year = value.year;
-  const month = String(value.month).padStart(2, "0");
-  const day = String(value.day).padStart(2, "0");
-  const hour = String(value.hour ?? 0).padStart(2, "0");
-  const minute = String(value.minute ?? 0).padStart(2, "0");
-
-  return `${year}-${month}-${day}T${hour}:${minute}`;
-}
-
-function formatTime(value: Date | null): string {
-  if (!value) return "";
-
-  const hour = String(value.getHours()).padStart(2, "0");
-  const minute = String(value.getMinutes()).padStart(2, "0");
-
-  return toPersianDigits(`${hour}:${minute}`);
+function toGregorianDate(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 function getExecutionWindowError(
@@ -122,24 +98,6 @@ function normalizeTimeInput(value: string): string {
 export default function Step2Schedule({ data, onChange }: Step2ScheduleProps) {
   const selectedDuration = Number(data.estimatedDurationMinutes);
 
-  const [timeDrafts, setTimeDrafts] = useState<
-    Partial<
-      Record<
-        "proposalDeadlineAt" | "executionStartTime" | "executionWindowEndAt" | "deadlineAt",
-        string
-      >
-    >
-  >({});
-
-  const [timeErrors, setTimeErrors] = useState<
-    Partial<
-      Record<
-        "proposalDeadlineAt" | "executionStartTime" | "executionWindowEndAt" | "deadlineAt",
-        string
-      >
-    >
-  >({});
-
   const executionWindowError = getExecutionWindowError(
     data.executionStartTime,
     data.executionWindowEndAt,
@@ -153,14 +111,12 @@ export default function Step2Schedule({ data, onChange }: Step2ScheduleProps) {
   ) {
     const currentValue = toPickerValue(data[field]);
 
-    const displayedTime =
-      timeDrafts[field] !== undefined
-        ? timeDrafts[field]!
-        : formatTime(currentValue);
-
-    const fieldError =
-      timeErrors[field] ||
-      (field === "executionWindowEndAt" ? executionWindowError : "");
+    const [datePart = "", timePart = ""] = data[field].split("T");
+    const displayedTime = toPersianDigits(timePart);
+    const timeValid = /^([01]\d|2[0-3]):[0-5]\d$/.test(timePart);
+    const fieldError = timePart && !timeValid
+      ? "ساعت را به صورت کامل و معتبر وارد کنید."
+      : field === "executionWindowEndAt" ? executionWindowError : "";
 
     return (
       <section
@@ -192,31 +148,12 @@ export default function Step2Schedule({ data, onChange }: Step2ScheduleProps) {
                 onChange={(date) => {
                   if (!date) {
                     onChange(field, "");
-                    setTimeDrafts((previous) => ({
-                      ...previous,
-                      [field]: "",
-                    }));
-                    setTimeErrors((previous) => ({
-                      ...previous,
-                      [field]: "",
-                    }));
                     return;
                   }
-
-                  const hour = currentValue?.getHours() ?? 0;
-                  const minute = currentValue?.getMinutes() ?? 0;
-
-                  onChange(
-                    field,
-                    toLocalDateTime({
-                      year: date.year,
-                      month: date.month.number,
-                      day: date.day,
-                      hour,
-                      minute,
-                    }),
-                  );
+                  // DateObject.toDate() returns the equivalent Gregorian JS Date.
+                  onChange(field, `${toGregorianDate(date.toDate())}T${timePart}`);
                 }}
+                editable={false}
                 format="YYYY/MM/DD"
                 calendarPosition="bottom-left"
                 inputClass={`${inputClassName} pl-11 text-left [direction:ltr]`}
@@ -262,49 +199,7 @@ export default function Step2Schedule({ data, onChange }: Step2ScheduleProps) {
               aria-invalid={Boolean(fieldError)}
               onChange={(event) => {
                 const normalized = normalizeTimeInput(event.target.value);
-
-                setTimeDrafts((previous) => ({
-                  ...previous,
-                  [field]: toPersianDigits(normalized),
-                }));
-
-                setTimeErrors((previous) => ({
-                  ...previous,
-                  [field]: "",
-                }));
-
-                if (!currentValue || normalized.length !== 5) return;
-
-                const match = /^(\d{2}):(\d{2})$/.exec(normalized);
-
-                if (!match) return;
-
-                const hour = Number(match[1]);
-                const minute = Number(match[2]);
-
-                if (hour > 23 || minute > 59) {
-                  setTimeErrors((previous) => ({
-                    ...previous,
-                    [field]: "ساعت یا دقیقه واردشده معتبر نیست.",
-                  }));
-                  return;
-                }
-
-                const updated = new Date(currentValue);
-
-                updated.setHours(hour, minute, 0, 0);
-
-                const localValue = `${updated.getFullYear()}-${String(
-                  updated.getMonth() + 1,
-                ).padStart(2, "0")}-${String(updated.getDate()).padStart(
-                  2,
-                  "0",
-                )}T${String(hour).padStart(
-                  2,
-                  "0",
-                )}:${String(minute).padStart(2, "0")}`;
-
-                onChange(field, localValue);
+                onChange(field, datePart || normalized ? `${datePart}T${normalized}` : "");
               }}
               className={`${inputClassName} text-left`}
             />
@@ -318,6 +213,12 @@ export default function Step2Schedule({ data, onChange }: Step2ScheduleProps) {
             )}
           </div>
         </div>
+        {!required && data[field] && (
+          <button type="button" onClick={() => onChange(field, "")}
+            className="mt-3 text-xs font-semibold text-[var(--vaka-primary)] underline">
+            پاک کردن تاریخ و ساعت
+          </button>
+        )}
       </section>
     );
   }

@@ -21,6 +21,17 @@ function parseNumber(value: string, fieldName: string): number {
   return result;
 }
 
+function parseTomanAsRial(value: string, fieldName: string): number {
+  const toman = parseNumber(value, fieldName);
+  const rial = toman * 10;
+
+  if (!Number.isInteger(toman) || !Number.isSafeInteger(rial) || rial < 0) {
+    throw new Error(`مقدار فیلد ${fieldName} معتبر نیست.`);
+  }
+
+  return rial;
+}
+
 function toISOString(value: string, fieldName: string): string {
   const date = new Date(value);
 
@@ -49,14 +60,11 @@ export function buildTaskCreatePayload(
       "مدت انجام کار",
     ),
 
-    wage_budget_amount: parseNumber(
-      data.wageBudgetAmount,
-      "دستمزد",
-    ),
+    wage_budget_amount: parseTomanAsRial(data.wageBudgetAmount, "دستمزد"),
 
     item_cost_cap_amount:
       data.goodsPurchaseRequired === "true"
-        ? parseNumber(data.itemCostCapAmount, "سقف هزینه خرید")
+        ? parseTomanAsRial(data.itemCostCapAmount, "سقف هزینه خرید")
         : null,
 
     receipt_required: data.invoiceRequired === "true",

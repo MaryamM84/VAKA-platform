@@ -127,3 +127,4 @@ redis_data/
 
 # User uploaded private files
 /backend/private_media/
+frontend/repomix-output.xml

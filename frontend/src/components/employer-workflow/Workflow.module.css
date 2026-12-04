@@ -13,10 +13,24 @@
 .current { color: var(--vaka-primary); font-weight: 700; }
 .current b { background: var(--vaka-primary); color: var(--vaka-surface); }
 .line { width: clamp(10px, 5vw, 45px); height: 2px; background: var(--vaka-border); }
+.trackingSteps { padding: 6px 16px; }
+.trackingSteps .step b { width: 17px; height: 17px; flex-shrink: 0; }
+.trackingSteps svg { width: 12px; height: 12px; }
+.trackingSteps .line { width: clamp(10px, 3.2vw, 42px); height: 1px; background: var(--vaka-primary); }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .person { display: flex; gap: 12px; align-items: center; }
 .avatar { width: 64px; height: 64px; object-fit: cover; border-radius: var(--vaka-radius-lg); background: var(--vaka-primary-soft); }
 .avatarFallback { display: grid; place-items: center; font-weight: 800; font-size: 1.6rem; color: var(--vaka-primary); }
+.trackingWorker { text-align: center; padding-block: 22px 20px; }
+.trackingWorker .person { display: grid; justify-items: center; gap: 8px; }
+.trackingWorker .person h2 { margin: 0; font-weight: 800; overflow-wrap: anywhere; }
+.trackingWorker .avatar { width: 72px; height: 72px; border: 1px solid var(--vaka-border); border-radius: 50%; }
+.trackingWorker .avatarFallback { color: var(--vaka-text-secondary); }
+.workerStats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; padding-block: 10px; border-block: 1px solid var(--vaka-border-soft); }
+.workerStats dt { color: var(--vaka-text-secondary); font-size: .68rem; }
+.workerStats dd { margin: 4px 0 0; font-size: .9rem; font-weight: 700; }
+.trackingWorker .workerProfileLink { width: 100%; gap: 6px; min-height: 36px; padding: 6px 10px; border-color: transparent; background: var(--vaka-primary-soft); font-size: .75rem; }
+.workerProfileLink svg { width: 15px; height: 15px; flex-shrink: 0; }
 .amounts { margin: 0; display: grid; gap: 14px; }
 .amounts div { display: flex; gap: 10px; justify-content: space-between; align-items: center; font-size: .86rem; }
 .amounts dd { margin: 0; font-weight: 700; text-align: left; }
@@ -38,9 +52,7 @@
 .loader::before { content: ""; display: block; width: 45%; height: 100%; background: var(--vaka-primary); border-radius: inherit; animation: travel 1.4s ease-in-out infinite alternate; }
 @keyframes travel { from { transform: translateX(0); } to { transform: translateX(-125%); } }
 @media (prefers-reduced-motion: reduce) { .loader::before { animation: none; } }
-.trackingGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(165px, 30%); gap: 16px; align-items: start; }
-.timer { background: var(--vaka-primary); color: var(--vaka-surface); }
-.timer strong { font-size: 1.7rem; font-variant-numeric: tabular-nums; display: block; }
+.trackingGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(165px, 32%); gap: 16px; align-items: start; }
 .timeline { display: grid; gap: 14px; list-style: none; padding: 0; margin: 0; }
 .timeline li { display: flex; gap: 8px; align-items: center; color: var(--vaka-text-secondary); font-size: .8rem; }
 .timeline li b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--vaka-primary-soft); color: var(--vaka-primary); flex-shrink: 0; }
@@ -49,15 +61,26 @@
 .contact { padding: 12px; margin-top: 10px; }
 @media(max-width: 650px) { .trackingGrid, .features { grid-template-columns: 1fr; } .card { padding: 16px; } .steps { font-size: .64rem; gap: 5px; } }
 /* Workflow-specific variations derived from the shared VAKA palette. */
-.timer { display: flex; align-items: center; gap: 18px; padding: 22px; background: linear-gradient(110deg,var(--vaka-primary-hover), color-mix(in srgb,var(--vaka-primary) 85%,var(--vaka-surface))); box-shadow: var(--vaka-shadow-floating); }
-.timerIcon { flex: 0 0 66px; height: 66px; display: grid; place-items: center; border-radius: var(--vaka-radius-lg); background: color-mix(in srgb,var(--vaka-surface) 12%,transparent); border: 1px solid color-mix(in srgb,var(--vaka-surface) 24%,transparent); color: color-mix(in srgb,var(--vaka-warning) 55%,var(--vaka-surface)); }
-.timerIcon svg { width: 36px; height: 36px; }
-.timerContent { flex: 1; min-width: 0; }
-.timer .timerLabel { color: color-mix(in srgb,var(--vaka-surface) 75%,var(--vaka-success)); font-weight: 700; margin: 0; }
-.timerLabel::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-inline-end: 7px; background: color-mix(in srgb,var(--vaka-warning) 55%,var(--vaka-surface)); border-radius: 50%; }
-.timerValue { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.timerValue strong { font-size: clamp(1.65rem,3vw,2.45rem); line-height: 1.45; }
-.timerValue span, .timerContent small { font-size: .76rem; color: color-mix(in srgb,var(--vaka-surface) 80%,var(--vaka-primary)); }
+.trackingGrid > .timer {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 94px;
+  padding: 16px 18px;
+  border-color: transparent;
+  background: linear-gradient(110deg, #075a4e, #207769);
+  color: #fff;
+  box-shadow: 0 7px 15px #22473526;
+}
+.timerIcon { flex: 0 0 42px; height: 42px; display: grid; place-items: center; border-radius: var(--vaka-radius-md); background: #ffffff12; border: 1px solid #ffffff36; color: color-mix(in srgb, var(--vaka-warning) 55%, #fff); }
+.timerIcon svg { width: 26px; height: 26px; }
+.timerContent { min-width: 0; }
+.timer .timerLabel { color: #c5e8df; font-size: .7rem; font-weight: 600; margin: 0 0 2px; }
+.timerLabel::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-inline-end: 5px; background: color-mix(in srgb, var(--vaka-warning) 55%, #fff); border-radius: 50%; }
+.timerValue { display: flex; align-items: baseline; gap: 3px 10px; flex-wrap: wrap; }
+.timerValue strong { font-size: clamp(1.65rem, 3vw, 2.25rem); font-variant-numeric: tabular-nums; letter-spacing: 1px; line-height: 1.2; }
+.timerValue span { font-size: .69rem; color: #c5e8df; }
 .timelineCard { background: color-mix(in srgb,var(--vaka-surface) 96%,var(--vaka-primary-soft)); }
 .timelineCard h2 { font-weight: 800; font-size: 1.1rem; margin: 0; }
 .stageCount { color: var(--vaka-primary); font-weight: 700; font-size: .75rem; }
@@ -85,4 +108,3 @@
 .claimForm input, .claimForm textarea { min-width: 0; width: 100%; padding: 9px 12px; border: 1px solid var(--vaka-border); border-radius: var(--vaka-radius-md); background: var(--vaka-surface); color: var(--vaka-text); }
 .claimForm input[type=file] { font-size: .8rem; }
 .claimImage { display: block; max-width: 100%; max-height: 65vh; object-fit: contain; margin: 12px auto; border-radius: var(--vaka-radius-md); }
-@media(max-width:650px) { .timer { padding: 16px; gap: 12px; } .timerIcon { flex-basis: 48px; height: 48px; } .timerIcon svg { width: 26px; height: 26px; } }

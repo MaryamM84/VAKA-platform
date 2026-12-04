@@ -194,8 +194,24 @@ export default function ProfileVerification() {
     }
   };
 
+  const isRejected = verificationStatus?.verification_status === "REJECTED";
+
+  // وضعیت و دلیل رد از پاسخ API می‌آید. در حالت Rejected بالای فرم نمایش داده
+  // می‌شود تا کاربر پیش از اصلاح و ارسال مجدد آن را ببیند.
+  const statusCard = isLoading ? (
+    <div className="rounded-xl border border-[var(--vaka-border)] bg-white p-5 text-sm text-[var(--vaka-text-secondary)]">در حال دریافت وضعیت احراز هویت...</div>
+  ) : (
+    <VerificationStatus
+      status={verificationStatus ? mapVerificationStatus(verificationStatus.verification_status) : "not_submitted"}
+      rejectionReason={verificationStatus?.rejection_reason}
+      reviewedAt={verificationStatus?.reviewed_at}
+    />
+  );
+
   return (
     <div className="space-y-6">
+      {isRejected && statusCard}
+
       <div className="rounded-2xl border border-[var(--vaka-border)] bg-white p-5 sm:p-7">
         <div className="mb-7">
           <h2 className="text-xl font-bold text-[var(--vaka-text)]">
@@ -321,14 +337,7 @@ export default function ProfileVerification() {
         )}
       </div>
 
-      {isLoading ? (
-        <div className="rounded-xl border border-[var(--vaka-border)] bg-white p-5 text-sm text-[var(--vaka-text-secondary)]">در حال دریافت وضعیت احراز هویت...</div>
-      ) : (
-        <VerificationStatus
-          status={verificationStatus ? mapVerificationStatus(verificationStatus.verification_status) : "not_submitted"}
-          rejectionReason={verificationStatus?.rejection_reason}
-        />
-      )}
+      {!isRejected && statusCard}
 
       <div className="rounded-xl border border-[var(--vaka-border)] bg-[var(--vaka-primary-pale)] p-4">
         <p className="text-sm leading-7 text-[var(--vaka-text-secondary)]">

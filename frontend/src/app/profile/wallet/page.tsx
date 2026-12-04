@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import styles from "./WalletPage.module.css";
 import {
   createWalletDeposit,
@@ -472,7 +473,7 @@ export default function WalletPage() {
         </>
       )}
 
-      {isDepositOpen && (
+      {isDepositOpen && typeof document !== "undefined" && createPortal(
         <div className={styles.modalOverlay} onClick={closeDepositModal}>
           <section
             className={styles.depositModal}
@@ -574,7 +575,8 @@ export default function WalletPage() {
               کیف پول استفاده می‌شود.
             </p>
           </section>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

@@ -513,7 +513,7 @@ export function Journey() {
                       <Artwork
                         alt=""
                         loading="lazy"
-                        src="/images/landing/category-study.webp"
+                        src="/images/landing/avatar-maryam.webp"
                       />
                     </span>
                     <span>
@@ -545,7 +545,7 @@ export function Journey() {
                   alt="متخصص در حال بررسی فرصت شغلی"
                   className="flow-person person-opportunity"
                   loading="lazy"
-                  src="/images/landing/category-care.webp"
+                  src="/images/landing/journey-opportunity.webp"
                 />
                 <div className="flow-ui-card opportunity-ui">
                   <div className="flow-card-top">
@@ -582,7 +582,7 @@ export function Journey() {
                   src="/images/landing/journey-worker.webp"
                 />
                 <Artwork
-                  alt="کارفرما با تبلتی که لوگوی واکا روی آن است"
+                  alt="سفارش‌دهنده با تبلت"
                   className="flow-person person-connect-two"
                   loading="lazy"
                   src="/images/landing/journey-client.webp"
@@ -878,7 +878,7 @@ export function Testimonials({
                 <Artwork
                   alt="تصویر کاربر متخصص طراحی"
                   loading="lazy"
-                  src="/images/landing/category-shopping.webp"
+                  src="/images/landing/avatar-maryam.webp"
                 />
               </span>
               <span>
@@ -899,7 +899,7 @@ export function Testimonials({
                 <Artwork
                   alt="تصویر کارفرما"
                   loading="lazy"
-                  src="/images/landing/testimonial-ali.webp"
+                  src="/images/landing/avatar-ali.webp"
                 />
               </span>
               <span>
@@ -920,7 +920,7 @@ export function Testimonials({
                 <Artwork
                   alt="تصویر تولیدکننده محتوا"
                   loading="lazy"
-                  src="/images/landing/category-study.webp"
+                  src="/images/landing/avatar-negar.webp"
                 />
               </span>
               <span>
@@ -941,7 +941,7 @@ export function Testimonials({
                 <Artwork
                   alt="تصویر توسعه‌دهنده"
                   loading="lazy"
-                  src="/images/landing/category-cleaning.webp"
+                  src="/images/landing/avatar-saman.webp"
                 />
               </span>
               <span>
@@ -990,7 +990,7 @@ export function EverydayTasks() {
               alt="کاراکتر پشتیبان واکا"
               className="app-mascot"
               loading="lazy"
-              src="/images/landing/category-moving.webp"
+              src="/images/landing/app-mascot.webp"
             />
             <div className="phone-orbit"></div>
             <div className="phone-mock">

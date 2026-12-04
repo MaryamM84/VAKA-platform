@@ -35,6 +35,23 @@ import "./landing.css";
 
 const emptySelections = [null, null, null] as const;
 
+function isMainCategory(category: TaskCategory) {
+  // The catalog stores this catch-all at the top level alongside the service categories.
+  return category.parent_category_id === null && category.name !== "سایر خرده‌کارها";
+}
+
+function mainCategoryName(categoryId: string, categories: Map<string, TaskCategory>) {
+  const visited = new Set<string>();
+  let category = categories.get(categoryId);
+  while (category && !visited.has(category.category_id)) {
+    if (isMainCategory(category)) return category.name;
+    if (category.parent_category_id === null) return undefined;
+    visited.add(category.category_id);
+    category = categories.get(category.parent_category_id);
+  }
+  return undefined;
+}
+
 type RemoteData<T> =
   | { status: "loading" | "error" }
   | { status: "success"; data: T };
@@ -47,11 +64,13 @@ export default function LandingPage() {
   const [audience, setAudience] = useState<Audience>("candidate");
   const [categoriesResult, setCategoriesResult] = useState<RemoteData<TaskCategory[]>>({ status: "loading" });
   const categories = categoriesResult.status === "success" ? categoriesResult.data : [];
+  const mainCategories = categories.filter(isMainCategory);
+  const categoriesById = new Map(categories.map((category) => [category.category_id, category]));
   const categoryStatus = categoriesResult.status === "loading"
     ? "در حال دریافت دسته‌ها..."
     : categoriesResult.status === "error"
       ? "دریافت دسته‌های فعال ممکن نشد. صفحه را دوباره بارگذاری کن."
-      : categories.length ? "" : "هنوز دستهٔ فعالی ثبت نشده است.";
+      : mainCategories.length ? "" : "هنوز دستهٔ فعالی ثبت نشده است.";
   const [statsResult, setStatsResult] = useState<RemoteData<LandingStats>>({ status: "loading" });
   const stats = statsResult.status === "success" ? statsResult.data : null;
   const [filter, setFilter] = useState("all");
@@ -201,10 +220,10 @@ export default function LandingPage() {
       <main>
         <Hero audience={audience} onAudienceChange={changeAudience} />
         <Ticker />
-        <Categories categories={categories} activeCategory={selections[0]} categoryStatus={categoryStatus} onCategorySelect={selectCategory} />
+        <Categories categories={mainCategories} activeCategory={selections[0]} categoryStatus={categoryStatus} onCategorySelect={selectCategory} />
         <Journey />
         <Orders
-          categories={categories}
+          categories={mainCategories}
           activeFilter={filter}
           onFilterChange={setFilter}
           query={query}
@@ -214,7 +233,7 @@ export default function LandingPage() {
             : ""}
         >
           {orders?.status === "success" && orders.data.results.map((order) => (
-            <OrderCard key={order.task_id} order={order} />
+            <OrderCard key={order.task_id} order={order} categoryName={mainCategoryName(order.category_id, categoriesById)} />
           ))}
           {orders?.status === "success" && !orders.data.results.length && (
             <div className="jobs-empty">{search || filter !== "all"
@@ -230,7 +249,7 @@ export default function LandingPage() {
           )}
         </Orders>
         <Match
-          categories={categories}
+          categories={mainCategories}
           categoryStatus={categoryStatus}
           step={step}
           selections={selections}
@@ -304,7 +323,7 @@ function taskHref(taskId: string) {
   return `/marketplace/tasks/${encodeURIComponent(taskId)}`;
 }
 
-function OrderCard({ order }: { order: LandingTask }) {
+function OrderCard({ order, categoryName }: { order: LandingTask; categoryName?: string }) {
   const city = [...new Set(order.locations.map((location) => location.city).filter(Boolean))].join("، ");
   const isRial = order.currency_code.toUpperCase() === "IRR";
   const budget = isRial ? order.wage_budget_amount / 10 : order.wage_budget_amount;
@@ -318,7 +337,7 @@ function OrderCard({ order }: { order: LandingTask }) {
       <h3>{order.title}</h3>
       <div className="job-company">{order.description}</div>
       <div className="job-meta">
-        <span>{order.category_name}</span>
+        {categoryName && <span>{categoryName}</span>}
         <span>{formatNumber(order.estimated_duration_minutes)} دقیقه</span>
         {city && <span>{city}</span>}
       </div>

@@ -125,6 +125,51 @@ class LandingAPITests(APITestCase):
         for invalid in ({"duration_minutes": 301}, {"category_id": str(uuid4())}, {"mode": "OTHER"}):
             self.assertEqual(self.client.post(url, {**payload, **invalid}, format="json").status_code, 400)
 
+    def test_category_filters_can_include_active_descendants(self):
+        child = TaskCategory.objects.create(name="Tidying", parent_category=self.category)
+        grandchild = TaskCategory.objects.create(name="Shelves", parent_category=child)
+        inactive = TaskCategory.objects.create(
+            name="Unavailable", parent_category=self.category, is_active=False,
+        )
+        other = TaskCategory.objects.create(name="Delivery")
+        direct_task = self.make_task()
+        child_task = self.make_task(category=child)
+        grandchild_task = self.make_task(category=grandchild)
+        self.make_task(
+            category=child, title="Organize files", description="Sort files",
+            estimated_duration_minutes=120,
+        )
+        self.make_task(category=child, deleted_at=self.now)
+        self.make_task(category=inactive)
+        self.make_task(category=other)
+
+        category_id = str(self.category.pk)
+        discovery = reverse("task-discovery-list")
+        recommendations = reverse("landing-recommendations")
+        for include_subcategories in (False, True):
+            with self.subTest(include_subcategories=include_subcategories):
+                discovery_query = {"category_id": category_id, "search": "clean"}
+                recommendation_query = {
+                    "category_id": category_id, "duration_minutes": 60, "mode": "ANY",
+                }
+                expected = {str(direct_task.pk)}
+                if include_subcategories:
+                    discovery_query["include_subcategories"] = "true"
+                    recommendation_query["include_subcategories"] = True
+                    expected.update((str(child_task.pk), str(grandchild_task.pk)))
+                orders = self.client.get(discovery, discovery_query)
+                suggestions = self.client.post(recommendations, recommendation_query, format="json")
+                self.assertEqual(orders.status_code, 200)
+                self.assertEqual(suggestions.status_code, 200)
+                self.assertEqual(
+                    {item["task_id"] for item in orders.data["results"]},
+                    expected,
+                )
+                self.assertEqual(
+                    {item["task_id"] for item in suggestions.data["tasks"]},
+                    expected,
+                )
+
     def test_category_mapping_validates_database_ids(self):
         mapping = {name: TaskCategory.objects.create(name=name).pk for name in CARDS}
         out = StringIO()

@@ -52,7 +52,10 @@ export function getLandingStats(signal: AbortSignal) {
 
 export function getLandingTasks(categoryId: string, query: string, signal: AbortSignal) {
   const params = new URLSearchParams({ page_size: "6", ordering: "-published_at" });
-  if (categoryId !== "all") params.set("category_id", categoryId);
+  if (categoryId !== "all") {
+    params.set("category_id", categoryId);
+    params.set("include_subcategories", "true");
+  }
   if (query) params.set("search", query);
   return publicRequest<DiscoveryPage>(`/api/discovery/tasks/?${params}`, signal);
 }
@@ -67,5 +70,6 @@ export function recommendLandingTasks(
     category_id: categoryId,
     duration_minutes: duration,
     mode,
+    include_subcategories: true,
   });
 }

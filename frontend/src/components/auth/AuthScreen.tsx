@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { AuthIcon, AuthLogo } from "./AuthIcon";
 import AuthParticles from "./AuthParticles";
 import styles from "./AuthScreen.module.css";
@@ -13,11 +13,6 @@ const tabs = [
   { href: "/register", icon: "add", label: "ثبت‌نام در سامانه" },
 ] as const;
 
-const AuthCardTransition = createContext<(body: HTMLElement | null) => void>(() => {});
-
-export function useAuthCardTransition() {
-  return useContext(AuthCardTransition);
-}
 
 export function AuthSelectionHighlight({
   options,
@@ -71,9 +66,11 @@ export default function AuthScreen({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const animateCard = useCallback((body: HTMLElement | null) => {
+  useLayoutEffect(() => {
     const section = card.current;
-    if (!section) return;
+    const body = content.current;
+    if (previousPath.current === pathname || !section || !body) return;
+    previousPath.current = pathname;
 
     const [activeResize] = section.getAnimations();
     const from = activeResize ? section.getBoundingClientRect().height : previousHeight.current;
@@ -90,17 +87,11 @@ export default function AuthScreen({ children }: { children: ReactNode }) {
       );
     }
 
-    contentAnimation.current = body?.animate(
+    contentAnimation.current = body.animate(
       [{ opacity: 0.3, transform: "translateY(7px)" }, { opacity: 1, transform: "translateY(0)" }],
       { duration: 330, easing: "cubic-bezier(.2, .65, .25, 1)" },
-    ) ?? null;
-  }, []);
-
-  useLayoutEffect(() => {
-    if (previousPath.current === pathname) return;
-    previousPath.current = pathname;
-    animateCard(content.current);
-  }, [animateCard, pathname]);
+    );
+  }, [pathname]);
 
   function goBack() {
     const navigation = (window as Window & { navigation?: { canGoBack: boolean } }).navigation;
@@ -137,9 +128,7 @@ export default function AuthScreen({ children }: { children: ReactNode }) {
               ))}
               <AuthSelectionHighlight options={tabs} secondSelected={isRegister} />
             </nav>
-            <div className={styles.content} ref={content}>
-              <AuthCardTransition.Provider value={animateCard}>{children}</AuthCardTransition.Provider>
-            </div>
+            <div className={styles.content} ref={content}>{children}</div>
             <div className={styles.bottom}>
               <span><AuthIcon name="lock" />حساب کاربری واکا</span>
               <Link href="/terms">قوانین و حریم خصوصی</Link>

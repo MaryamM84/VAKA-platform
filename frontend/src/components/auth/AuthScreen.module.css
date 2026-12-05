@@ -2,6 +2,8 @@
   --auth-green: #176b56;
   --auth-ink: #183f37;
   --auth-muted: #596e65;
+  --auth-shift-duration: 540ms;
+  --auth-shift-easing: cubic-bezier(.36, 0, .23, 1);
 
   position: relative;
   isolation: isolate;
@@ -170,7 +172,7 @@
   padding: var(--tabs-inset);
   background: var(--auth-green);
   clip-path: inset(var(--tabs-inset) var(--tabs-inset) var(--tabs-inset) var(--tabs-midpoint) round var(--tabs-item-radius));
-  transition: clip-path 540ms cubic-bezier(.36, 0, .23, 1.035);
+  transition: clip-path var(--auth-shift-duration) var(--auth-shift-easing);
 }
 
 .tabHighlight[data-second="true"] .tabHighlightTrack {
@@ -288,6 +290,33 @@
 
 .methods .tabLabel {
   color: var(--auth-green);
+}
+
+.passwordFields {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--auth-shift-duration) var(--auth-shift-easing);
+}
+
+.passwordFields[data-expanded="false"] {
+  grid-template-rows: 0fr;
+}
+
+.passwordFieldsBody {
+  display: flow-root;
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+
+.passwordFields[data-expanded="false"] .passwordFieldsBody {
+  visibility: hidden;
+  transition: visibility 0s var(--auth-shift-duration);
+}
+
+.passwordFieldsBody > .fieldGroup {
+  margin-top: 0;
 }
 
 .fieldGroup {

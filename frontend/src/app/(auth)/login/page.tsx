@@ -2,14 +2,13 @@
 
 import { getLoginDestination } from "@/lib/admin-api";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { AuthPasswordField, AuthPhoneField } from "@/components/auth/AuthFields";
 import { AuthIcon } from "@/components/auth/AuthIcon";
 import {
   AuthHeading,
   AuthSelectionHighlight,
   AuthSubmit,
-  useAuthCardTransition,
 } from "@/components/auth/AuthScreen";
 import styles from "@/components/auth/AuthScreen.module.css";
 import OtpVerification from "@/components/auth/OtpVerification";
@@ -48,9 +47,6 @@ export default function LoginPage() {
   const router = useRouter();
   const [step, setStep] = useState<LoginStep>("form");
   const [method, setMethod] = useState<LoginMethod>("password");
-  const animateCard = useAuthCardTransition();
-  const previousMethod = useRef(method);
-  const form = useRef<HTMLFormElement>(null);
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -65,12 +61,6 @@ export default function LoginPage() {
   const phoneError = touched.phone ? validatePhone(phone) : "";
   const passwordError =
     method === "password" && touched.password ? validatePassword(password) : "";
-
-  useLayoutEffect(() => {
-    if (previousMethod.current === method) return;
-    previousMethod.current = method;
-    animateCard(form.current);
-  }, [animateCard, method]);
 
   function changeMethod(next: LoginMethod) {
     setMethod(next);
@@ -159,7 +149,7 @@ export default function LoginPage() {
             <AuthSelectionHighlight options={loginMethods} secondSelected={method === "sms"} />
           </div>
 
-          <form ref={form} onSubmit={handleSubmit} noValidate>
+          <form onSubmit={handleSubmit} noValidate>
             <AuthPhoneField
               id="login-phone"
               value={toFa(phone)}
@@ -169,8 +159,8 @@ export default function LoginPage() {
               valid={touched.phone && !phoneError && phone.length === 11}
             />
 
-            {method === "password" && (
-              <>
+            <div className={styles.passwordFields} data-expanded={method === "password"}>
+              <fieldset className={styles.passwordFieldsBody} inert={method === "sms"} disabled={method === "sms"}>
                 <AuthPasswordField
                   id="login-password"
                   name="password"
@@ -193,8 +183,8 @@ export default function LoginPage() {
                     مرا به خاطر بسپار
                   </label>
                 </div>
-              </>
-            )}
+              </fieldset>
+            </div>
 
             {formError && <div className={styles.formNotice}><FieldError message={formError} /></div>}
             <AuthSubmit disabled={isSubmitting}>

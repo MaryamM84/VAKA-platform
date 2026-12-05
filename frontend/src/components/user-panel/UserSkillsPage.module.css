@@ -49,7 +49,7 @@
   margin: 0;
   color: var(--vaka-text);
   font-size: clamp(16px, 1.55vw, 19px);
-  font-weight: 850;
+  font-weight: 800;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -77,7 +77,7 @@
   border-radius: var(--vaka-radius-pill);
   font: inherit;
   font-size: 12px;
-  font-weight: 750;
+  font-weight: 700;
   line-height: 1.5;
   text-align: center;
   white-space: nowrap;
@@ -130,8 +130,8 @@
   min-width: 0;
   margin: 0;
   color: var(--vaka-text);
-  font-size: 17px;
-  font-weight: 850;
+  font-size: 15px;
+  font-weight: 800;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -163,7 +163,7 @@
   background: var(--vaka-primary-soft);
   color: var(--vaka-text-secondary);
   font-size: 10px;
-  font-weight: 750;
+  font-weight: 700;
   line-height: 1.5;
   white-space: nowrap;
 }
@@ -250,8 +250,8 @@
   min-width: 0;
   margin: 0;
   color: var(--vaka-text);
-  font-size: 15px;
-  font-weight: 850;
+  font-size: 14px;
+  font-weight: 800;
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
@@ -429,7 +429,7 @@
 .categoryLabel {
   min-width: 0;
   font-size: 13px;
-  font-weight: 750;
+  font-weight: 700;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -473,7 +473,7 @@
   margin-bottom: 8px;
   color: var(--vaka-text);
   font-size: 13px;
-  font-weight: 750;
+  font-weight: 700;
   line-height: 1.7;
 }
 
@@ -580,7 +580,7 @@
 .radiusHeading strong {
   color: var(--vaka-primary);
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 800;
   white-space: nowrap;
 }
 
@@ -835,7 +835,7 @@
 .citywideCopy strong {
   color: var(--vaka-text);
   font-size: 13px;
-  font-weight: 850;
+  font-weight: 700;
   line-height: 1.5;
 }
 
@@ -913,7 +913,7 @@
   min-width: 0;
   color: var(--vaka-text);
   font-size: 13px;
-  font-weight: 850;
+  font-weight: 700;
   line-height: 1.5;
 }
 
@@ -1022,7 +1022,7 @@
   margin: 0;
   color: var(--vaka-text);
   font-size: 16px;
-  font-weight: 850;
+  font-weight: 800;
 }
 
 .modalHeader p {
@@ -1049,7 +1049,7 @@
 .scheduleTimeField > span {
   color: var(--vaka-text-secondary);
   font-size: 11px;
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .skillForm input,
@@ -1647,7 +1647,7 @@
 
 .mapSearchResult strong {
   font-size: 11px;
-  font-weight: 850;
+  font-weight: 700;
 }
 
 .mapSearchResult span {

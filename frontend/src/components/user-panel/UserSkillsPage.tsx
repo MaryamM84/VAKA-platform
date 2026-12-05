@@ -1597,7 +1597,7 @@ export default function UserSkillsPage() {
                   disabled={Boolean(editingSkillId) || isSkillSaving || isSkillsLoading}
                   required
                 >
-                  <option value="">انتخاب مهارت از فهرست سرور</option>
+                  <option value="">انتخاب مهارت از فهرست</option>
                   {skillCatalog.map((item) => (
                     <option value={item.skill_id} key={item.skill_id}>
                       {item.name}{item.category_name ? ` — ${item.category_name}` : ""}

@@ -65,7 +65,7 @@ export default function RegisterPage() {
         ? "تکرار رمز عبور با رمز عبور یکسان نیست"
         : ""
     : "";
-  const termsError = submitted && !accepted
+  const termsError = submitted
     ? "برای ادامه باید قوانین و شرایط استفاده را بپذیرید."
     : "";
 
@@ -192,15 +192,17 @@ export default function RegisterPage() {
                     type="checkbox"
                     checked={accepted}
                     onChange={(event) => setAccepted(event.target.checked)}
-                    aria-invalid={Boolean(termsError)}
-                    aria-describedby={termsError ? "register-terms-error" : !accepted ? "register-terms-hint" : undefined}
+                    aria-invalid={!accepted && Boolean(termsError)}
+                    aria-describedby={accepted ? undefined : termsError ? "register-terms-error" : "register-terms-hint"}
                   />
                   <span><Link href="/terms" className={styles.link}>قوانین و حریم خصوصی</Link> را می‌پذیرم.</span>
                 </label>
-                <FieldError id="register-terms-error" message={termsError} />
-                {!accepted && (
-                  <p id="register-terms-hint" className={styles.termsHint}>برای فعال شدن دکمه، پذیرش قوانین را علامت بزنید.</p>
-                )}
+                <div className={styles.termsFeedback} data-expanded={!accepted} inert={accepted}>
+                  <div className={styles.termsFeedbackBody}>
+                    <FieldError id="register-terms-error" message={termsError} />
+                    <p id="register-terms-hint" className={styles.termsHint}>برای فعال شدن دکمه، پذیرش قوانین را علامت بزنید.</p>
+                  </div>
+                </div>
               </div>
             </div>
 

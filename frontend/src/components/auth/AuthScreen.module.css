@@ -437,6 +437,7 @@
   height: 19px;
   border: 1.5px solid #91bdad;
   border-radius: 5px;
+  transition: background-color .22s ease, border-color .22s ease;
 }
 
 .check input:checked {
@@ -444,13 +445,20 @@
   background: var(--auth-green);
 }
 
-.check input:checked::after {
+.check input::after {
   content: "";
   width: 9px;
   height: 5px;
   border: solid #fff;
   border-width: 0 0 2px 2px;
-  transform: translateY(-1px) rotate(-45deg);
+  opacity: 0;
+  transform: translateY(-1px) rotate(-45deg) scale(.6);
+  transition: opacity .22s ease, transform .22s ease;
+}
+
+.check input:checked::after {
+  opacity: 1;
+  transform: translateY(-1px) rotate(-45deg) scale(1);
 }
 
 .link {
@@ -475,7 +483,7 @@
   box-shadow: 0 8px 18px #176b5620;
   font-size: 17px;
   font-weight: 800;
-  transition: transform .2s, box-shadow .2s;
+  transition: transform .2s, box-shadow .2s, opacity .24s ease;
 }
 
 .screen button:not(:disabled) {
@@ -658,6 +666,31 @@
 
 .card[data-route="register"] .bottom {
   margin-top: 18px;
+}
+
+.termsFeedback {
+  --terms-feedback-duration: 320ms;
+
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--terms-feedback-duration) var(--auth-shift-easing);
+}
+
+.termsFeedback[data-expanded="false"] {
+  grid-template-rows: 0fr;
+}
+
+.termsFeedbackBody {
+  display: flow-root;
+  min-block-size: 0;
+  overflow: clip;
+  transition: opacity .22s ease;
+}
+
+.termsFeedback[data-expanded="false"] .termsFeedbackBody {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .22s ease, visibility 0s var(--terms-feedback-duration);
 }
 
 .termsHint {

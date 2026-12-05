@@ -98,7 +98,7 @@ export function Hero({ audience, onAudienceChange }: HeroProps) {
                 <span className="audience-hint-icon" aria-hidden="true">
                   <span />
                 </span>
-                مسیرت رو انتخاب کن
+                <span className="audience-hint-label">مسیرت رو انتخاب کن</span>
               </span>
             </span>
           </div>

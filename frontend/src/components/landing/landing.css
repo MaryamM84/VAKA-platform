@@ -389,8 +389,7 @@ html.vaka-landing-active {
   gap: 4px;
 }
 :where(.vaka-landing) .audience-hint {
-  --audience-hint-nudge: translateX(2px);
-  --audience-hint-period: 1.8s;
+  --audience-hint-period: 1.05s;
   display: flex;
   flex: 0 0 auto;
 }
@@ -439,20 +438,46 @@ html.vaka-landing-active {
 }
 @media (prefers-reduced-motion: no-preference) {
   :where(.vaka-landing) .audience-hint.visible .audience-hint-content {
-    animation: vaka-audience-nudge var(--audience-hint-period) ease-in-out 2;
+    animation: vaka-audience-color var(--audience-hint-period) ease-in-out infinite;
+  }
+  :where(.vaka-landing) .audience-hint.visible .audience-hint-label {
+    animation: vaka-audience-label var(--audience-hint-period) ease-in-out infinite;
+  }
+  :where(.vaka-landing) .audience-hint.visible .audience-hint-icon > span {
+    animation: vaka-audience-pin var(--audience-hint-period) ease-in-out infinite;
   }
   :where(.vaka-landing) .audience-hint.visible .audience-hint-icon::after {
-    animation: vaka-audience-ripple var(--audience-hint-period) ease-out 2;
+    animation: vaka-audience-ripple var(--audience-hint-period) ease-out infinite;
   }
 }
-@keyframes vaka-audience-nudge {
-  40%, 50% {
+@keyframes vaka-audience-color {
+  40%, 48% {
     color: color-mix(in srgb, var(--peach) 30%, #782b00);
-    transform: var(--audience-hint-nudge);
   }
-  82%, to {
+  84%, to {
     color: var(--pine-dark);
-    transform: none;
+  }
+}
+@keyframes vaka-audience-label {
+  from, 84%, to {
+    transform: scale(1);
+    -webkit-text-stroke: 0 currentColor;
+    text-shadow: 0 0 6px transparent;
+  }
+  40%, 48% {
+    transform: scale(1.012);
+    -webkit-text-stroke: 0.045px currentColor;
+    text-shadow: 0 0 6px rgb(255 179 122 / 32%);
+  }
+}
+@keyframes vaka-audience-pin {
+  from, 84%, to {
+    transform: translateY(-1px) rotate(-45deg) scale(1);
+    box-shadow: 0 0 0 0 currentColor;
+  }
+  40%, 48% {
+    transform: translateY(-1px) rotate(-45deg) scale(1.045);
+    box-shadow: 0 0 0 0.1px currentColor;
   }
 }
 @keyframes vaka-audience-ripple {
@@ -460,15 +485,14 @@ html.vaka-landing-active {
     opacity: 0;
     transform: scale(0.65);
   }
-  34% { opacity: 0.85; }
-  76%, to {
+  40% { opacity: 0.62; }
+  84%, to {
     opacity: 0;
-    transform: scale(1.65);
+    transform: scale(1.48);
   }
 }
 @media (min-width: 821px) {
   :where(.vaka-landing) .audience-hint {
-    --audience-hint-nudge: translate(2px, 1px);
     align-self: flex-start;
     margin-block-start: -12px;
     margin-inline-start: 6px;
@@ -478,9 +502,6 @@ html.vaka-landing-active {
   :where(.vaka-landing) .audience-options {
     flex-direction: column;
     gap: 10px;
-  }
-  :where(.vaka-landing) .audience-hint {
-    --audience-hint-nudge: translateY(-1px);
   }
 }
 :where(.vaka-landing) :is(.match-section, .app-section)[hidden] {

@@ -1,7 +1,9 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { AuthIcon } from "./AuthIcon";
+import { AuthHeading, AuthSubmit } from "./AuthScreen";
+import styles from "./AuthScreen.module.css";
+import { useEffect, useId, useRef, useState } from "react";
 import { FieldError, toEn, toFa } from "@/components/ui/form-feedback";
 
 type OtpVerificationProps = {
@@ -39,6 +41,7 @@ export default function OtpVerification({
 }: OtpVerificationProps) {
   const [values, setValues] = useState<string[]>(() => Array(length).fill(""));
   const [secondsLeft, setSecondsLeft] = useState(resendSeconds);
+  const errorId = useId();
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
 
   const code = values.join("");
@@ -133,175 +136,62 @@ export default function OtpVerification({
   }
 
   return (
-    <main
-      dir="rtl"
-      className="flex min-h-screen items-center justify-center bg-[var(--vaka-auth-page)] px-4 py-6 text-[var(--vaka-auth-text)] sm:px-8"
-    >
-      <section className="grid w-full max-w-[900px] overflow-hidden rounded-[20px] bg-[var(--vaka-auth-surface)] shadow-[var(--vaka-auth-card-shadow)] md:grid-cols-[1fr_1.35fr]">
-        <aside className="relative flex min-h-[260px] flex-col items-center justify-between overflow-hidden bg-[var(--vaka-auth-panel-alt)] px-5 pb-6 pt-8 md:min-h-[540px]">
-          <span className="absolute right-8 top-8 h-14 w-14 rounded-full bg-[var(--vaka-auth-panel-glow)] blur-xl" />
+    <>
+      <AuthHeading title="کد تأیید را وارد کنید">
+        کد {toFa(String(length))} رقمی ارسال‌شده به شماره{" "}
+        <bdi dir="ltr" className={styles.phoneCode}>{toFa(phone)}</bdi>{" "}
+        را وارد نمایید.{" "}
+        <button type="button" className={styles.link} onClick={onBack} disabled={isBusy}>
+          ویرایش شماره
+        </button>
+      </AuthHeading>
 
-          <div className="relative z-10 flex flex-1 items-center justify-center">
-            <Image
-              src="/images/Woman%20Tapping%20Smartphone%20with%20Tote%20Bag.png"
-              alt="کاراکتر واکا با تلفن همراه و کیف"
-              width={360}
-              height={540}
-              priority
-              className="h-auto max-h-[290px] w-full max-w-[210px] object-contain md:max-h-[400px] md:max-w-[250px]"
-            />
-          </div>
-
-          <p className="relative z-10 mt-3 text-center text-sm font-extrabold text-[var(--vaka-auth-heading)]">
-            واکا مجموعه‌ای از فرصت‌های کوچک
-          </p>
-        </aside>
-
-        <div className="flex min-h-[500px] flex-col items-center justify-center px-5 py-7 sm:px-8 sm:py-8 lg:px-10">
-          <div className="w-full max-w-[340px]">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--vaka-auth-primary-border)] bg-[var(--vaka-auth-primary-soft)] text-[var(--vaka-auth-primary)]">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                className="h-5 w-5"
-              >
-                <rect x="6.5" y="2.5" width="11" height="19" rx="2" />
-                <path d="M10 5h4M11 18.5h2" />
-              </svg>
-            </div>
-
-            <h1 className="mt-4 text-center text-[23px] font-extrabold tracking-tight sm:text-[26px]">
-              کد تأیید را وارد کنید
-            </h1>
-
-            <p className="mt-2 text-center text-xs leading-7 text-[var(--vaka-auth-muted)]">
-              کد {toFa(String(length))} رقمی ارسال‌شده به شماره{" "}
-              <bdi
-                dir="ltr"
-                className="rounded-md bg-[var(--vaka-auth-code-bg)] px-1.5 py-0.5 font-bold text-[var(--vaka-auth-label)]"
-              >
-                {toFa(phone)}
-              </bdi>{" "}
-              را وارد نمایید.{" "}
-              <button
-                type="button"
-                onClick={onBack}
-                disabled={isBusy}
-                className="inline-flex items-center gap-1 font-semibold text-[var(--vaka-auth-orange)] hover:underline disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                ویرایش شماره
-              </button>
-            </p>
-
-            <form onSubmit={handleSubmit} noValidate className="mt-7">
-              <div dir="ltr" className="flex justify-center gap-2.5 sm:gap-3">
-                {values.map((value, index) => (
-                  <input
-                    key={index}
-                    ref={(element) => {
-                      inputsRef.current[index] = element;
-                    }}
-                    value={toFa(value)}
-                    onChange={(event) => handleChange(index, event.target.value)}
-                    onKeyDown={(event) => handleKeyDown(index, event)}
-                    onPaste={(event) => handlePaste(index, event)}
-                    onFocus={(event) => event.target.select()}
-                    type="text"
-                    dir="ltr"
-                    inputMode="numeric"
-                    autoComplete={index === 0 ? "one-time-code" : "off"}
-                    maxLength={index === 0 ? length : 1}
-                    disabled={isBusy}
-                    aria-label={`رقم ${toFa(String(index + 1))} کد تأیید`}
-                    aria-invalid={Boolean(error)}
-                    className={`h-12 w-12 rounded-xl border-[1.5px] bg-[var(--vaka-auth-surface)] text-center text-lg font-bold text-[var(--vaka-auth-heading)] outline-none transition focus:ring-4 disabled:cursor-not-allowed disabled:opacity-60 sm:h-14 sm:w-14 ${
-                      error
-                        ? "border-[var(--vaka-auth-error-border)] bg-[var(--vaka-auth-error-bg)] focus:ring-[var(--vaka-auth-error)]/15"
-                        : value
-                          ? "border-[var(--vaka-auth-primary)] focus:ring-[var(--vaka-auth-primary)]/10"
-                          : "border-[var(--vaka-auth-input-border)] focus:border-[var(--vaka-auth-primary)] focus:ring-[var(--vaka-auth-primary)]/10"
-                    }`}
-                  />
-                ))}
-              </div>
-
-              <FieldError message={error} />
-
-              <div className="mt-6 flex items-center justify-center gap-1.5 text-[11px] text-[var(--vaka-auth-subtle)]">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  className="h-3.5 w-3.5"
-                >
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 7v5l3 2" />
-                </svg>
-
-                {secondsLeft > 0 ? (
-                  <span>
-                    امکان ارسال مجدد کد پس از{" "}
-                    <span className="font-bold text-[var(--vaka-auth-primary)]">
-                      {formatTime(secondsLeft)}
-                    </span>
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleResend}
-                    disabled={isBusy}
-                    className="font-semibold text-[var(--vaka-auth-primary)] hover:underline disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {resendLoading ? "در حال ارسال..." : "ارسال مجدد کد"}
-                  </button>
-                )}
-              </div>
-
-              <button
-                type="submit"
-                disabled={!isComplete || isBusy}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-[var(--vaka-auth-primary-dark)] to-[var(--vaka-auth-primary-hover)] py-3 text-sm font-bold text-[var(--vaka-auth-on-primary)] shadow-[var(--vaka-auth-button-shadow)] transition hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-[var(--vaka-auth-primary)] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100"
-              >
-                {loading ? "در حال بررسی..." : "تأیید و ادامه"}
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  className="h-4 w-4"
-                >
-                  <path d="M19 12H5M11 6l-6 6 6 6" />
-                </svg>
-              </button>
-            </form>
-
-            <button
-              type="button"
-              onClick={onBack}
+      <form onSubmit={handleSubmit} noValidate className={styles.otpForm}>
+        <div dir="ltr" className={styles.otpInputs} role="group" aria-label="ارقام کد تأیید">
+          {values.map((value, index) => (
+            <input
+              key={index}
+              ref={(element) => { inputsRef.current[index] = element; }}
+              value={toFa(value)}
+              onChange={(event) => handleChange(index, event.target.value)}
+              onKeyDown={(event) => handleKeyDown(index, event)}
+              onPaste={(event) => handlePaste(index, event)}
+              onFocus={(event) => event.target.select()}
+              type="text"
+              dir="ltr"
+              inputMode="numeric"
+              autoComplete={index === 0 ? "one-time-code" : "off"}
+              maxLength={index === 0 ? length : 1}
               disabled={isBusy}
-              className="mx-auto mt-5 flex items-center gap-1.5 text-[11px] text-[var(--vaka-auth-subtle)] transition hover:text-[var(--vaka-auth-primary)] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              بازگشت به مرحله ثبت شماره
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="h-3 w-3"
-              >
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </button>
-          </div>
+              data-filled={Boolean(value)}
+              aria-label={`رقم ${toFa(String(index + 1))} کد تأیید`}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? errorId : undefined}
+            />
+          ))}
         </div>
-      </section>
-    </main>
+
+        <FieldError id={errorId} message={error} />
+
+        <div className={styles.otpTools}>
+          <AuthIcon name="clock" />
+          {secondsLeft > 0 ? (
+            <span>امکان ارسال مجدد کد پس از <strong>{formatTime(secondsLeft)}</strong></span>
+          ) : (
+            <button type="button" className={styles.link} onClick={handleResend} disabled={isBusy}>
+              {resendLoading ? "در حال ارسال..." : "ارسال مجدد کد"}
+            </button>
+          )}
+        </div>
+
+        <AuthSubmit disabled={!isComplete || isBusy}>
+          {loading ? "در حال بررسی..." : "تأیید و ادامه"}
+        </AuthSubmit>
+      </form>
+
+      <button type="button" className={styles.otpBack} onClick={onBack} disabled={isBusy}>
+        بازگشت به مرحله ثبت شماره <AuthIcon name="back" />
+      </button>
+    </>
   );
 }

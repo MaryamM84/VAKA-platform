@@ -93,9 +93,13 @@ export function Hero({ audience, onAudienceChange }: HeroProps) {
                 نیروی کار می‌خوام
               </button>
             </div>
-            <span className="audience-hint" id="landing-audience-hint">
-              <span aria-hidden="true">✦</span>
-              مسیرت رو انتخاب کن
+            <span className="audience-hint" id="landing-audience-hint" data-motion-on-view="">
+              <span className="audience-hint-content" key={audience}>
+                <span className="audience-hint-icon" aria-hidden="true">
+                  <span />
+                </span>
+                مسیرت رو انتخاب کن
+              </span>
             </span>
           </div>
           <h1>

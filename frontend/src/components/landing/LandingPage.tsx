@@ -241,7 +241,7 @@ export default function LandingPage() {
         <Hero audience={audience} onAudienceChange={changeAudience} />
         <Ticker />
         <Categories categories={mainCategories} activeCategory={isCandidate ? selections[0] : filter} categoryStatus={categoryStatus} onCategorySelect={selectCategory} />
-        <Journey />
+        <Journey audience={audience} />
         <Orders
           audience={audience}
           categories={mainCategories}

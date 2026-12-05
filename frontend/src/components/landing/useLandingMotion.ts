@@ -41,7 +41,7 @@ export function useLandingMotion(ref: RefObject<HTMLDivElement | null>, stats: L
 }
 
 function observeReveal(root: HTMLElement) {
-  const elements = root.querySelectorAll(".reveal");
+  const elements = root.querySelectorAll(".reveal, [data-motion-on-view]");
   if (!("IntersectionObserver" in window)) {
     elements.forEach((element) => element.classList.add("visible"));
     return;

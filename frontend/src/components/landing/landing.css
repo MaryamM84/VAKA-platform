@@ -389,26 +389,120 @@ html.vaka-landing-active {
   gap: 4px;
 }
 :where(.vaka-landing) .audience-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 8px 5px 11px;
-  border: 1px solid rgba(216, 227, 223, 0.9);
-  border-radius: 14px 5px 14px 14px;
-  background: rgba(255, 255, 255, 0.88);
-  color: var(--pine);
-  font-size: 11px;
-  font-weight: 800;
-  box-shadow: 0 6px 16px rgba(31, 111, 98, 0.09);
+  --audience-hint-period: 1.05s;
+  display: flex;
+  flex: 0 0 auto;
 }
-:where(.vaka-landing) .audience-hint > span {
+:where(.vaka-landing) .audience-hint-content {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--pine-dark);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.65;
+  white-space: nowrap;
+}
+:where(.vaka-landing) .audience-hint-icon {
+  position: relative;
   display: grid;
-  width: 20px;
+  width: 18px;
   height: 20px;
   place-items: center;
+}
+:where(.vaka-landing) .audience-hint-icon > span {
+  display: grid;
+  width: 12px;
+  height: 12px;
+  place-items: center;
+  border: 1.5px solid currentColor;
+  border-radius: 50% 50% 50% 2px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+:where(.vaka-landing) .audience-hint-icon > span::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border: 1px solid currentColor;
   border-radius: 50%;
-  background: var(--peach);
-  color: #54351f;
+}
+:where(.vaka-landing) .audience-hint-icon::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--peach);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(.vaka-landing) .audience-hint.visible .audience-hint-content {
+    animation: vaka-audience-color var(--audience-hint-period) ease-in-out infinite;
+  }
+  :where(.vaka-landing) .audience-hint.visible .audience-hint-label {
+    animation: vaka-audience-label var(--audience-hint-period) ease-in-out infinite;
+  }
+  :where(.vaka-landing) .audience-hint.visible .audience-hint-icon > span {
+    animation: vaka-audience-pin var(--audience-hint-period) ease-in-out infinite;
+  }
+  :where(.vaka-landing) .audience-hint.visible .audience-hint-icon::after {
+    animation: vaka-audience-ripple var(--audience-hint-period) ease-out infinite;
+  }
+}
+@keyframes vaka-audience-color {
+  40%, 48% {
+    color: color-mix(in srgb, var(--peach) 30%, #782b00);
+  }
+  84%, to {
+    color: var(--pine-dark);
+  }
+}
+@keyframes vaka-audience-label {
+  from, 84%, to {
+    transform: scale(1);
+    -webkit-text-stroke: 0 currentColor;
+    text-shadow: 0 0 6px transparent;
+  }
+  40%, 48% {
+    transform: scale(1.012);
+    -webkit-text-stroke: 0.045px currentColor;
+    text-shadow: 0 0 6px rgb(255 179 122 / 32%);
+  }
+}
+@keyframes vaka-audience-pin {
+  from, 84%, to {
+    transform: translateY(-1px) rotate(-45deg) scale(1);
+    box-shadow: 0 0 0 0 currentColor;
+  }
+  40%, 48% {
+    transform: translateY(-1px) rotate(-45deg) scale(1.045);
+    box-shadow: 0 0 0 0.1px currentColor;
+  }
+}
+@keyframes vaka-audience-ripple {
+  from {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  40% { opacity: 0.62; }
+  84%, to {
+    opacity: 0;
+    transform: scale(1.48);
+  }
+}
+@media (min-width: 821px) {
+  :where(.vaka-landing) .audience-hint {
+    align-self: flex-start;
+    margin-block-start: -12px;
+    margin-inline-start: 6px;
+  }
+}
+@media (max-width: 380px) {
+  :where(.vaka-landing) .audience-options {
+    flex-direction: column;
+    gap: 10px;
+  }
 }
 :where(.vaka-landing) :is(.match-section, .app-section)[hidden] {
   display: none;

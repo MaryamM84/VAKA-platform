@@ -475,6 +475,18 @@
   }
   .mobileSearchContainer .searchForm { height: 42px; background: rgb(255 255 255 / 78%); }
   .actions { margin-right: auto; gap: 7px; }
+  .actions,
+  .notificationWrap { position: static; }
+  .notificationPanel {
+    /* Align with the search field and open 8px below it. */
+    top: 121px;
+    right: auto;
+    left: 5px;
+    width: min(300px, calc(100% - 10px));
+    padding: 10px 14px;
+    border-radius: 14px;
+  }
+  .notificationWrap .roundButton[aria-expanded="true"] { background: #e7f2ee; }
   .mobileNav { top: 95px; right: 14px; }
   .decorDot { top: 154px; }
 }

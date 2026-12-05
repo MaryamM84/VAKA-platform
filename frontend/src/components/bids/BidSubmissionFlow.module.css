@@ -275,6 +275,10 @@
   gap: 8px;
 }
 
+.deliveryControls {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
 .stepper {
   box-sizing: border-box;
   display: flex;
@@ -378,6 +382,10 @@
   text-align: center;
   direction: rtl;
   white-space: normal;
+}
+
+.deliveryControls .presetButtons button {
+  white-space: nowrap;
 }
 
 .presetButtons button:hover {

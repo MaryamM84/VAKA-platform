@@ -56,9 +56,12 @@ html.vaka-landing-active {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: VakaLanding, Tahoma, sans-serif;
+  font-family: var(--vaka-font);
   line-height: 1.8;
   overflow-x: hidden;
+}
+.vaka-landing :is(h1, h2) {
+  font-family: VakaLanding, Tahoma, sans-serif;
 }
 .vaka-landing:before {
   content: "";

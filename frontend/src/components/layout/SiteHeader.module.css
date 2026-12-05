@@ -110,6 +110,10 @@
   line-height: 1.05;
 }
 
+.landingHeader .brandEn {
+  font-family: var(--vaka-font);
+}
+
 .illustration {
   display: block;
   flex: 0 1 149px;

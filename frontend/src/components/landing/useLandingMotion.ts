@@ -118,7 +118,7 @@ function animateScroll(root: HTMLElement, signal: AbortSignal) {
   let frame = 0;
   let lastProgress = -1;
 
-  const travel = () => Math.max(1, (journey?.offsetHeight ?? 0) - innerHeight);
+  const travel = () => Math.max(1, (journey?.offsetHeight ?? 0) - (sticky?.offsetHeight ?? innerHeight));
   function update() {
     frame = 0;
     const pageTravel = document.documentElement.scrollHeight - innerHeight;

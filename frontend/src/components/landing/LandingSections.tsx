@@ -11,6 +11,7 @@ import type { LandingStats } from "@/lib/landing-api";
 import type { TaskCategory } from "@/lib/task-api";
 import {
   audienceCopy,
+  categoryIconPath,
   matchSteps,
   formatNumber,
   type Audience,
@@ -120,7 +121,7 @@ export function Hero({ audience, onAudienceChange }: HeroProps) {
             <span>
               <span className="proof-stars">★★★★★</span>
               <br />
-              مسیرت رو با جامعه‌ای از متخصص‌ها شروع کن
+              {copy.proof}
             </span>
           </div>
         </div>
@@ -301,7 +302,7 @@ function matchesCategory(name: string, aliases: readonly string[]) {
 
 export function getOrderArtwork(name: string) {
   const card = categoryCards.find(({ aliases }) => matchesCategory(name, aliases));
-  return `/images/landing/${card?.image ?? "category-parcel"}.webp`;
+  return `${categoryIconPath}/${card?.image ?? "category-parcel"}.webp`;
 }
 
 export function Categories({ categories, activeCategory, categoryStatus, onCategorySelect }: CategoryProps) {
@@ -345,7 +346,7 @@ export function Categories({ categories, activeCategory, categoryStatus, onCateg
                 onClick={() => categoryId && onCategorySelect(categoryId)}
               >
                 <span className="category-avatar">
-                  <Artwork alt="" loading="lazy" src={`/images/landing/${image}.webp`} />
+                  <Artwork alt="" loading="lazy" src={`${categoryIconPath}/${image}.webp`} />
                 </span>
                 <span>
                   <strong>{title}</strong>
@@ -365,10 +366,10 @@ export function Categories({ categories, activeCategory, categoryStatus, onCateg
   );
 }
 
-export function Journey() {
+export function Journey({ audience }: { audience: Audience }) {
   return (
     <section
-      aria-label="مسیر تعاملی واکا از مهارت تا همکاری"
+      aria-label="مسیر تعاملی واکا از ثبت سفارش تا انجام کار"
       className="flow-journey"
       id="how"
     >
@@ -381,8 +382,7 @@ export function Journey() {
               یک مسیر زنده، از <span>توانایی تا فرصت</span>
             </h2>
             <p>
-              با اسکرول، داستان واکا را دنبال کن؛ هر مرحله صحنه و جزئیات تازه‌ای
-              را پیش رویت می‌آورد.
+              با اسکرول ببین یک کار کوچیک چطور از ثبت سفارش به انجام می‌رسه.
             </p>
           </div>
           <div className="flow-body">
@@ -396,16 +396,15 @@ export function Journey() {
                     <i></i> کشف توانایی
                   </span>
                   <h3>
-                    اول، خودت رو <em>واضح‌تر</em> معرفی کن.
+                    اول، <em>نیاز و توانایی</em> رو مشخص کن.
                   </h3>
                   <p>
-                    مهارت‌ها، علاقه‌ها و تجربه‌هات رو کنار هم بچین تا دیگران
-                    بهتر بشناسن چه چیزی برای ارائه داری.
+                    سفارش‌دهنده شرح کار، زمان و بودجه رو مشخص می‌کنه و مجری مهارت‌هاش رو معرفی می‌کنه.
                   </p>
                   <div className="flow-pills">
-                    <span>پروفایل مهارت‌محور</span>
-                    <span>معرفی توانایی‌ها</span>
-                    <span>مسیر حرفه‌ای</span>
+                    <span>شرح سفارش</span>
+                    <span>زمان و بودجه</span>
+                    <span>مهارت مجری</span>
                   </div>
                 </article>
                 <article className="flow-copy-step" data-flow-copy="1">
@@ -413,16 +412,15 @@ export function Journey() {
                     <i></i> کشف فرصت
                   </span>
                   <h3>
-                    بعد، فرصتی که <em>به تو میاد.</em>
+                    بعد، <em>سفارش مناسب</em> رو پیدا کن.
                   </h3>
                   <p>
-                    جستجو و فیلتر کن، پیشنهادهای مرتبط رو ببین و فرصت‌هایی رو
-                    انتخاب کن که با مسیرت هماهنگ‌ترن.
+                    مجری سفارش‌های باز رو می‌بینه و برای کاری که می‌تونه انجام بده پیشنهاد می‌فرسته.
                   </p>
                   <div className="flow-pills">
-                    <span>جستجوی هدفمند</span>
-                    <span>فیلترهای کاربردی</span>
-                    <span>فرصت‌های ذخیره‌شده</span>
+                    <span>سفارش‌های باز</span>
+                    <span>فیلتر دسته و زمان</span>
+                    <span>ارسال پیشنهاد</span>
                   </div>
                 </article>
                 <article className="flow-copy-step" data-flow-copy="2">
@@ -430,23 +428,16 @@ export function Journey() {
                     <i></i> شروع همکاری
                   </span>
                   <h3>
-                    و در نهایت، یک <em>ارتباط واقعی.</em>
+                    و در نهایت، <em>کار انجام می‌شه.</em>
                   </h3>
                   <p>
-                    وقتی مهارت و نیاز درست کنار هم قرار بگیرن، مسیر یک همکاری
-                    تازه شکل می‌گیره؛ این فقط شروع ماجراست.
+                    سفارش‌دهنده از بین پیشنهادها مجری رو انتخاب می‌کنه، کار رو پیگیری می‌کنه و نتیجه رو تأیید می‌کنه.
                   </p>
                   <div className="flow-pills">
-                    <span>ارتباط هدفمند</span>
-                    <span>انتخاب آگاهانه</span>
-                    <span>رشد دوطرفه</span>
+                    <span>انتخاب مجری</span>
+                    <span>پیگیری کار</span>
+                    <span>تأیید نتیجه</span>
                   </div>
-                  <Link
-                    className="btn btn-peach flow-final-link"
-                    href="/register"
-                  >
-                    شروع مسیر با واکا <b>←</b>
-                  </Link>
                 </article>
               </div>
               <div aria-label="مراحل تجربه" className="flow-controls">
@@ -472,6 +463,12 @@ export function Journey() {
                 >
                   <span></span>همکاری
                 </button>
+                <Link
+                  className="btn btn-peach flow-final-link"
+                  href={audience === "employer" ? audienceCopy.employer.primaryHref : "/register"}
+                >
+                  {audience === "employer" ? "ثبت اولین سفارش" : "شروع مسیر با واکا"} <b>←</b>
+                </Link>
               </div>
               <div className="flow-progress-track">
                 <span id="flowProgressFill"></span>
@@ -511,7 +508,7 @@ export function Journey() {
                   alt="متخصص واکا در حال معرفی مهارت‌ها"
                   className="flow-person person-profile"
                   loading="lazy"
-                  src="/images/landing/journey-profile.webp"
+                  src="/images/landing/journey/journey-profile.webp"
                 />
                 <div className="flow-ui-card profile-ui">
                   <div className="flow-card-top">
@@ -528,7 +525,7 @@ export function Journey() {
                     </span>
                     <span>
                       <b>مریم احمدی</b>
-                      <small>طراح محصول دیجیتال</small>
+                      <small>مجری کارهای روزمره</small>
                     </span>
                     <span className="flow-online"></span>
                   </div>
@@ -539,9 +536,9 @@ export function Journey() {
                     <i style={{ "--bar": "94%" } as CSSProperties}></i>
                   </div>
                   <div className="flow-skill-tags">
-                    <span>UI / UX</span>
-                    <span>Figma</span>
-                    <span>تحقیق کاربر</span>
+                    <span>خرید</span>
+                    <span>تحویل بسته</span>
+                    <span>هماهنگی حضوری</span>
                   </div>
                 </div>
                 <span className="flow-float-note note-profile">
@@ -552,34 +549,25 @@ export function Journey() {
                 <div className="flow-orbit orbit-a"></div>
                 <div className="flow-orbit orbit-b"></div>
                 <Artwork
-                  alt="متخصص در حال بررسی فرصت شغلی"
+                  alt="مجری در حال بررسی یک سفارش"
                   className="flow-person person-opportunity"
                   loading="lazy"
-                  src="/images/landing/journey-opportunity.webp"
+                  src="/images/landing/journey/journey-opportunity.webp"
                 />
                 <div className="flow-ui-card opportunity-ui">
                   <div className="flow-card-top">
-                    <span className="flow-card-label">فرصت پیشنهادی</span>
-                    <span className="flow-match-chip">تطبیق بالا</span>
+                    <span className="flow-card-label">سفارش باز</span>
+                    <span className="flow-match-chip">حضوری</span>
                   </div>
-                  <div className="flow-job-title">طراح رابط و تجربه کاربری</div>
-                  <div className="flow-job-company">
-                    استودیو مسیر <span>·</span> تهران
-                  </div>
+                  <div className="flow-job-title">تحویل یک بستهٔ کوچک</div>
+                  <div className="flow-job-company">تهران</div>
                   <div className="flow-job-tags">
-                    <span>دورکاری</span>
-                    <span>تمام‌وقت</span>
-                  </div>
-                  <div className="flow-match-meter">
-                    <span style={{ width: "92%" }}></span>
-                  </div>
-                  <div className="flow-match-foot">
-                    <b>۹۲٪</b>
-                    <small>هماهنگی با مهارت‌ها</small>
+                    <span>۶۰ دقیقه</span>
+                    <span>تحویل بسته</span>
                   </div>
                 </div>
                 <span className="flow-float-note note-job">
-                  ↗ فرصت مناسب نزدیکه
+                  ↗ یه سفارش مناسب پیدا شد
                 </span>
               </div>
               <div className="flow-scene scene-connection" data-flow-scene="2">
@@ -589,22 +577,22 @@ export function Journey() {
                   alt="متخصص آماده همکاری"
                   className="flow-person person-connect-one"
                   loading="lazy"
-                  src="/images/landing/journey-worker.webp"
+                  src="/images/landing/journey/journey-worker.webp"
                 />
                 <Artwork
                   alt="سفارش‌دهنده با تبلت"
                   className="flow-person person-connect-two"
                   loading="lazy"
-                  src="/images/landing/journey-client.webp"
+                  src="/images/landing/journey/journey-client.webp"
                 />
                 <div className="flow-ui-card success-ui">
                   <span className="success-check">✓</span>
-                  <b>اتصال موفق!</b>
-                  <small>یک همکاری تازه شروع شد</small>
+                  <b>کار انجام شد!</b>
+                  <small>سفارش‌دهنده نتیجه رو تأیید کرد</small>
                   <span className="success-spark">✦</span>
                 </div>
                 <span className="flow-float-note note-connect">
-                  با هم، رو به جلو
+                  ✓ نتیجه تأیید شد
                 </span>
               </div>
               <div className="flow-stage-glow"></div>
@@ -735,18 +723,17 @@ export function Match({
           </div>
         </div>
         <div className="match-panel reveal">
-          <Artwork
-            alt="همراه واکا برای پیدا کردن دسته مناسب"
-            className="match-mascot"
-            loading="lazy"
-            src="/images/landing/match-mascot.webp"
-          />
           <div className="match-panel-head">
             <div>
               <h3>پروفایل سفارش تو</h3>
               <small>{stepLabel}</small>
             </div>
-            <span className="icon-box">✦</span>
+            <Artwork
+              alt=""
+              className="match-profile-avatar"
+              loading="lazy"
+              src="/images/landing/order-profile-avatar.webp"
+            />
           </div>
           <div className="match-progress">
             <span style={{ width: progress }}></span>

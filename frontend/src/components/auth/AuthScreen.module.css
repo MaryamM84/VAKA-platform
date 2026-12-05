@@ -249,6 +249,30 @@
   line-height: 1.35;
 }
 
+.methods button {
+  position: relative;
+  isolation: isolate;
+}
+
+.methods button + button {
+  --method-halo-direction: to right;
+}
+
+.methods button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(var(--method-halo-direction, to left), #edf2ee, #f3f6f3 44%, transparent 92%);
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+
+.methods button[aria-pressed="false"]::before {
+  opacity: 1;
+}
+
 .methods .icon {
   width: 15px;
   height: 15px;

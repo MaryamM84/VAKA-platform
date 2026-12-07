@@ -49,6 +49,7 @@ type ApiPage = {
 
 type Query = {
   category_id?: string;
+  include_subcategories?: boolean;
   city?: string;
   region?: string;
   min_budget?: number;
@@ -509,6 +510,9 @@ export default function HomePage() {
 
     if (activeCategory !== "all") {
       result.category_id = activeCategory;
+      result.include_subcategories = categories.some(
+        (category) => category.parent_category_id === activeCategory,
+      );
     }
 
     return result;
@@ -519,6 +523,7 @@ export default function HomePage() {
     filters.city,
     filters.region,
     activeCategory,
+    categories,
   ]);
 
   useEffect(() => {

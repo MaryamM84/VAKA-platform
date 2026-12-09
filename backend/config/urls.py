@@ -43,6 +43,7 @@ urlpatterns = [
     path("api/auth/", include("accounts.urls")),
     path("api/profile/", include("accounts.profile_urls")),
     path("api/profiles/", include("accounts.public_profile_urls")),
+    path("api/", include("reviews.urls")),
     path("api/", include("tasks.urls")),
     path("api/offers/", include("offers.urls")),
     path("api/executor/", include("execution.urls")),

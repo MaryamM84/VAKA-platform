@@ -1,6 +1,6 @@
 """Read-only task monitoring APIs scoped to the authenticated task employer."""
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import extend_schema, OpenApiResponse
+from drf_spectacular.utils import extend_schema, OpenApiResponse, OpenApiParameter
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -16,8 +16,12 @@ from tasks.permissions import IsEmployer
 
 from .employer_serializers import EmployerAssignedExecutorSerializer, EmployerSettlementSerializer
 from payments.settlement import approve_and_settle_task
-from .models import TaskProgressReport
-from .serializers import ProgressReportReadSerializer, ProgressReportListResponseSerializer
+from payments.idempotency import validate_idempotency_key
+from .models import TaskDelivery, TaskProgressReport
+from .serializers import (
+    DeliveryReadSerializer, ProgressReportReadSerializer,
+    ProgressReportListResponseSerializer,
+)
 
 
 PHONE_VISIBLE_STATUSES = frozenset({
@@ -113,6 +117,38 @@ class EmployerTaskProgressReportsView(APIView):
         return response
 
 
+class EmployerTaskDeliveryView(APIView):
+    permission_classes = [IsAuthenticated, IsEmployer]
+
+    @extend_schema(
+        tags=["Employer Task Monitoring"],
+        operation_id="employer_task_delivery_retrieve",
+        summary="View final delivery evidence submitted by the assigned executor",
+        responses={
+            200: DeliveryReadSerializer,
+            404: OpenApiResponse(description="Task or submitted delivery not found."),
+        },
+    )
+    def get(self, request, task_id):
+        task = owned_task_or_404(request=request, task_id=task_id)
+        bid = accepted_bid_or_404(task=task)
+        delivery = TaskDelivery.objects.filter(
+            task=task, executor_profile_id=bid.executor_profile_id,
+        ).first()
+        if delivery is None:
+            raise NotFound("No delivery has been submitted for this task.")
+        response = Response(DeliveryReadSerializer({
+            "delivery_id": delivery.pk,
+            "task_id": delivery.task_id,
+            "summary": delivery.summary,
+            "evidence_urls": delivery.evidence_urls,
+            "created_at": delivery.created_at,
+            "status": task.status,
+        }).data)
+        response["Cache-Control"] = "private, no-store"
+        return response
+
+
 class EmployerApproveDeliveryView(APIView):
     permission_classes = [IsAuthenticated, IsEmployer]
 
@@ -121,10 +157,19 @@ class EmployerApproveDeliveryView(APIView):
         summary="Approve delivery and settle the task into internal wallets",
         description="Owner only. Worker labor commission is deducted from the agreed wage; employer commission is included in escrow. Approved purchase receipts are already reimbursed; unused purchase budget is refunded. Pending claims must be resolved. Repeated approval does not pay twice.",
         request=None,
-        responses={200: EmployerSettlementSerializer, 400: OpenApiResponse(description="Unexpected request fields."), 403: OpenApiResponse(description="Employer role required."), 404: OpenApiResponse(description="Task not found."), 409: OpenApiResponse(description="Task, claims or escrow not eligible for settlement.")},
+        parameters=[
+            OpenApiParameter(
+                name="Idempotency-Key", type=str,
+                location=OpenApiParameter.HEADER, required=True,
+            ),
+        ],
+        responses={200: EmployerSettlementSerializer, 400: OpenApiResponse(description="Unexpected request fields or missing Idempotency-Key."), 403: OpenApiResponse(description="Employer role required."), 404: OpenApiResponse(description="Task not found."), 409: OpenApiResponse(description="Task, claims, escrow or idempotency state is not eligible for settlement.")},
     )
     def post(self, request, task_id):
         if request.data:
             raise ValidationError("This endpoint accepts no request fields.")
-        payload = approve_and_settle_task(task_id=task_id, actor=request.user)
+        key = validate_idempotency_key(request.headers.get("Idempotency-Key", ""))
+        payload = approve_and_settle_task(
+            task_id=task_id, actor=request.user, idempotency_key=key,
+        )
         return Response(EmployerSettlementSerializer(payload).data)

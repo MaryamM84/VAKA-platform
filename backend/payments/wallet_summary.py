@@ -15,8 +15,10 @@ def get_wallet_summary(*, user):
     # settling delivery. Do not lock tasks/reservations here (reverse order).
     wallet = Wallet.objects.select_for_update().get(pk=wallet.pk)
     held = EscrowReservation.objects.filter(
-        wallet=wallet, status=EscrowStatus.HELD.value,
+        wallet=wallet,
+        status__in=(EscrowStatus.HELD.value, EscrowStatus.DISPUTED.value),
     )
+    disputed = held.filter(status=EscrowStatus.DISPUTED.value)
     amounts = held.aggregate(
         labor=Sum("labor_amount"), expenses=Sum("expense_amount"),
         employer_fee=Sum("employer_fee_amount"),
@@ -26,6 +28,19 @@ def get_wallet_summary(*, user):
     reimbursed = ExpenseClaim.objects.filter(
         escrow_reservation__in=held, status=ExpenseClaimStatus.APPROVED,
     ).aggregate(value=Sum("amount_irr"))["value"] or 0
+    disputed_amounts = disputed.aggregate(
+        labor=Sum("labor_amount"), expenses=Sum("expense_amount"),
+        employer_fee=Sum("employer_fee_amount"),
+    )
+    disputed_reimbursed = ExpenseClaim.objects.filter(
+        escrow_reservation__in=disputed, status=ExpenseClaimStatus.APPROVED,
+    ).aggregate(value=Sum("amount_irr"))["value"] or 0
+    wallet.reserved_disputed_amount = int(
+        (disputed_amounts["labor"] or 0)
+        + (disputed_amounts["expenses"] or 0)
+        + (disputed_amounts["employer_fee"] or 0)
+        - disputed_reimbursed
+    )
     wallet.reserved_labor_amount = int(amounts["labor"] or 0)
     wallet.reserved_expense_amount = int((amounts["expenses"] or 0) - reimbursed)
     wallet.reserved_employer_fee_amount = int(amounts["employer_fee"] or 0)

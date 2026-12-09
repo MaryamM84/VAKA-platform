@@ -78,6 +78,8 @@ def _validate_actor(*, task, event, actor):
             raise PermissionDenied("Only the assigned active executor may perform this action.")
     if event in ("dispute_opened", "cancellation_disputed"):
         from offers.models import Bid, BidStatus
+        if actor is None:
+            raise PermissionDenied("An authenticated task party must open the dispute.")
         if actor is not None and (
             not actor.is_active or
             not (actor.pk == task.employer_user_id or
@@ -95,6 +97,8 @@ def _validate_actor(*, task, event, actor):
 
 FINANCE_REQUIRED = {
     "funding_confirmed": frozenset((EscrowStatus.HELD,)),
+    "dispute_opened": frozenset((EscrowStatus.DISPUTED,)),
+    "cancellation_disputed": frozenset((EscrowStatus.DISPUTED,)),
     "funding_failed": frozenset((EscrowStatus.FAILED,)),
     "settlement_confirmed": frozenset((EscrowStatus.RELEASED,)),
     "arbitration_settled": frozenset((EscrowStatus.RELEASED, EscrowStatus.PARTIALLY_SETTLED)),

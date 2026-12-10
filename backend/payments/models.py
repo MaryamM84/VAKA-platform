@@ -307,10 +307,19 @@ class EscrowSettlement(models.Model):
                 condition=Q(released_amount=F("worker_credit_amount") + F("platform_fee_amount")),
                 name="ck_escrow_settle_breakdown",
             ),
+            
             models.CheckConstraint(
-                condition=Q(strategy__in=Strategy.values),
+                condition=Q(
+                    strategy__in=[
+                        "EMPLOYER_APPROVAL",
+                        "FULL_RELEASE",
+                        "FULL_REFUND",
+                        "PARTIAL_SETTLEMENT",
+                    ]
+                ),
                 name="ck_escrow_settle_strategy",
             ),
+
         ]
 
     def save(self, *args, **kwargs):

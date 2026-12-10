@@ -108,7 +108,42 @@ class APISchemaTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         properties = response.json()["components"]["schemas"]["WalletSummary"]["properties"]
         for name in (
-            "reserved_labor_amount", "reserved_expense_amount", "reserved_employer_fee_amount",
+            "reserved_labor_amount", "reserved_disputed_amount", "reserved_expense_amount", "reserved_employer_fee_amount",
             "reserved_task_budget", "reserved_unclassified_amount", "balance_excluding_reserved_employer_fee",
         ):
             self.assertEqual(properties[name]["type"], "integer", name)
+
+
+    def test_delivery_dispute_and_strategy_settlement_apis_are_documented(self):
+        response = self.client.get(reverse("schema"), {"format": "json"})
+        self.assertEqual(response.status_code, 200)
+        schema = response.json()
+        paths = schema["paths"]
+        expected = {
+            "/api/disputes/mine/": ("get",),
+            "/api/employer/tasks/{task_id}/delivery/": ("get",),
+            "/api/tasks/{task_id}/disputes/": ("get", "post"),
+            "/api/tasks/{task_id}/disputes/{dispute_id}/": ("get",),
+            "/api/tasks/{task_id}/disputes/{dispute_id}/evidence/": ("post",),
+            "/api/tasks/{task_id}/disputes/{dispute_id}/evidence/{evidence_id}/": ("get",),
+            "/api/arbiter/disputes/": ("get",),
+            "/api/arbiter/disputes/{dispute_id}/": ("get",),
+            "/api/arbiter/disputes/{dispute_id}/start-review/": ("post",),
+            "/api/arbiter/disputes/{dispute_id}/decision/": ("post",),
+            "/api/arbiter/disputes/{dispute_id}/close/": ("post",),
+        }
+        for path, methods in expected.items():
+            with self.subTest(path=path):
+                self.assertIn(path, paths)
+                for method in methods:
+                    self.assertIn(method, paths[path])
+
+        decision_parameters = paths[
+            "/api/arbiter/disputes/{dispute_id}/decision/"
+        ]["post"]["parameters"]
+        self.assertTrue(any(
+            item["name"] == "Idempotency-Key"
+            and item["in"] == "header"
+            and item.get("required") is True
+            for item in decision_parameters
+        ))

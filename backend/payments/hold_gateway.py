@@ -29,14 +29,14 @@ class VerifiedHeldReservation:
     state: EscrowStatus
 
 
-def read_verified_held_reservation(*, task_id, bid_id):
-    """Return the current verified HELD reservation, otherwise fail closed."""
+def _read_verified_reservation(*, task_id, bid_id, expected_status):
+    """Return a verified reservation in the exact expected state, else fail closed."""
     reservation = (
         EscrowReservation.objects.select_related("task", "bid", "wallet")
         .filter(
             task_id=task_id,
             bid_id=bid_id,
-            status=EscrowStatus.HELD.value,
+            status=expected_status.value,
         )
         .order_by("-created_at", "-reservation_id")
         .first()
@@ -137,5 +137,19 @@ def read_verified_held_reservation(*, task_id, bid_id):
         bid_reference=str(reservation.bid_id),
         escrow_reference=str(reservation.reservation_id),
         operation_reference=str(reservation.operation_reference),
-        state=EscrowStatus.HELD,
+        state=expected_status,
+    )
+
+
+def read_verified_held_reservation(*, task_id, bid_id):
+    """Return the current verified HELD reservation, otherwise fail closed."""
+    return _read_verified_reservation(
+        task_id=task_id, bid_id=bid_id, expected_status=EscrowStatus.HELD,
+    )
+
+
+def read_verified_disputed_reservation(*, task_id, bid_id):
+    """Return the current verified dispute-locked reservation, otherwise fail closed."""
+    return _read_verified_reservation(
+        task_id=task_id, bid_id=bid_id, expected_status=EscrowStatus.DISPUTED,
     )

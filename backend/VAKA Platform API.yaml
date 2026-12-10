@@ -188,6 +188,173 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminVerificationApplicationPage'
           description: ''
+  /api/arbiter/disputes/:
+    get:
+      operationId: arbiter_disputes_list
+      summary: List disputes assigned to the referee queue
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - Arbiter Disputes
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisputeListResponse'
+          description: ''
+        '403':
+          description: ARBITER role required.
+  /api/arbiter/disputes/{dispute_id}/:
+    get:
+      operationId: arbiter_dispute_retrieve
+      summary: Retrieve a dispute case and its private evidence metadata
+      parameters:
+      - in: path
+        name: dispute_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Arbiter Disputes
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisputeRead'
+          description: ''
+        '403':
+          description: ARBITER role required.
+        '404':
+          description: Dispute not found.
+  /api/arbiter/disputes/{dispute_id}/close/:
+    post:
+      operationId: arbiter_dispute_close
+      summary: Close a DECIDED dispute after its escrow settlement is recorded
+      parameters:
+      - in: path
+        name: dispute_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Arbiter Disputes
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisputeRead'
+          description: ''
+        '403':
+          description: ARBITER role required.
+        '409':
+          description: Dispute is not ready to close.
+  /api/arbiter/disputes/{dispute_id}/decision/:
+    post:
+      operationId: arbiter_dispute_record_decision
+      description: Requires Idempotency-Key. The server calculates the remaining held
+        amount after already-approved purchase reimbursements. For partial settlement,
+        release_amount + refund_amount must equal that held amount.
+      summary: Record and execute a full release, full refund or partial settlement
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: dispute_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Arbiter Disputes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DisputeDecisionInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DisputeDecisionInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DisputeDecisionInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisputeDecisionResponse'
+          description: ''
+        '400':
+          description: Invalid decision or missing Idempotency-Key.
+        '403':
+          description: ARBITER role required.
+        '404':
+          description: Dispute not found.
+        '409':
+          description: Invalid state, amount mismatch or idempotency conflict.
+  /api/arbiter/disputes/{dispute_id}/start-review/:
+    post:
+      operationId: arbiter_dispute_start_review
+      summary: Move an OPEN dispute into UNDER_REVIEW
+      parameters:
+      - in: path
+        name: dispute_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Arbiter Disputes
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisputeRead'
+          description: ''
+        '403':
+          description: ARBITER role required.
+        '409':
+          description: Invalid dispute transition.
   /api/auth/login/otp/send/:
     post:
       operationId: auth_login_otp_send_create
@@ -433,6 +600,11 @@ paths:
           type: string
         description: Search task description (case-insensitive).
       - in: query
+        name: include_subcategories
+        schema:
+          type: boolean
+        description: Also match tasks in active descendants of category_id.
+      - in: query
         name: latitude
         schema:
           type: number
@@ -521,6 +693,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/TaskDiscovery'
           description: ''
+  /api/disputes/mine/:
+    get:
+      operationId: my_disputes_list
+      summary: List disputes involving the authenticated employer or executor
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - Disputes
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisputeListResponse'
+          description: ''
   /api/employer/tasks/{task_id}/approve-delivery/:
     post:
       operationId: employer_tasks_approve_delivery_create
@@ -530,6 +735,11 @@ paths:
         must be resolved. Repeated approval does not pay twice.
       summary: Approve delivery and settle the task into internal wallets
       parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        required: true
       - in: path
         name: task_id
         schema:
@@ -549,13 +759,39 @@ paths:
                 $ref: '#/components/schemas/EmployerSettlement'
           description: ''
         '400':
-          description: Unexpected request fields.
+          description: Unexpected request fields or missing Idempotency-Key.
         '403':
           description: Employer role required.
         '404':
           description: Task not found.
         '409':
-          description: Task, claims or escrow not eligible for settlement.
+          description: Task, claims, escrow or idempotency state is not eligible for
+            settlement.
+  /api/employer/tasks/{task_id}/delivery/:
+    get:
+      operationId: employer_task_delivery_retrieve
+      summary: View final delivery evidence submitted by the assigned executor
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Employer Task Monitoring
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryRead'
+          description: ''
+        '404':
+          description: Task or submitted delivery not found.
   /api/employer/tasks/{task_id}/executor/:
     get:
       operationId: employer_assigned_executor_retrieve
@@ -2450,6 +2686,186 @@ paths:
           description: Task not found.
         '409':
           description: Task cannot be cancelled.
+  /api/tasks/{task_id}/disputes/:
+    get:
+      operationId: task_disputes_list
+      summary: List disputes for a task (task parties or ARBITER)
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Disputes
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DisputeRead'
+          description: ''
+        '404':
+          description: Task not found.
+    post:
+      operationId: task_dispute_open
+      description: Only the task employer or the accepted executor may open a dispute
+        after delivery submission. Pending purchase claims must first be resolved.
+        The escrow remains reserved and changes to DISPUTED.
+      summary: Open a dispute and lock the task escrow
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Disputes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DisputeCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DisputeCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DisputeCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisputeRead'
+          description: ''
+        '400':
+          description: Invalid dispute details or evidence.
+        '403':
+          description: Not an active task party.
+        '404':
+          description: Task not found.
+        '409':
+          description: Task, receipt claims or escrow are not eligible.
+  /api/tasks/{task_id}/disputes/{dispute_id}/:
+    get:
+      operationId: task_dispute_retrieve
+      summary: Retrieve a dispute visible to a task party or ARBITER
+      parameters:
+      - in: path
+        name: dispute_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Disputes
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisputeRead'
+          description: ''
+        '404':
+          description: Dispute not found.
+  /api/tasks/{task_id}/disputes/{dispute_id}/evidence/:
+    post:
+      operationId: task_dispute_evidence_add
+      summary: Append evidence to an OPEN or UNDER_REVIEW dispute
+      parameters:
+      - in: path
+        name: dispute_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Disputes
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DisputeEvidenceUploadRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DisputeEvidenceUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DisputeEvidenceRead'
+          description: ''
+        '403':
+          description: Only task parties may upload evidence.
+        '409':
+          description: Dispute is no longer accepting evidence.
+  /api/tasks/{task_id}/disputes/{dispute_id}/evidence/{evidence_id}/:
+    get:
+      operationId: task_dispute_evidence_download
+      summary: Download private dispute evidence (task parties or ARBITER)
+      parameters:
+      - in: path
+        name: dispute_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: evidence_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Disputes
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Private evidence file
+        '404':
+          description: Evidence not found.
   /api/tasks/{task_id}/expense-claims/:
     get:
       operationId: tasks_expense_claims_list
@@ -2511,6 +2927,11 @@ paths:
     post:
       operationId: tasks_expense_claims_approve_create
       parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        required: true
       - in: path
         name: claim_id
         schema:
@@ -2535,8 +2956,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/ExpenseClaimRead'
           description: ''
+        '400':
+          description: Missing or invalid Idempotency-Key.
         '409':
-          description: Claim not pending or unfunded
+          description: Claim not pending, unfunded or idempotency conflict
   /api/tasks/{task_id}/expense-claims/{claim_id}/receipts/{receipt_id}/:
     get:
       operationId: tasks_expense_claims_receipts_retrieve
@@ -3635,6 +4058,16 @@ components:
           type: boolean
       required:
       - name
+    DecisionEnum:
+      enum:
+      - FULL_RELEASE
+      - FULL_REFUND
+      - PARTIAL_SETTLEMENT
+      type: string
+      description: |-
+        * `FULL_RELEASE` - Full release to executor
+        * `FULL_REFUND` - Full refund to employer
+        * `PARTIAL_SETTLEMENT` - Partial settlement
     DeliveryInputRequest:
       type: object
       properties:
@@ -3688,6 +4121,373 @@ components:
       description: |-
         * `CREDIT` - Credit
         * `DEBIT` - Debit
+    DisputeCreateRequest:
+      type: object
+      properties:
+        subject:
+          type: string
+          minLength: 3
+          maxLength: 180
+        reason_code:
+          $ref: '#/components/schemas/ReasonCodeEnum'
+        description:
+          type: string
+          minLength: 10
+          maxLength: 10000
+        evidence:
+          type: array
+          items:
+            type: string
+            format: binary
+          maxItems: 5
+      required:
+      - description
+      - reason_code
+      - subject
+    DisputeDecisionInputRequest:
+      type: object
+      properties:
+        decision:
+          $ref: '#/components/schemas/DecisionEnum'
+        release_amount:
+          type: integer
+          minimum: 1
+        refund_amount:
+          type: integer
+          minimum: 1
+        decision_reason:
+          type: string
+          minLength: 10
+          maxLength: 5000
+      required:
+      - decision
+      - decision_reason
+    DisputeDecisionResponse:
+      type: object
+      properties:
+        dispute_id:
+          type: string
+          format: uuid
+        task_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        decision:
+          type: string
+        escrow_status:
+          type: string
+        held_amount:
+          type: integer
+        release_amount:
+          type: integer
+        refund_amount:
+          type: integer
+        currency_code:
+          type: string
+        settlement_id:
+          type: string
+          format: uuid
+        decision_reason:
+          type: string
+        decided_at:
+          type: string
+          format: date-time
+      required:
+      - currency_code
+      - decided_at
+      - decision
+      - decision_reason
+      - dispute_id
+      - escrow_status
+      - held_amount
+      - refund_amount
+      - release_amount
+      - settlement_id
+      - status
+      - task_id
+    DisputeEvidenceRead:
+      type: object
+      properties:
+        evidence_id:
+          type: string
+          format: uuid
+          readOnly: true
+        file_name:
+          type: string
+          readOnly: true
+        mime_type:
+          type: string
+          readOnly: true
+        size_bytes:
+          type: integer
+          readOnly: true
+        uploaded_by_user_id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        url:
+          type: string
+          readOnly: true
+      required:
+      - created_at
+      - evidence_id
+      - file_name
+      - mime_type
+      - size_bytes
+      - uploaded_by_user_id
+      - url
+    DisputeEvidenceUploadRequest:
+      type: object
+      properties:
+        evidence:
+          type: array
+          items:
+            type: string
+            format: binary
+          maxItems: 5
+          minItems: 1
+      required:
+      - evidence
+    DisputeListResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        summary:
+          $ref: '#/components/schemas/DisputeListSummary'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DisputeRead'
+      required:
+      - count
+      - next
+      - previous
+      - results
+      - summary
+    DisputeListSummary:
+      type: object
+      properties:
+        total:
+          type: integer
+        open:
+          type: integer
+        under_review:
+          type: integer
+        decided:
+          type: integer
+        closed:
+          type: integer
+      required:
+      - closed
+      - decided
+      - open
+      - total
+      - under_review
+    DisputeRead:
+      type: object
+      properties:
+        dispute_id:
+          type: string
+          format: uuid
+          readOnly: true
+        task_id:
+          type: string
+          format: uuid
+          readOnly: true
+        task_title:
+          type: string
+          readOnly: true
+        task_status:
+          type: string
+          readOnly: true
+        employer_name:
+          type: string
+          readOnly: true
+        executor_profile_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        executor_name:
+          type: string
+          nullable: true
+          readOnly: true
+        escrow_reservation_id:
+          type: string
+          format: uuid
+          readOnly: true
+        opened_by_user_id:
+          type: string
+          format: uuid
+          readOnly: true
+        subject:
+          type: string
+          readOnly: true
+        reason_code:
+          allOf:
+          - $ref: '#/components/schemas/ReasonCodeEnum'
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ToStatusEnum'
+          readOnly: true
+        escrow_status:
+          type: string
+          readOnly: true
+        held_amount:
+          type: integer
+          readOnly: true
+        currency_code:
+          type: string
+          readOnly: true
+        delivery:
+          allOf:
+          - $ref: '#/components/schemas/DeliveryRead'
+          readOnly: true
+        purchase_receipt_claims:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpenseClaimRead'
+          readOnly: true
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/DisputeEvidenceRead'
+          readOnly: true
+        status_history:
+          type: array
+          items:
+            $ref: '#/components/schemas/DisputeStatusHistoryRead'
+          readOnly: true
+        decision:
+          readOnly: true
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/DecisionEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        release_amount:
+          type: integer
+          readOnly: true
+        refund_amount:
+          type: integer
+          readOnly: true
+        decision_reason:
+          type: string
+          readOnly: true
+        decided_by_user_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        decided_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        closed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        settlement:
+          allOf:
+          - $ref: '#/components/schemas/EscrowSettlementRead'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - closed_at
+      - created_at
+      - currency_code
+      - decided_at
+      - decided_by_user_id
+      - decision
+      - decision_reason
+      - delivery
+      - description
+      - dispute_id
+      - employer_name
+      - escrow_reservation_id
+      - escrow_status
+      - evidence
+      - executor_name
+      - executor_profile_id
+      - held_amount
+      - opened_by_user_id
+      - purchase_receipt_claims
+      - reason_code
+      - refund_amount
+      - release_amount
+      - settlement
+      - status
+      - status_history
+      - subject
+      - task_id
+      - task_status
+      - task_title
+      - updated_at
+    DisputeStatusHistoryRead:
+      type: object
+      properties:
+        history_id:
+          type: string
+          format: uuid
+          readOnly: true
+        from_status:
+          readOnly: true
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/ToStatusEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        to_status:
+          allOf:
+          - $ref: '#/components/schemas/ToStatusEnum'
+          readOnly: true
+        changed_by_user_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        reason:
+          type: string
+          readOnly: true
+        metadata:
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - changed_by_user_id
+      - created_at
+      - from_status
+      - history_id
+      - metadata
+      - reason
+      - to_status
     DocumentTypeEnum:
       enum:
       - NATIONAL_CARD_FRONT
@@ -3993,6 +4793,47 @@ components:
       - worker_fee_amount
       - worker_labor_paid
       - worker_total_received
+    EscrowSettlementRead:
+      type: object
+      properties:
+        settlement_id:
+          type: string
+          format: uuid
+        strategy:
+          type: string
+        held_amount:
+          type: integer
+        released_amount:
+          type: integer
+        refunded_amount:
+          type: integer
+        worker_credit_amount:
+          type: integer
+        platform_fee_amount:
+          type: integer
+        currency_code:
+          type: string
+        reason:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        ledger_entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/WalletLedgerEntryRead'
+      required:
+      - created_at
+      - currency_code
+      - held_amount
+      - ledger_entries
+      - platform_fee_amount
+      - reason
+      - refunded_amount
+      - released_amount
+      - settlement_id
+      - strategy
+      - worker_credit_amount
     ExecutorTaskCard:
       type: object
       properties:
@@ -4386,6 +5227,9 @@ components:
           minimum: 1
         mode:
           $ref: '#/components/schemas/ModeEnum'
+        include_subcategories:
+          type: boolean
+          default: false
       required:
       - category_id
       - duration_minutes
@@ -4596,6 +5440,9 @@ components:
       - updated_at
       - user_id
       - verification_status
+    NullEnum:
+      enum:
+      - null
     OTPPendingResponse:
       type: object
       properties:
@@ -5214,6 +6061,22 @@ components:
       description: |-
         * `REGISTER` - Register
         * `LOGIN` - Login
+    ReasonCodeEnum:
+      enum:
+      - QUALITY
+      - INCOMPLETE
+      - LATE_DELIVERY
+      - NOT_AS_DESCRIBED
+      - COMMUNICATION
+      - OTHER
+      type: string
+      description: |-
+        * `QUALITY` - Quality not as agreed
+        * `INCOMPLETE` - Incomplete delivery
+        * `LATE_DELIVERY` - Late delivery
+        * `NOT_AS_DESCRIBED` - Not as described
+        * `COMMUNICATION` - Communication issue
+        * `OTHER` - Other
     RegisterRequest:
       type: object
       properties:
@@ -6016,6 +6879,18 @@ components:
         * `COMPLETED` - Completed
         * `CANCELLED` - Cancelled
         * `EXPIRED` - Expired
+    ToStatusEnum:
+      enum:
+      - OPEN
+      - UNDER_REVIEW
+      - DECIDED
+      - CLOSED
+      type: string
+      description: |-
+        * `OPEN` - Open
+        * `UNDER_REVIEW` - Under Review
+        * `DECIDED` - Decided
+        * `CLOSED` - Closed
     TokenRefreshRequestRequest:
       type: object
       properties:
@@ -6041,6 +6916,34 @@ components:
           minLength: 1
       required:
       - token
+    TransactionTypeEnum:
+      enum:
+      - DEPOSIT
+      - ESCROW_RESERVATION
+      - ESCROW_RELEASE
+      - ESCROW_REFUND
+      - EXPENSE_REIMBURSEMENT
+      - TASK_EARNINGS
+      - PLATFORM_FEE
+      - ARBITRATION_RELEASE
+      - ARBITRATION_AWARD
+      - ARBITRATION_REFUND
+      - WITHDRAWAL
+      - WITHDRAWAL_FEE
+      type: string
+      description: |-
+        * `DEPOSIT` - Deposit
+        * `ESCROW_RESERVATION` - Escrow reservation
+        * `ESCROW_RELEASE` - Escrow release
+        * `ESCROW_REFUND` - Escrow refund
+        * `EXPENSE_REIMBURSEMENT` - Expense reimbursement
+        * `TASK_EARNINGS` - Task earnings
+        * `PLATFORM_FEE` - Platform fee
+        * `ARBITRATION_RELEASE` - Arbitration release
+        * `ARBITRATION_AWARD` - Arbitration award
+        * `ARBITRATION_REFUND` - Arbitration refund
+        * `WITHDRAWAL` - Withdrawal
+        * `WITHDRAWAL_FEE` - Withdrawal fee
     UrgencyEnum:
       enum:
       - LOW
@@ -6162,6 +7065,46 @@ components:
         * `SUCCEEDED` - Succeeded
         * `FAILED` - Failed
         * `CANCELLED` - Cancelled
+    WalletLedgerEntryRead:
+      type: object
+      properties:
+        transaction_id:
+          type: string
+          format: uuid
+          readOnly: true
+        transaction_type:
+          allOf:
+          - $ref: '#/components/schemas/TransactionTypeEnum'
+          readOnly: true
+        direction:
+          allOf:
+          - $ref: '#/components/schemas/DirectionEnum'
+          readOnly: true
+        amount:
+          type: integer
+          readOnly: true
+        currency_code:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        idempotency_key:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - created_at
+      - currency_code
+      - description
+      - direction
+      - idempotency_key
+      - transaction_id
+      - transaction_type
     WalletSummary:
       type: object
       properties:
@@ -6185,6 +7128,10 @@ components:
           type: integer
           readOnly: true
           description: Agreed gross labor still held for active reservations, in IRR.
+        reserved_disputed_amount:
+          type: integer
+          readOnly: true
+          description: Remaining escrow amount locked by open disputes, in IRR.
         reserved_expense_amount:
           type: integer
           readOnly: true
@@ -6219,6 +7166,7 @@ components:
       - balance_excluding_reserved_employer_fee
       - currency_code
       - reserved_balance
+      - reserved_disputed_amount
       - reserved_employer_fee_amount
       - reserved_expense_amount
       - reserved_labor_amount

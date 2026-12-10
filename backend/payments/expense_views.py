@@ -2,7 +2,7 @@
 
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import extend_schema, OpenApiResponse
+from drf_spectacular.utils import extend_schema, OpenApiResponse, OpenApiParameter
 from rest_framework import status
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
@@ -16,6 +16,7 @@ from .expense_receipts import private_receipt_storage
 from .expense_serializers import (
     ExpenseClaimCreateSerializer, ExpenseClaimReadSerializer, ExpenseRejectSerializer,
 )
+from .idempotency import validate_idempotency_key
 from .expense_services import (
     approve_expense_claim, reject_expense_claim, submit_expense_claim, visible_claims,
 )
@@ -57,11 +58,22 @@ class ExpenseClaimApproveView(APIView):
 
     @extend_schema(
         tags=["Expense Claims"], request=None,
+        parameters=[
+            OpenApiParameter(
+                name="Idempotency-Key", type=str,
+                location=OpenApiParameter.HEADER, required=True,
+            ),
+        ],
         responses={200: ExpenseClaimReadSerializer,
-                   409: OpenApiResponse(description="Claim not pending or unfunded")},
+                   400: OpenApiResponse(description="Missing or invalid Idempotency-Key."),
+                   409: OpenApiResponse(description="Claim not pending, unfunded or idempotency conflict")},
     )
     def post(self, request, task_id, claim_id):
-        claim = approve_expense_claim(task_id=task_id, claim_id=claim_id, actor=request.user)
+        key = validate_idempotency_key(request.headers.get("Idempotency-Key", ""))
+        claim = approve_expense_claim(
+            task_id=task_id, claim_id=claim_id, actor=request.user,
+            idempotency_key=key,
+        )
         return Response(ExpenseClaimReadSerializer(
             claim, context={"request": request},
         ).data)

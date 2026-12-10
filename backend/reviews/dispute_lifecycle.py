@@ -1,8 +1,8 @@
-"""Independent dispute policy. Exact dispute stages require product approval.
+"""Independent dispute policy.
 
-FS §7 requires separation of task, escrow and dispute state. FS defines
-when task DISPUTED may resolve, but does not prescribe detailed case stages.
-These internal stage names are provisional and are NOT public API values.
+Task, escrow and dispute state remain separate. The case lifecycle uses the
+OPEN, UNDER_REVIEW, DECIDED and CLOSED stages; the dispute API exposes these
+values while task and escrow continue to use their own state machines.
 """
 from dataclasses import dataclass
 from enum import Enum

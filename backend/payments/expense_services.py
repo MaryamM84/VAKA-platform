@@ -11,6 +11,7 @@ from django.utils import timezone
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
 from execution.workspace_services import approved_executor_profile
+from accounts.models import UserRole
 from offers.models import Bid, BidStatus
 from tasks.choices import TaskStatus
 from tasks.models import Task
@@ -18,6 +19,7 @@ from tasks.models import Task
 from .expense_models import ExpenseClaim, ExpenseClaimStatus, ExpenseReceipt
 from .expense_receipts import MAX_RECEIPTS, new_receipt_key, private_receipt_storage
 from .hold_gateway import read_verified_held_reservation
+from .idempotency import begin_idempotent_operation, complete_idempotent_operation
 from .lifecycle import EscrowStatus
 from .models import (
     EscrowReservation, Wallet, WalletTransaction, WalletTransactionDirection,
@@ -44,7 +46,14 @@ def is_claim_party(*, task, actor):
 
 def visible_claims(*, task_id, actor):
     task = get_object_or_404(Task, pk=task_id, deleted_at__isnull=True)
-    if not is_claim_party(task=task, actor=actor):
+    is_authorized_referee = False
+    if actor and actor.is_authenticated and actor.is_active:
+        from reviews.models import Dispute
+        from reviews.services import is_arbiter
+        is_authorized_referee = (
+            is_arbiter(user=actor) and Dispute.objects.filter(task=task).exists()
+        )
+    if not is_claim_party(task=task, actor=actor) and not is_authorized_referee:
         raise NotFound("Task not found.")
     return task, ExpenseClaim.objects.filter(task=task).prefetch_related("receipts")
 
@@ -134,19 +143,40 @@ def submit_expense_claim(*, task_id, actor, amount_irr, description, receipts):
 
 
 @transaction.atomic
-def approve_expense_claim(*, task_id, claim_id, actor):
+def approve_expense_claim(*, task_id, claim_id, actor, idempotency_key):
     task = _locked_task(task_id)
-    if task.employer_user_id != actor.pk:
-        raise PermissionDenied("Only the task employer can approve receipts.")
+    if (
+        task.employer_user_id != actor.pk
+        or not actor.is_active
+        or not UserRole.objects.filter(user=actor, role__code="EMPLOYER").exists()
+    ):
+        raise PermissionDenied("Only the active task employer can approve receipts.")
     claim = get_object_or_404(
         ExpenseClaim.objects.select_for_update().select_related("executor_profile"),
         pk=claim_id, task=task,
     )
-    if claim.status == ExpenseClaimStatus.APPROVED:
-        # Repeated POST returns the original result; it never posts money again.
-        if not claim.employer_debit_id or not claim.worker_credit_id:
-            raise WalletOperationConflict("Approved claim has no matching ledger references.")
+    idem_record, replay = begin_idempotent_operation(
+        user=actor,
+        operation_type="EXPENSE_CLAIM_APPROVAL",
+        idempotency_key=idempotency_key,
+        payload={
+            "task_id": str(task.pk),
+            "claim_id": str(claim.pk),
+            "amount_irr": claim.amount_irr,
+        },
+    )
+    if replay:
+        if (
+            claim.status != ExpenseClaimStatus.APPROVED
+            or not claim.employer_debit_id or not claim.worker_credit_id
+            or idem_record.response_body.get("claim_id") != str(claim.pk)
+        ):
+            raise WalletOperationConflict("The idempotent receipt approval has no matching ledger.")
         return claim
+    if claim.status == ExpenseClaimStatus.APPROVED:
+        raise WalletOperationConflict(
+            "This receipt claim was already approved; replay it with its original Idempotency-Key."
+        )
     if claim.status != ExpenseClaimStatus.PENDING:
         raise WalletOperationConflict("Only pending claims may be approved.")
     if task.status not in REVIEWABLE_TASK_STATES:
@@ -215,6 +245,11 @@ def approve_expense_claim(*, task_id, claim_id, actor):
     claim.save(update_fields=[
         "status", "employer_debit", "worker_credit", "reviewed_by_user", "reviewed_at",
     ])
+    complete_idempotent_operation(
+        record=idem_record,
+        response_body={"claim_id": str(claim.pk)},
+        response_status=200,
+    )
     return claim
 
 

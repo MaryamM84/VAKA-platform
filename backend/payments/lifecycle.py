@@ -10,6 +10,7 @@ from enum import Enum
 class EscrowStatus(str, Enum):
     INITIATED = "INITIATED"
     HELD = "HELD"
+    DISPUTED = "DISPUTED"
     RELEASED = "RELEASED"
     REFUNDED = "REFUNDED"
     PARTIALLY_SETTLED = "PARTIALLY_SETTLED"
@@ -19,6 +20,10 @@ class EscrowStatus(str, Enum):
 ESCROW_ALLOWED = {
     EscrowStatus.INITIATED: frozenset((EscrowStatus.HELD, EscrowStatus.FAILED)),
     EscrowStatus.HELD: frozenset((
+        EscrowStatus.DISPUTED, EscrowStatus.RELEASED, EscrowStatus.REFUNDED,
+        EscrowStatus.PARTIALLY_SETTLED,
+    )),
+    EscrowStatus.DISPUTED: frozenset((
         EscrowStatus.RELEASED, EscrowStatus.REFUNDED,
         EscrowStatus.PARTIALLY_SETTLED,
     )),

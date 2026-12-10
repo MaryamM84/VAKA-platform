@@ -127,6 +127,7 @@ class EscrowReservation(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     held_at = models.DateTimeField(null=True, blank=True)
     released_at = models.DateTimeField(null=True, blank=True)
+    settled_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "escrow_reservations"
@@ -180,6 +181,7 @@ class EscrowReservation(models.Model):
                     status__in=[
                         EscrowStatus.INITIATED.value,
                         EscrowStatus.HELD.value,
+                        EscrowStatus.DISPUTED.value,
                         EscrowStatus.PARTIALLY_SETTLED.value,
                     ]
                 ),
@@ -242,6 +244,97 @@ class EscrowReservation(models.Model):
         return f"Escrow {self.reservation_id} - {self.status}"
 
 
+
+class EscrowSettlement(models.Model):
+    """Immutable final allocation of one escrow reservation.
+
+    ``released_amount`` is the total amount consumed from the remaining hold
+    for worker earnings and/or platform fees. ``refunded_amount`` is returned
+    to the employer. The two always reconcile to ``held_amount``.
+    ``worker_credit_amount`` and ``platform_fee_amount`` explain the release.
+    """
+
+    class Strategy(models.TextChoices):
+        EMPLOYER_APPROVAL = "EMPLOYER_APPROVAL", "Employer approval"
+        FULL_RELEASE = "FULL_RELEASE", "Full release"
+        FULL_REFUND = "FULL_REFUND", "Full refund"
+        PARTIAL_SETTLEMENT = "PARTIAL_SETTLEMENT", "Partial settlement"
+
+    settlement_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    reservation = models.OneToOneField(
+        EscrowReservation, on_delete=models.PROTECT, related_name="settlement",
+    )
+    task = models.ForeignKey(
+        "tasks.Task", on_delete=models.PROTECT, related_name="escrow_settlements",
+    )
+    strategy = models.CharField(max_length=24, choices=Strategy.choices)
+    held_amount = models.BigIntegerField()
+    released_amount = models.BigIntegerField()
+    refunded_amount = models.BigIntegerField()
+    worker_credit_amount = models.BigIntegerField(default=0)
+    platform_fee_amount = models.BigIntegerField(default=0)
+    currency_code = CurrencyCodeField(default="IRR")
+    idempotency_key = models.CharField(max_length=128)
+    operation_reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    source_reference = models.UUIDField(null=True, blank=True)
+    created_by_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+        null=True, blank=True, related_name="created_escrow_settlements",
+    )
+    reason = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "escrow_settlements"
+        ordering = ["-created_at", "-settlement_id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(held_amount__gt=0),
+                name="ck_escrow_settle_held_pos",
+            ),
+            models.CheckConstraint(
+                condition=Q(released_amount__gte=0)
+                & Q(refunded_amount__gte=0)
+                & Q(worker_credit_amount__gte=0)
+                & Q(platform_fee_amount__gte=0),
+                name="ck_escrow_settle_nonneg",
+            ),
+            models.CheckConstraint(
+                condition=Q(released_amount=F("held_amount") - F("refunded_amount")),
+                name="ck_escrow_settle_sum",
+            ),
+            models.CheckConstraint(
+                condition=Q(released_amount=F("worker_credit_amount") + F("platform_fee_amount")),
+                name="ck_escrow_settle_breakdown",
+            ),
+            
+            models.CheckConstraint(
+                condition=Q(
+                    strategy__in=[
+                        "EMPLOYER_APPROVAL",
+                        "FULL_RELEASE",
+                        "FULL_REFUND",
+                        "PARTIAL_SETTLEMENT",
+                    ]
+                ),
+                name="ck_escrow_settle_strategy",
+            ),
+
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise ValidationError("Escrow settlement records are immutable.")
+        if self.reservation_id and self.task_id != self.reservation.task_id:
+            raise ValidationError({"task": "Settlement task must match its escrow reservation."})
+        if self.currency_code != self.reservation.currency_code:
+            raise ValidationError({"currency_code": "Settlement currency must match escrow."})
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Escrow settlement records cannot be deleted.")
+
+
 class WalletTransactionType(models.TextChoices):
     DEPOSIT = "DEPOSIT", "Deposit"
     ESCROW_RESERVATION = "ESCROW_RESERVATION", "Escrow reservation"
@@ -250,6 +343,9 @@ class WalletTransactionType(models.TextChoices):
     EXPENSE_REIMBURSEMENT = "EXPENSE_REIMBURSEMENT", "Expense reimbursement"
     TASK_EARNINGS = "TASK_EARNINGS", "Task earnings"
     PLATFORM_FEE = "PLATFORM_FEE", "Platform fee"
+    ARBITRATION_RELEASE = "ARBITRATION_RELEASE", "Arbitration release"
+    ARBITRATION_AWARD = "ARBITRATION_AWARD", "Arbitration award"
+    ARBITRATION_REFUND = "ARBITRATION_REFUND", "Arbitration refund"
     WITHDRAWAL = "WITHDRAWAL", "Withdrawal"
     WITHDRAWAL_FEE = "WITHDRAWAL_FEE", "Withdrawal fee"
 
@@ -435,6 +531,36 @@ class WalletTransaction(models.Model):
             )
             if not (valid_debit or valid_credit):
                 errors["amount"] = "Expense reimbursement must debit escrow or credit a worker wallet."
+
+        if self.transaction_type == WalletTransactionType.ARBITRATION_RELEASE:
+            if not (
+                self.direction == WalletTransactionDirection.DEBIT
+                and self.escrow_reservation_id is not None
+                and self.task_id is not None
+                and self.available_balance_delta == 0
+                and self.reserved_balance_delta == -self.amount
+            ):
+                errors["amount"] = "Arbitration release must debit the reserved escrow balance."
+
+        if self.transaction_type == WalletTransactionType.ARBITRATION_AWARD:
+            if not (
+                self.direction == WalletTransactionDirection.CREDIT
+                and self.escrow_reservation_id is None
+                and self.task_id is not None
+                and self.available_balance_delta == self.amount
+                and self.reserved_balance_delta == 0
+            ):
+                errors["amount"] = "Arbitration award must credit the worker's available balance."
+
+        if self.transaction_type == WalletTransactionType.ARBITRATION_REFUND:
+            if not (
+                self.direction == WalletTransactionDirection.CREDIT
+                and self.escrow_reservation_id is not None
+                and self.task_id is not None
+                and self.available_balance_delta == self.amount
+                and self.reserved_balance_delta == -self.amount
+            ):
+                errors["amount"] = "Arbitration refund must return reserved escrow to the employer."
 
         if errors:
             raise ValidationError(errors)

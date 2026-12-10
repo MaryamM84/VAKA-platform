@@ -61,6 +61,8 @@ class FSMRuleTests(SimpleTestCase):
     def test_money_and_dispute_policies_are_not_task_states(self):
         escrow = EscrowSnapshot(EscrowStatus.INITIATED).transition(EscrowStatus.HELD)
         self.assertEqual(escrow.state, EscrowStatus.HELD)
+        locked = escrow.transition(EscrowStatus.DISPUTED)
+        self.assertEqual(locked.state, EscrowStatus.DISPUTED)
         self.assertEqual(
             escrow.transition(EscrowStatus.PARTIALLY_SETTLED).state,
             EscrowStatus.PARTIALLY_SETTLED,
@@ -207,10 +209,18 @@ class TaskFSMIntegrationTests(APITestCase):
                 task_id=self.task.pk, target=TaskStatus.DISPUTED,
                 event="dispute_opened", actor=self.employer, reason="no case",
             )
+        with self.assertRaises(TaskTransitionConflict):
+            transition_task(
+                task_id=self.task.pk, target=TaskStatus.DISPUTED,
+                event="dispute_opened", actor=self.employer,
+                reason="case exists but escrow is not locked",
+                metadata={"dispute_reference": "case-1"},
+            )
         transition_task(
             task_id=self.task.pk, target=TaskStatus.DISPUTED,
             event="dispute_opened", actor=self.employer,
             reason="dispute opened", metadata={"dispute_reference": "case-1"},
+            financial_event=self.finance_proof(EscrowStatus.DISPUTED),
         )
         with self.assertRaises(TaskTransitionConflict):
             transition_task(

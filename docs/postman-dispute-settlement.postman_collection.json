@@ -1,0 +1,424 @@
+{
+  "info": {
+    "_postman_id": "d0b1c6b8-8f0b-4d6d-9f7d-2b9c9b8a5a41",
+    "name": "VAKA Delivery, Disputes and Escrow Settlement",
+    "description": "Authenticated workflow for delivery evidence, purchase receipts, dispute review and strategy-based escrow settlement.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "taskId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "key": "disputeId",
+      "value": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "key": "claimId",
+      "value": "00000000-0000-0000-0000-000000000003"
+    },
+    {
+      "key": "evidenceId",
+      "value": "00000000-0000-0000-0000-000000000004"
+    },
+    {
+      "key": "accessToken",
+      "value": "replace-with-user-access-token"
+    },
+    {
+      "key": "idempotencyKey",
+      "value": "replace-with-a-unique-key"
+    }
+  ],
+  "item": [
+    {
+      "name": "Delivery and purchase receipts",
+      "item": [
+        {
+          "name": "Submit final delivery (Executor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"summary\": \"Final deliverables have been completed.\", \"evidence_urls\": [\"https://example.com/delivery-proof\"]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/executor/tasks/{{taskId}}/delivery/"
+          }
+        },
+        {
+          "name": "View final delivery (Employer)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/employer/tasks/{{taskId}}/delivery/"
+          }
+        },
+        {
+          "name": "Approve delivery and settle (Employer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{deliveryApprovalKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/employer/tasks/{{taskId}}/approve-delivery/"
+          }
+        },
+        {
+          "name": "List purchase claims",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}/expense-claims/"
+          }
+        },
+        {
+          "name": "Approve purchase receipt claim (Employer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{expenseApprovalKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}/expense-claims/{{claimId}}/approve/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Task-party dispute workflow",
+      "item": [
+        {
+          "name": "List my disputes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/disputes/mine/?status=OPEN&search=delivery"
+          }
+        },
+        {
+          "name": "Open dispute (Employer or assigned Executor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  pm.collectionVariables.set('disputeId', body.dispute_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"subject\": \"Delivery quality issue\", \"reason_code\": \"QUALITY\", \"description\": \"The delivered work does not meet the agreed quality criteria.\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}/disputes/"
+          }
+        },
+        {
+          "name": "List task disputes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}/disputes/"
+          }
+        },
+        {
+          "name": "Get dispute details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}/disputes/{{disputeId}}/"
+          }
+        },
+        {
+          "name": "Append dispute evidence (multipart)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "evidence",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}/disputes/{{disputeId}}/evidence/"
+          }
+        },
+        {
+          "name": "Download private dispute evidence",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}/disputes/{{disputeId}}/evidence/{{evidenceId}}/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Arbiter queue and rulings",
+      "item": [
+        {
+          "name": "List OPEN disputes (ARBITER)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/arbiter/disputes/?status=OPEN"
+          }
+        },
+        {
+          "name": "Get referee case details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/arbiter/disputes/{{disputeId}}/"
+          }
+        },
+        {
+          "name": "Start dispute review",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/arbiter/disputes/{{disputeId}}/start-review/"
+          }
+        },
+        {
+          "name": "Decision — Full release",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{fullReleaseKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"decision\": \"FULL_RELEASE\", \"decision_reason\": \"The evidence confirms the work was delivered as agreed.\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/arbiter/disputes/{{disputeId}}/decision/"
+          }
+        },
+        {
+          "name": "Decision — Full refund",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{fullRefundKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"decision\": \"FULL_REFUND\", \"decision_reason\": \"The evidence confirms the agreed work was not delivered.\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/arbiter/disputes/{{disputeId}}/decision/"
+          }
+        },
+        {
+          "name": "Decision — Partial settlement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{partialSettlementKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"decision\": \"PARTIAL_SETTLEMENT\", \"release_amount\": 30000000, \"refund_amount\": 20000000, \"decision_reason\": \"The evidence supports a partial award based on the completed work.\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/arbiter/disputes/{{disputeId}}/decision/"
+          },
+          "description": "Adjust release_amount and refund_amount so their sum exactly equals the held amount returned by the dispute detail endpoint."
+        },
+        {
+          "name": "Close settled dispute",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/arbiter/disputes/{{disputeId}}/close/"
+          }
+        }
+      ],
+      "description": "Use a separate dispute/task for each ruling strategy. Only one final decision can be recorded per dispute. Each decision has a distinct Idempotency-Key variable; never reuse one key for a different payload."
+    }
+  ]
+}

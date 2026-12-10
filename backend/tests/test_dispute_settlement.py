@@ -228,20 +228,83 @@ class DisputeSettlementAPITests(APITransactionTestCase):
         self.assertEqual(self.task.status, TaskStatus.SUBMITTED)
         self.assertEqual(self.reservation.status, EscrowStatus.HELD.value)
 
-    def test_disputed_escrow_cannot_use_normal_employer_approval_path(self):
+    def test_aged_disputed_escrow_cannot_be_settled_by_employer_approval(self):
         opened = self._open_dispute()
+
         self.assertEqual(opened.status_code, 201, opened.data)
+
+        # Simulate an old escrow hold.
+        # The current EscrowReservation model has no expires_at field.
+        old_time = timezone.now() - timedelta(days=30)
+
+        EscrowReservation.objects.filter(
+            pk=self.reservation.pk,
+        ).update(
+            created_at=old_time,
+            held_at=old_time,
+        )
+
+        self.reservation.refresh_from_db()
+
+        self.assertEqual(
+            self.reservation.status,
+            EscrowStatus.DISPUTED.value,
+        )
+
         self.client.force_authenticate(user=self.employer)
+
+        self.employer_wallet.refresh_from_db()
+
+        available_before = self.employer_wallet.available_balance
+        reserved_before = self.employer_wallet.reserved_balance
+
+        ledger_count_before = WalletTransaction.objects.filter(
+            escrow_reservation=self.reservation,
+        ).count()
+
         response = self.client.post(
             f"/api/employer/tasks/{self.task.pk}/approve-delivery/",
-            {}, format="json", HTTP_IDEMPOTENCY_KEY="attempt-after-dispute",
+            {},
+            format="json",
+            HTTP_IDEMPOTENCY_KEY="aged-disputed-escrow-attempt",
         )
+
         self.assertEqual(response.status_code, 409, response.data)
+
+        self.task.refresh_from_db()
         self.reservation.refresh_from_db()
-        self.assertEqual(self.reservation.status, EscrowStatus.DISPUTED.value)
-        self.assertFalse(EscrowSettlement.objects.filter(
-            reservation=self.reservation,
-        ).exists())
+        self.employer_wallet.refresh_from_db()
+
+        self.assertEqual(self.task.status, TaskStatus.DISPUTED)
+        self.assertEqual(
+            self.reservation.status,
+            EscrowStatus.DISPUTED.value,
+        )
+
+        self.assertIsNone(self.reservation.released_at)
+        self.assertIsNone(self.reservation.settled_at)
+
+        self.assertEqual(
+            self.employer_wallet.available_balance,
+            available_before,
+        )
+        self.assertEqual(
+            self.employer_wallet.reserved_balance,
+            reserved_before,
+        )
+
+        self.assertEqual(
+            WalletTransaction.objects.filter(
+                escrow_reservation=self.reservation,
+            ).count(),
+            ledger_count_before,
+        )
+
+        self.assertFalse(
+            EscrowSettlement.objects.filter(
+                reservation=self.reservation,
+            ).exists()
+        )
 
     def test_employer_can_read_delivery_but_outsider_cannot(self):
         self.client.force_authenticate(user=self.employer)

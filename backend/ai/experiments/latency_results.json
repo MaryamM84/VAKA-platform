@@ -1,0 +1,83 @@
+{
+  "dataset": "synthetic",
+  "price_model": "gpt-5.4-mini",
+  "embedding_model": "text-embedding-3-small",
+  "results": [
+    {
+      "experiment": "AI Price Suggestion",
+      "total_runs": 5,
+      "successful_runs": 5,
+      "failed_runs": 0,
+      "success_rate": 1.0,
+      "runs": [
+        {
+          "run": 1,
+          "status": "passed",
+          "latency_seconds": 1.97
+        },
+        {
+          "run": 2,
+          "status": "passed",
+          "latency_seconds": 1.95
+        },
+        {
+          "run": 3,
+          "status": "passed",
+          "latency_seconds": 1.97
+        },
+        {
+          "run": 4,
+          "status": "passed",
+          "latency_seconds": 2.16
+        },
+        {
+          "run": 5,
+          "status": "passed",
+          "latency_seconds": 1.98
+        }
+      ],
+      "mean_seconds": 2.006,
+      "median_seconds": 1.97,
+      "min_seconds": 1.95,
+      "max_seconds": 2.16
+    },
+    {
+      "experiment": "Semantic Recommendation",
+      "total_runs": 5,
+      "successful_runs": 5,
+      "failed_runs": 0,
+      "success_rate": 1.0,
+      "runs": [
+        {
+          "run": 1,
+          "status": "passed",
+          "latency_seconds": 1.87
+        },
+        {
+          "run": 2,
+          "status": "passed",
+          "latency_seconds": 0.62
+        },
+        {
+          "run": 3,
+          "status": "passed",
+          "latency_seconds": 0.72
+        },
+        {
+          "run": 4,
+          "status": "passed",
+          "latency_seconds": 1.45
+        },
+        {
+          "run": 5,
+          "status": "passed",
+          "latency_seconds": 1.89
+        }
+      ],
+      "mean_seconds": 1.31,
+      "median_seconds": 1.45,
+      "min_seconds": 0.62,
+      "max_seconds": 1.89
+    }
+  ]
+}

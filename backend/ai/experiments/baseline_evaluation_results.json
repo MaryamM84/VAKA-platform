@@ -1,0 +1,3200 @@
+{
+  "dataset_id": "vaka-m8-synthetic-v2",
+  "as_of": "2026-12-14T07:00:00+03:30",
+  "split": "evaluation",
+  "ranker_version": "m8-baseline-v1",
+  "weights": {
+    "category": 30,
+    "distance": 25,
+    "availability": 20,
+    "history": 15
+  },
+  "k": 5,
+  "data_sha256": {
+    "metadata.json": "77febd9b4f1c702cad9f4b0099f084e7139b84d2fdc45c1c9740c2fe6a7926cf",
+    "categories.json": "1d33394857a5348b2328adf6c196683bd54f09884f76cc7653834361ede49cd7",
+    "skills.json": "de3055940fd9b464c91b625e469ddff89f208fea40d974fc7c0e7cb55ac61107",
+    "workers.json": "b3dca4c17029d10947438374ed956bfdf1a2224a5d35da5b31d925313290dc7b",
+    "tasks.json": "45f9041da66503f66b07998784450ae8d024e1d072f17544fe7cbe5a79266841",
+    "work_history.json": "c533a4dc554d4bc88a4007c94ed5ee5fa8e53f392272539d089e4d98d6a708e8",
+    "relevance_labels.json": "defe08f6f497e7d229c3af2e55ea0c534349d939ee1214bde337a8e7ce48fcb1"
+  },
+  "summary": {
+    "workers": 40,
+    "macro_precision_at_5": 0.68,
+    "macro_oracle_ceiling": 0.945,
+    "mean_eligible_count": 101.4,
+    "invalid_top5": 0,
+    "eligibility_mismatches": 0,
+    "exclusion_reason_mismatches": 0
+  },
+  "cohorts": {
+    "cold_start": {
+      "workers": 8,
+      "macro_precision_at_5": 0.775,
+      "macro_oracle_ceiling": 0.9,
+      "mean_eligible_count": 95.75,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0
+    },
+    "experienced": {
+      "workers": 12,
+      "macro_precision_at_5": 0.5833333333333334,
+      "macro_oracle_ceiling": 0.9166666666666666,
+      "mean_eligible_count": 99.08333333333333,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0
+    },
+    "high_experience": {
+      "workers": 8,
+      "macro_precision_at_5": 0.725,
+      "macro_oracle_ceiling": 0.975,
+      "mean_eligible_count": 103.125,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0
+    },
+    "low_experience": {
+      "workers": 8,
+      "macro_precision_at_5": 0.65,
+      "macro_oracle_ceiling": 0.975,
+      "mean_eligible_count": 106,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0
+    },
+    "mixed_outcomes": {
+      "workers": 4,
+      "macro_precision_at_5": 0.75,
+      "macro_oracle_ceiling": 1.0,
+      "mean_eligible_count": 107,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0
+    }
+  },
+  "workers": [
+    {
+      "worker_id": "W002",
+      "experience_group": "low_experience",
+      "eligible_count": 106,
+      "relevant_count": 14,
+      "precision_at_5": 1.0,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0166",
+          "title": "گرفتن بسته خرید اینترنتی مجاز",
+          "score": 0.9489187469412174,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8521074889883827,
+            "availability": 1,
+            "history": 0.94
+          },
+          "distance_km": 2.082730353944351,
+          "relevant": true
+        },
+        {
+          "task_id": "T0058",
+          "title": "جمع‌آوری نقشه و راهنمای مرکز فرهنگی",
+          "score": 0.9072224982414944,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7020009936693798,
+            "availability": 1,
+            "history": 0.94
+          },
+          "distance_km": 5.093992897753103,
+          "relevant": true
+        },
+        {
+          "task_id": "T0039",
+          "title": "ایستادن در صف دریافت فرم عمومی",
+          "score": 0.8961741980260028,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8022271128936103,
+            "availability": 1,
+            "history": 0.7066666666666666
+          },
+          "distance_km": 2.9583575612601067,
+          "relevant": true
+        },
+        {
+          "task_id": "T0040",
+          "title": "انتظار نوبت تحویل کالای عادی",
+          "score": 0.896053961303575,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8017942606928699,
+            "availability": 1,
+            "history": 0.7066666666666666
+          },
+          "distance_km": 2.966432897175156,
+          "relevant": true
+        },
+        {
+          "task_id": "T0045",
+          "title": "پیگیری وضعیت درخواست عمومی غیرحساس",
+          "score": 0.8869351878196159,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7689666761506172,
+            "availability": 1,
+            "history": 0.7066666666666666
+          },
+          "distance_km": 3.6053576470582502,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W003",
+      "experience_group": "experienced",
+      "eligible_count": 107,
+      "relevant_count": 12,
+      "precision_at_5": 1.0,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0072",
+          "title": "بسته‌بندی ظروف سبک و شکستنی",
+          "score": 0.9722539640169477,
+          "components": {
+            "category": 1.0,
+            "distance": 0.9121142704610118,
+            "availability": 1,
+            "history": 0.9799999999999998
+          },
+          "distance_km": 1.1562463044622862,
+          "relevant": true
+        },
+        {
+          "task_id": "T0083",
+          "title": "حمل چند دفتر و پوشه سبک",
+          "score": 0.9565114343942698,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8794411638193709,
+            "availability": 1,
+            "history": 0.94
+          },
+          "distance_km": 1.6450287906522068,
+          "relevant": true
+        },
+        {
+          "task_id": "T0090",
+          "title": "کمک به انتقال چند جعبه سبک",
+          "score": 0.9372523726687406,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7981085416074661,
+            "availability": 1,
+            "history": 0.9599999999999999
+          },
+          "distance_km": 3.035548893927215,
+          "relevant": true
+        },
+        {
+          "task_id": "T0179",
+          "title": "آماده‌کردن جعبه سفارش کتاب",
+          "score": 0.9307502524711972,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7687009088963097,
+            "availability": 1,
+            "history": 0.97
+          },
+          "distance_km": 3.6107529744298543,
+          "relevant": true
+        },
+        {
+          "task_id": "T0077",
+          "title": "انتقال جعبه لوازم تحریر",
+          "score": 0.9122100322149945,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7769561159739806,
+            "availability": 1,
+            "history": 0.845
+          },
+          "distance_km": 3.4448877527104336,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W004",
+      "experience_group": "cold_start",
+      "eligible_count": 106,
+      "relevant_count": 12,
+      "precision_at_5": 1.0,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0109",
+          "title": "تغییر اندازه تصاویر محصول",
+          "score": 0.9007677531581912,
+          "components": {
+            "category": 1.0,
+            "distance": 0.9427639113694884,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 0.7285313483928582,
+          "relevant": true
+        },
+        {
+          "task_id": "T0091",
+          "title": "غلط‌گیری متن معرفی محصول",
+          "score": 0.8484739562609371,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7545062425393738,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 3.9044409753492264,
+          "relevant": true
+        },
+        {
+          "task_id": "T0110",
+          "title": "برش عکس مجاز برای بروشور",
+          "score": 0.8309741924812835,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6915070929326199,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 5.353401176420435,
+          "relevant": true
+        },
+        {
+          "task_id": "T0032",
+          "title": "قالب‌بندی فهرست و شماره صفحات",
+          "score": 0.7999935953268216,
+          "components": {
+            "category": 0.8,
+            "distance": 0.8199769431765577,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 2.6345578370929355,
+          "relevant": true
+        },
+        {
+          "task_id": "T0098",
+          "title": "ساخت قالب بصری ارائه با متن آماده",
+          "score": 0.7803614248875698,
+          "components": {
+            "category": 0.8,
+            "distance": 0.7493011295952513,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 4.014923141090178,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W005",
+      "experience_group": "low_experience",
+      "eligible_count": 106,
+      "relevant_count": 14,
+      "precision_at_5": 1.0,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0142",
+          "title": "خرید شمع و اقلام تزئینی ساده",
+          "score": 0.9427983919134427,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8210742108883939,
+            "availability": 1,
+            "history": 0.955
+          },
+          "distance_km": 2.615000496746964,
+          "relevant": true
+        },
+        {
+          "task_id": "T0153",
+          "title": "تحویل دسته گل آماده",
+          "score": 0.9387293677821472,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7794257240157302,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 3.395950672726088,
+          "relevant": true
+        },
+        {
+          "task_id": "T0123",
+          "title": "تهیه شوینده و اقلام منزل",
+          "score": 0.9345572214735566,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7644059973048035,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 3.6984639606576155,
+          "relevant": true
+        },
+        {
+          "task_id": "T0117",
+          "title": "خرید شال با رنگ مشخص",
+          "score": 0.9184189476825402,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7423082116571448,
+            "availability": 1,
+            "history": 0.94
+          },
+          "distance_km": 4.165791798545436,
+          "relevant": true
+        },
+        {
+          "task_id": "T0141",
+          "title": "تهیه ظروف پذیرایی بسته‌بندی",
+          "score": 0.9163000566010643,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7256802037638311,
+            "availability": 1,
+            "history": 0.955
+          },
+          "distance_km": 4.536209666131857,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W007",
+      "experience_group": "cold_start",
+      "eligible_count": 106,
+      "relevant_count": 10,
+      "precision_at_5": 1.0,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0304",
+          "title": "آماده کردن پاکت‌های دعوت ساده",
+          "score": 0.8995608822911464,
+          "components": {
+            "category": 1.0,
+            "distance": 0.938419176248127,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 0.7874624727692963,
+          "relevant": true
+        },
+        {
+          "task_id": "T0303",
+          "title": "شمردن مهره‌های بازی رومیزی",
+          "score": 0.8713808258880964,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8369709731971471,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 2.3374147781507593,
+          "relevant": true
+        },
+        {
+          "task_id": "T0301",
+          "title": "مرتب کردن مجموعه تمبر شخصی",
+          "score": 0.8437642739116759,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7375513860820332,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 4.270052807771845,
+          "relevant": true
+        },
+        {
+          "task_id": "T0306",
+          "title": "مرتب کردن مجموعه کارت‌پستال",
+          "score": 0.8372083230974425,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7139499631507932,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 4.8079005803737,
+          "relevant": true
+        },
+        {
+          "task_id": "T0284",
+          "title": "مرتب کردن جعبه وسایل شخصی",
+          "score": 0.8214173429258105,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6571024345329176,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 6.261992909111432,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W008",
+      "experience_group": "low_experience",
+      "eligible_count": 106,
+      "relevant_count": 16,
+      "precision_at_5": 1.0,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0177",
+          "title": "بسته‌بندی محصولات شکستنی سبک",
+          "score": 0.948751322106798,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8515047595844727,
+            "availability": 1,
+            "history": 0.94
+          },
+          "distance_km": 2.092698678344325,
+          "relevant": true
+        },
+        {
+          "task_id": "T0178",
+          "title": "آماده‌کردن جعبه سفارش کتاب",
+          "score": 0.8923961706046782,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6486262141768414,
+            "availability": 1,
+            "history": 0.94
+          },
+          "distance_km": 6.5006398719622505,
+          "relevant": true
+        },
+        {
+          "task_id": "T0195",
+          "title": "مرتب کردن قفسه نوشت‌افزار",
+          "score": 0.8920850043995359,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7875060158383292,
+            "availability": 1,
+            "history": 0.7066666666666666
+          },
+          "distance_km": 3.237978832740163,
+          "relevant": true
+        },
+        {
+          "task_id": "T0183",
+          "title": "قرار دادن تراکت با اجازه فروشگاه",
+          "score": 0.885282729279485,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7630178254061459,
+            "availability": 1,
+            "history": 0.7066666666666666
+          },
+          "distance_km": 3.7270244553101146,
+          "relevant": true
+        },
+        {
+          "task_id": "T0202",
+          "title": "مرتب‌سازی موجودی اقلام تزئینی",
+          "score": 0.872519495743801,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7170701846776842,
+            "availability": 1,
+            "history": 0.7066666666666666
+          },
+          "distance_km": 4.7347635648717965,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W009",
+      "experience_group": "high_experience",
+      "eligible_count": 107,
+      "relevant_count": 14,
+      "precision_at_5": 1.0,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0143",
+          "title": "خرید شمع و اقلام تزئینی ساده",
+          "score": 0.9288312668148891,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8547925605336013,
+            "availability": 1,
+            "history": 0.815
+          },
+          "distance_km": 2.0384937282433073,
+          "relevant": true
+        },
+        {
+          "task_id": "T0216",
+          "title": "کادو کردن چند هدیه تولد",
+          "score": 0.9192607088509318,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7381385518633548,
+            "availability": 1,
+            "history": 0.952
+          },
+          "distance_km": 4.2571104973547795,
+          "relevant": true
+        },
+        {
+          "task_id": "T0233",
+          "title": "چیدمان میز پذیرایی کوچک",
+          "score": 0.9078148991387135,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8801336368993687,
+            "availability": 0.75,
+            "history": 0.9799999999999998
+          },
+          "distance_km": 1.6342931310691815,
+          "relevant": true
+        },
+        {
+          "task_id": "T0234",
+          "title": "چیدن صندلی‌های سبک جلسه",
+          "score": 0.9070167111901807,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6772601602846509,
+            "availability": 1,
+            "history": 0.9799999999999998
+          },
+          "distance_km": 5.718449576240285,
+          "relevant": true
+        },
+        {
+          "task_id": "T0215",
+          "title": "آماده‌سازی بسته یادبود مهمانان",
+          "score": 0.9057279090216478,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6894204724779318,
+            "availability": 1,
+            "history": 0.952
+          },
+          "distance_km": 5.405923495235511,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W010",
+      "experience_group": "cold_start",
+      "eligible_count": 106,
+      "relevant_count": 14,
+      "precision_at_5": 1.0,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0121",
+          "title": "خرید چند قلم خوراکی بسته‌بندی",
+          "score": 0.8802968799128198,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8690687676861513,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 1.807883157450651,
+          "relevant": true
+        },
+        {
+          "task_id": "T0265",
+          "title": "جمع کردن برگ‌های خشک باغچه",
+          "score": 0.8443396389973123,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7396227003903246,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 4.224488504297099,
+          "relevant": true
+        },
+        {
+          "task_id": "T0248",
+          "title": "مرتب کردن گلدان‌های کوچک",
+          "score": 0.8388088509535103,
+          "components": {
+            "category": 1.0,
+            "distance": 0.719711863432637,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 4.673339164879788,
+          "relevant": true
+        },
+        {
+          "task_id": "T0242",
+          "title": "آبیاری گلدان‌های دفتر",
+          "score": 0.8298887455348289,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6875994839253842,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 5.452020079326001,
+          "relevant": true
+        },
+        {
+          "task_id": "T0266",
+          "title": "مرتب کردن گلدان‌های حیاط",
+          "score": 0.8216715773504275,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8580176784615386,
+            "availability": 0.75,
+            "history": 0.5
+          },
+          "distance_km": 1.9857258203776158,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W012",
+      "experience_group": "high_experience",
+      "eligible_count": 98,
+      "relevant_count": 7,
+      "precision_at_5": 0.6,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0002",
+          "title": "آموزش تنظیم حاشیه صفحه در Word",
+          "score": 0.9032780982147517,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7568011535731062,
+            "availability": 1,
+            "history": 0.825
+          },
+          "distance_km": 5.141616822937912,
+          "relevant": true
+        },
+        {
+          "task_id": "T0007",
+          "title": "توضیح مفهوم مشتق با مثال تمرینی",
+          "score": 0.8998038857683706,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6932939887661339,
+            "availability": 1,
+            "history": 0.9099999999999999
+          },
+          "distance_km": 7.078232696745935,
+          "relevant": false
+        },
+        {
+          "task_id": "T0008",
+          "title": "تمرین مکالمه زبان انگلیسی",
+          "score": 0.8953668667896033,
+          "components": {
+            "category": 1.0,
+            "distance": 0.9439873871092384,
+            "availability": 0.6666666666666666,
+            "history": 0.9099999999999999
+          },
+          "distance_km": 0.9493790049426563,
+          "relevant": true
+        },
+        {
+          "task_id": "T0013",
+          "title": "اسکن صفحات جزوه شخصی",
+          "score": 0.8871045967210139,
+          "components": {
+            "category": 0.8,
+            "distance": 0.8387194053385074,
+            "availability": 1,
+            "history": 0.9914285714285713
+          },
+          "distance_km": 3.0767018124999694,
+          "relevant": false
+        },
+        {
+          "task_id": "T0032",
+          "title": "قالب‌بندی فهرست و شماره صفحات",
+          "score": 0.8777065493567493,
+          "components": {
+            "category": 0.8,
+            "distance": 0.8237435776842973,
+            "availability": 1,
+            "history": 0.9599999999999999
+          },
+          "distance_km": 3.4235201747843655,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W013",
+      "experience_group": "cold_start",
+      "eligible_count": 36,
+      "relevant_count": 1,
+      "precision_at_5": 0.2,
+      "oracle_ceiling": 0.2,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0045",
+          "title": "پیگیری وضعیت درخواست عمومی غیرحساس",
+          "score": 0.8703980082381618,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8334328296573824,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 3.1977078783631225,
+          "relevant": true
+        },
+        {
+          "task_id": "T0040",
+          "title": "انتظار نوبت تحویل کالای عادی",
+          "score": 0.8634664088380586,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8084790718170111,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 3.790246349903533,
+          "relevant": false
+        },
+        {
+          "task_id": "T0058",
+          "title": "جمع‌آوری نقشه و راهنمای مرکز فرهنگی",
+          "score": 0.8575901296863819,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7873244668709747,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 4.321990073022906,
+          "relevant": false
+        },
+        {
+          "task_id": "T0063",
+          "title": "هماهنگی نوبت مراجعه به کتابخانه",
+          "score": 0.7767586487261967,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8163311354143084,
+            "availability": 0.6,
+            "history": 0.5
+          },
+          "distance_km": 3.5998894393261147,
+          "relevant": false
+        },
+        {
+          "task_id": "T0297",
+          "title": "تمیزکاری سطحی قفسه‌های دفتر",
+          "score": 0.5714123219412658,
+          "components": {
+            "category": 0.0,
+            "distance": 0.9570843589885566,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 0.7174396381409308,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "worker_id": "W014",
+      "experience_group": "experienced",
+      "eligible_count": 100,
+      "relevant_count": 4,
+      "precision_at_5": 0.0,
+      "oracle_ceiling": 0.8,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0083",
+          "title": "حمل چند دفتر و پوشه سبک",
+          "score": 0.9869830106198546,
+          "components": {
+            "category": 1.0,
+            "distance": 0.9531388382314766,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 0.786641524006691,
+          "relevant": false
+        },
+        {
+          "task_id": "T0077",
+          "title": "انتقال جعبه لوازم تحریر",
+          "score": 0.952982629300339,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8427374654812204,
+            "availability": 1,
+            "history": 0.9799999999999998
+          },
+          "distance_km": 2.985746635654405,
+          "relevant": false
+        },
+        {
+          "task_id": "T0090",
+          "title": "کمک به انتقال چند جعبه سبک",
+          "score": 0.9369129343386298,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7872865636190671,
+            "availability": 1,
+            "history": 0.976
+          },
+          "distance_km": 4.322968458206391,
+          "relevant": false
+        },
+        {
+          "task_id": "T0071",
+          "title": "برچسب‌گذاری جعبه وسایل شخصی",
+          "score": 0.9031223675032496,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6872405230116988,
+            "availability": 1,
+            "history": 0.94
+          },
+          "distance_km": 7.281514206821056,
+          "relevant": false
+        },
+        {
+          "task_id": "T0321",
+          "title": "برچسب‌گذاری جعبه وسایل شخصی",
+          "score": 0.9031223675032496,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6872405230116988,
+            "availability": 1,
+            "history": 0.94
+          },
+          "distance_km": 7.281514206821056,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "worker_id": "W015",
+      "experience_group": "high_experience",
+      "eligible_count": 98,
+      "relevant_count": 4,
+      "precision_at_5": 0.2,
+      "oracle_ceiling": 0.8,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0109",
+          "title": "تغییر اندازه تصاویر محصول",
+          "score": 0.9029484545766719,
+          "components": {
+            "category": 0.8,
+            "distance": 0.9266536521622932,
+            "availability": 1,
+            "history": 0.9399346405228757
+          },
+          "distance_km": 1.2664295475066825,
+          "relevant": false
+        },
+        {
+          "task_id": "T0091",
+          "title": "غلط‌گیری متن معرفی محصول",
+          "score": 0.885115707093249,
+          "components": {
+            "category": 0.8,
+            "distance": 0.8354165455356967,
+            "availability": 1,
+            "history": 0.9849999999999999
+          },
+          "distance_km": 3.1521224777039487,
+          "relevant": false
+        },
+        {
+          "task_id": "T0098",
+          "title": "ساخت قالب بصری ارائه با متن آماده",
+          "score": 0.8842979927099012,
+          "components": {
+            "category": 0.8,
+            "distance": 0.837872773755644,
+            "availability": 1,
+            "history": 0.976
+          },
+          "distance_km": 3.095977935029809,
+          "relevant": true
+        },
+        {
+          "task_id": "T0097",
+          "title": "طراحی ظاهر اسلایدهای کارگاه",
+          "score": 0.8833561250567439,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7944820502042781,
+            "availability": 0.75,
+            "history": 0.976
+          },
+          "distance_km": 4.1389068461472,
+          "relevant": false
+        },
+        {
+          "task_id": "T0110",
+          "title": "برش عکس مجاز برای بروشور",
+          "score": 0.8635772172471984,
+          "components": {
+            "category": 0.8,
+            "distance": 0.7849171977761885,
+            "availability": 1,
+            "history": 0.9399346405228757
+          },
+          "distance_km": 4.384315753726475,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "worker_id": "W017",
+      "experience_group": "experienced",
+      "eligible_count": 100,
+      "relevant_count": 4,
+      "precision_at_5": 0.4,
+      "oracle_ceiling": 0.8,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0168",
+          "title": "دریافت بسته پستی با اجازه مالک",
+          "score": 0.9486400401797196,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8684118369546828,
+            "availability": 1,
+            "history": 0.911153846153846
+          },
+          "distance_km": 2.424437944222706,
+          "relevant": false
+        },
+        {
+          "task_id": "T0174",
+          "title": "بازگرداندن کتاب امانی",
+          "score": 0.9476206499440453,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8294343397985631,
+            "availability": 1,
+            "history": 0.97
+          },
+          "distance_km": 3.290255095883503,
+          "relevant": true
+        },
+        {
+          "task_id": "T0173",
+          "title": "بازگرداندن وسایل سبک امانی",
+          "score": 0.9474630145184858,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8288668522665488,
+            "availability": 1,
+            "history": 0.97
+          },
+          "distance_km": 3.3034622584408613,
+          "relevant": false
+        },
+        {
+          "task_id": "T0155",
+          "title": "رساندن بسته هدیه به دفتر",
+          "score": 0.9328477905176407,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7942520458635064,
+            "availability": 1,
+            "history": 0.94
+          },
+          "distance_km": 4.144738793344738,
+          "relevant": false
+        },
+        {
+          "task_id": "T0162",
+          "title": "گرفتن سفارش آماده کتاب",
+          "score": 0.9253523542725082,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7492684753810291,
+            "availability": 1,
+            "history": 0.97
+          },
+          "distance_km": 5.354161459767062,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W018",
+      "experience_group": "high_experience",
+      "eligible_count": 98,
+      "relevant_count": 5,
+      "precision_at_5": 0.4,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0304",
+          "title": "آماده کردن پاکت‌های دعوت ساده",
+          "score": 0.9632618443147878,
+          "components": {
+            "category": 1.0,
+            "distance": 0.9039426395332361,
+            "availability": 1,
+            "history": 0.9396666666666667
+          },
+          "distance_km": 1.7002381569939355,
+          "relevant": true
+        },
+        {
+          "task_id": "T0303",
+          "title": "شمردن مهره‌های بازی رومیزی",
+          "score": 0.9430725216117667,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8312610778023598,
+            "availability": 1,
+            "history": 0.9396666666666667
+          },
+          "distance_km": 3.2478637906394927,
+          "relevant": false
+        },
+        {
+          "task_id": "T0306",
+          "title": "مرتب کردن مجموعه کارت‌پستال",
+          "score": 0.9209745037656145,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7517082135562125,
+            "availability": 1,
+            "history": 0.9396666666666667
+          },
+          "distance_km": 5.284854563856011,
+          "relevant": true
+        },
+        {
+          "task_id": "T0301",
+          "title": "مرتب کردن مجموعه تمبر شخصی",
+          "score": 0.9191999525244426,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7453198290879935,
+            "availability": 1,
+            "history": 0.9396666666666667
+          },
+          "distance_km": 5.467294140796322,
+          "relevant": false
+        },
+        {
+          "task_id": "T0305",
+          "title": "دسته‌بندی کارت‌های بازی",
+          "score": 0.8625264415733654,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7412951896641159,
+            "availability": 0.75,
+            "history": 0.9396666666666667
+          },
+          "distance_km": 5.583844361987119,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "worker_id": "W019",
+      "experience_group": "cold_start",
+      "eligible_count": 98,
+      "relevant_count": 6,
+      "precision_at_5": 0.6,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0183",
+          "title": "قرار دادن تراکت با اجازه فروشگاه",
+          "score": 0.8786976416845136,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8633115100642487,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 2.5332870157253673,
+          "relevant": true
+        },
+        {
+          "task_id": "T0177",
+          "title": "بسته‌بندی محصولات شکستنی سبک",
+          "score": 0.8678474296345512,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8242507466843839,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 3.4115687057140183,
+          "relevant": true
+        },
+        {
+          "task_id": "T0189",
+          "title": "ورود قیمت‌های ارائه‌شده در Excel",
+          "score": 0.859648084387445,
+          "components": {
+            "category": 1.0,
+            "distance": 0.794733103794802,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 4.1325450312828025,
+          "relevant": true
+        },
+        {
+          "task_id": "T0202",
+          "title": "مرتب‌سازی موجودی اقلام تزئینی",
+          "score": 0.8420167624057563,
+          "components": {
+            "category": 1.0,
+            "distance": 0.731260344660723,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 5.880032353488816,
+          "relevant": false
+        },
+        {
+          "task_id": "T0178",
+          "title": "آماده‌کردن جعبه سفارش کتاب",
+          "score": 0.828485811871132,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6825489227360755,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 7.441543114392695,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "worker_id": "W020",
+      "experience_group": "experienced",
+      "eligible_count": 100,
+      "relevant_count": 4,
+      "precision_at_5": 0.2,
+      "oracle_ceiling": 0.8,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0215",
+          "title": "آماده‌سازی بسته یادبود مهمانان",
+          "score": 0.9373651002114127,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7835143607610857,
+            "availability": 1,
+            "history": 0.9849999999999999
+          },
+          "distance_km": 4.420812688688963,
+          "relevant": false
+        },
+        {
+          "task_id": "T0227",
+          "title": "چیدن دکور سبک روی سطح زمین",
+          "score": 0.9137149511392205,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6893738241011937,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 7.2094684199256,
+          "relevant": false
+        },
+        {
+          "task_id": "T0221",
+          "title": "آماده‌سازی بسته خوراکی پلمب‌شده",
+          "score": 0.9080589325583209,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6810121572099559,
+            "availability": 1,
+            "history": 0.9799999999999998
+          },
+          "distance_km": 7.494441076574208,
+          "relevant": false
+        },
+        {
+          "task_id": "T0234",
+          "title": "چیدن صندلی‌های سبک جلسه",
+          "score": 0.9071200589750966,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7038822123103479,
+            "availability": 1,
+            "history": 0.93625
+          },
+          "distance_km": 6.731075910390333,
+          "relevant": false
+        },
+        {
+          "task_id": "T0222",
+          "title": "مرتب کردن بسته‌های پذیرایی آماده",
+          "score": 0.9052633584072728,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8709480902661819,
+            "availability": 0.75,
+            "history": 0.9799999999999998
+          },
+          "distance_km": 2.3707848708985977,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W022",
+      "experience_group": "cold_start",
+      "eligible_count": 98,
+      "relevant_count": 5,
+      "precision_at_5": 0.4,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0297",
+          "title": "تمیزکاری سطحی قفسه‌های دفتر",
+          "score": 0.9047935715741466,
+          "components": {
+            "category": 1.0,
+            "distance": 0.957256857666928,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 0.7144271381831215,
+          "relevant": true
+        },
+        {
+          "task_id": "T0286",
+          "title": "نظم‌دهی قفسه وسایل سبک",
+          "score": 0.8754844735414169,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8517441047491008,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 2.784984728145712,
+          "relevant": false
+        },
+        {
+          "task_id": "T0280",
+          "title": "تمیزکاری سطحی خودرو بدون رانندگی",
+          "score": 0.8606301681255403,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7982686052519451,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 4.043378750878182,
+          "relevant": false
+        },
+        {
+          "task_id": "T0285",
+          "title": "مرتب کردن جعبه وسایل شخصی",
+          "score": 0.8581272120626109,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7892579634253993,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 4.272205972505616,
+          "relevant": true
+        },
+        {
+          "task_id": "T0274",
+          "title": "شست‌وشوی ظروف سبک آشپزخانه",
+          "score": 0.8503306795834921,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7611904465005718,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 5.0197067942155,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "worker_id": "W023",
+      "experience_group": "experienced",
+      "eligible_count": 106,
+      "relevant_count": 14,
+      "precision_at_5": 1.0,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0032",
+          "title": "قالب‌بندی فهرست و شماره صفحات",
+          "score": 0.9296175604375966,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7646232175753473,
+            "availability": 1,
+            "history": 0.97
+          },
+          "distance_km": 3.0783368463626113,
+          "relevant": true
+        },
+        {
+          "task_id": "T0008",
+          "title": "تمرین مکالمه زبان انگلیسی",
+          "score": 0.9113942214134084,
+          "components": {
+            "category": 0.8,
+            "distance": 0.9450191970882702,
+            "availability": 1,
+            "history": 0.9599999999999999
+          },
+          "distance_km": 0.5817956194025781,
+          "relevant": true
+        },
+        {
+          "task_id": "T0002",
+          "title": "آموزش تنظیم حاشیه صفحه در Word",
+          "score": 0.8999799161628395,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6759276981862219,
+            "availability": 1,
+            "history": 0.94
+          },
+          "distance_km": 4.794481757196675,
+          "relevant": true
+        },
+        {
+          "task_id": "T0007",
+          "title": "توضیح مفهوم مشتق با مثال تمرینی",
+          "score": 0.8885992464230468,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6229572871229682,
+            "availability": 1,
+            "history": 0.9599999999999999
+          },
+          "distance_km": 6.052464922889741,
+          "relevant": true
+        },
+        {
+          "task_id": "T0026",
+          "title": "فهرست منابع معتبر آموزش زبان",
+          "score": 0.8884905052206513,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6185658187943447,
+            "availability": 1,
+            "history": 0.9666666666666666
+          },
+          "distance_km": 6.166428367301541,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W024",
+      "experience_group": "high_experience",
+      "eligible_count": 106,
+      "relevant_count": 12,
+      "precision_at_5": 1.0,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0166",
+          "title": "گرفتن بسته خرید اینترنتی مجاز",
+          "score": 0.9303121747221794,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7611238289998462,
+            "availability": 1,
+            "history": 0.9799999999999998
+          },
+          "distance_km": 3.138466592407818,
+          "relevant": true
+        },
+        {
+          "task_id": "T0045",
+          "title": "پیگیری وضعیت درخواست عمومی غیرحساس",
+          "score": 0.9263326041006186,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7491973747622271,
+            "availability": 1,
+            "history": 0.976
+          },
+          "distance_km": 3.3476175129066648,
+          "relevant": true
+        },
+        {
+          "task_id": "T0039",
+          "title": "ایستادن در صف دریافت فرم عمومی",
+          "score": 0.9199865608548984,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7762593113853264,
+            "availability": 1,
+            "history": 0.8928205128205129
+          },
+          "distance_km": 2.8822931375261946,
+          "relevant": true
+        },
+        {
+          "task_id": "T0058",
+          "title": "جمع‌آوری نقشه و راهنمای مرکز فرهنگی",
+          "score": 0.919352167833194,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7216678041994984,
+            "availability": 1,
+            "history": 0.9799999999999998
+          },
+          "distance_km": 3.8567910911480716,
+          "relevant": true
+        },
+        {
+          "task_id": "T0040",
+          "title": "انتظار نوبت تحویل کالای عادی",
+          "score": 0.8992380779084028,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7015647727779427,
+            "availability": 1,
+            "history": 0.8928205128205129
+          },
+          "distance_km": 4.253851373414344,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W025",
+      "experience_group": "cold_start",
+      "eligible_count": 108,
+      "relevant_count": 11,
+      "precision_at_5": 1.0,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0072",
+          "title": "بسته‌بندی ظروف سبک و شکستنی",
+          "score": 0.8854315133980525,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8875534482329892,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 1.2669271015833263,
+          "relevant": true
+        },
+        {
+          "task_id": "T0090",
+          "title": "کمک به انتقال چند جعبه سبک",
+          "score": 0.8498156193462462,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7593362296464861,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 3.1693966514090404,
+          "relevant": true
+        },
+        {
+          "task_id": "T0077",
+          "title": "انتقال جعبه لوازم تحریر",
+          "score": 0.845240128183477,
+          "components": {
+            "category": 1.0,
+            "distance": 0.742864461460517,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 3.461405840224727,
+          "relevant": true
+        },
+        {
+          "task_id": "T0179",
+          "title": "آماده‌کردن جعبه سفارش کتاب",
+          "score": 0.8449764271970862,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7419151379095106,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 3.478630491590905,
+          "relevant": true
+        },
+        {
+          "task_id": "T0180",
+          "title": "بسته‌بندی سفارش‌های لوازم تزئینی",
+          "score": 0.8233694255036628,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6641299318131859,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 5.0572945458102225,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W027",
+      "experience_group": "high_experience",
+      "eligible_count": 106,
+      "relevant_count": 12,
+      "precision_at_5": 0.8,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0153",
+          "title": "تحویل دسته گل آماده",
+          "score": 0.93652568374038,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7984924614653686,
+            "availability": 1,
+            "history": 0.955
+          },
+          "distance_km": 2.5235997615410306,
+          "relevant": true
+        },
+        {
+          "task_id": "T0141",
+          "title": "تهیه ظروف پذیرایی بسته‌بندی",
+          "score": 0.9011256475369861,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7579570930379117,
+            "availability": 1,
+            "history": 0.8101587301587301
+          },
+          "distance_km": 3.1933589537631213,
+          "relevant": true
+        },
+        {
+          "task_id": "T0130",
+          "title": "خرید گلدان هدیه برای دوست",
+          "score": 0.8931000224970577,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7085237173530438,
+            "availability": 1,
+            "history": 0.8443939393939395
+          },
+          "distance_km": 4.113853573397306,
+          "relevant": false
+        },
+        {
+          "task_id": "T0142",
+          "title": "خرید شمع و اقلام تزئینی ساده",
+          "score": 0.8762233761690765,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6683089161134378,
+            "availability": 1,
+            "history": 0.8101587301587301
+          },
+          "distance_km": 4.963140186959011,
+          "relevant": true
+        },
+        {
+          "task_id": "T0117",
+          "title": "خرید شال با رنگ مشخص",
+          "score": 0.8713473958671878,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6885649108361614,
+            "availability": 1,
+            "history": 0.7471428571428571
+          },
+          "distance_km": 4.522959045148641,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W028",
+      "experience_group": "cold_start",
+      "eligible_count": 108,
+      "relevant_count": 12,
+      "precision_at_5": 1.0,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0126",
+          "title": "خرید چند قلم خوراکی بسته‌بندی",
+          "score": 0.8669558010750436,
+          "components": {
+            "category": 1.0,
+            "distance": 0.821040883870157,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 2.179661447384689,
+          "relevant": true
+        },
+        {
+          "task_id": "T0149",
+          "title": "تحویل کارتن کوچک غیرحساس",
+          "score": 0.8492616260775208,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7573418538790746,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 3.2040767967337334,
+          "relevant": true
+        },
+        {
+          "task_id": "T0168",
+          "title": "دریافت بسته پستی با اجازه مالک",
+          "score": 0.846217342068151,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7463824314453436,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 3.397957372382612,
+          "relevant": true
+        },
+        {
+          "task_id": "T0174",
+          "title": "بازگرداندن کتاب امانی",
+          "score": 0.8369972997311281,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7131902790320612,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 4.021503508954101,
+          "relevant": true
+        },
+        {
+          "task_id": "T0173",
+          "title": "بازگرداندن وسایل سبک امانی",
+          "score": 0.836508340550532,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7114300259819154,
+            "availability": 1,
+            "history": 0.5
+          },
+          "distance_km": 4.056196160961868,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W029",
+      "experience_group": "experienced",
+      "eligible_count": 106,
+      "relevant_count": 10,
+      "precision_at_5": 1.0,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0304",
+          "title": "آماده کردن پاکت‌های دعوت ساده",
+          "score": 0.9166902596055421,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8400849345799514,
+            "availability": 1,
+            "history": 0.7666666666666666
+          },
+          "distance_km": 1.903558305089799,
+          "relevant": true
+        },
+        {
+          "task_id": "T0284",
+          "title": "مرتب کردن جعبه وسایل شخصی",
+          "score": 0.8985285883939043,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6398457753609126,
+            "availability": 1,
+            "history": 0.9914285714285713
+          },
+          "distance_km": 5.628766157531293,
+          "relevant": true
+        },
+        {
+          "task_id": "T0303",
+          "title": "شمردن مهره‌های بازی رومیزی",
+          "score": 0.8984124100380291,
+          "components": {
+            "category": 1.0,
+            "distance": 0.774284676136905,
+            "availability": 1,
+            "history": 0.7666666666666666
+          },
+          "distance_km": 2.915146467695109,
+          "relevant": true
+        },
+        {
+          "task_id": "T0301",
+          "title": "مرتب کردن مجموعه تمبر شخصی",
+          "score": 0.8640701639878251,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6506525903561703,
+            "availability": 1,
+            "history": 0.7666666666666666
+          },
+          "distance_km": 5.369184950952016,
+          "relevant": true
+        },
+        {
+          "task_id": "T0306",
+          "title": "مرتب کردن مجموعه کارت‌پستال",
+          "score": 0.8602495409409839,
+          "components": {
+            "category": 1.0,
+            "distance": 0.636898347387542,
+            "availability": 1,
+            "history": 0.7666666666666666
+          },
+          "distance_km": 5.701092711291283,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W030",
+      "experience_group": "high_experience",
+      "eligible_count": 106,
+      "relevant_count": 14,
+      "precision_at_5": 1.0,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0183",
+          "title": "قرار دادن تراکت با اجازه فروشگاه",
+          "score": 0.940569253229161,
+          "components": {
+            "category": 1.0,
+            "distance": 0.801477883053551,
+            "availability": 1,
+            "history": 0.9742857142857142
+          },
+          "distance_km": 2.476950657578964,
+          "relevant": true
+        },
+        {
+          "task_id": "T0177",
+          "title": "بسته‌بندی محصولات شکستنی سبک",
+          "score": 0.93760055485811,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7753619974891961,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 2.8972016069685442,
+          "relevant": true
+        },
+        {
+          "task_id": "T0106",
+          "title": "تایپ فهرست عمومی اقلام",
+          "score": 0.8971773139924955,
+          "components": {
+            "category": 1.0,
+            "distance": 0.787838330372984,
+            "availability": 1,
+            "history": 0.7366666666666666
+          },
+          "distance_km": 2.69295947464974,
+          "relevant": true
+        },
+        {
+          "task_id": "T0184",
+          "title": "توزیع اطلاعیه عمومی در محل مجاز",
+          "score": 0.893973801054231,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6337342552238029,
+            "availability": 1,
+            "history": 0.9742857142857142
+          },
+          "distance_km": 5.779484724979094,
+          "relevant": true
+        },
+        {
+          "task_id": "T0178",
+          "title": "آماده‌کردن جعبه سفارش کتاب",
+          "score": 0.8905365812218327,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6059316923985977,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 6.503510421141232,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W032",
+      "experience_group": "experienced",
+      "eligible_count": 106,
+      "relevant_count": 12,
+      "precision_at_5": 0.8,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0265",
+          "title": "جمع کردن برگ‌های خشک باغچه",
+          "score": 0.9311375868049752,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7640953124979106,
+            "availability": 1,
+            "history": 0.9799999999999998
+          },
+          "distance_km": 3.0873725259600313,
+          "relevant": true
+        },
+        {
+          "task_id": "T0259",
+          "title": "قدم زدن با سگ آرام و قابل کنترل",
+          "score": 0.9054865060492541,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7887514217773146,
+            "availability": 1,
+            "history": 0.7849999999999999
+          },
+          "distance_km": 2.6782655775969744,
+          "relevant": true
+        },
+        {
+          "task_id": "T0121",
+          "title": "خرید چند قلم خوراکی بسته‌بندی",
+          "score": 0.9021169144372081,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7676208919739491,
+            "availability": 1,
+            "history": 0.7999999999999999
+          },
+          "distance_km": 3.0272639848100575,
+          "relevant": true
+        },
+        {
+          "task_id": "T0254",
+          "title": "آماده کردن ظرف غذای سگ آرام",
+          "score": 0.8907964973195899,
+          "components": {
+            "category": 0.8,
+            "distance": 0.9154791550564063,
+            "availability": 1,
+            "history": 0.8856470588235295
+          },
+          "distance_km": 0.9232416104371705,
+          "relevant": false
+        },
+        {
+          "task_id": "T0242",
+          "title": "آبیاری گلدان‌های دفتر",
+          "score": 0.8887112550660068,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6263605182376246,
+            "availability": 1,
+            "history": 0.955
+          },
+          "distance_km": 5.965246385798323,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W033",
+      "experience_group": "high_experience",
+      "eligible_count": 106,
+      "relevant_count": 12,
+      "precision_at_5": 0.8,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0297",
+          "title": "تمیزکاری سطحی قفسه‌های دفتر",
+          "score": 0.9485419949561003,
+          "components": {
+            "category": 1.0,
+            "distance": 0.898751181841961,
+            "availability": 1,
+            "history": 0.8599999999999999
+          },
+          "distance_km": 1.1265500419207548,
+          "relevant": true
+        },
+        {
+          "task_id": "T0070",
+          "title": "برچسب‌گذاری جعبه وسایل شخصی",
+          "score": 0.9220037451854525,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7871420540962003,
+            "availability": 1,
+            "history": 0.8867857142857142
+          },
+          "distance_km": 2.7041871895436214,
+          "relevant": true
+        },
+        {
+          "task_id": "T0280",
+          "title": "تمیزکاری سطحی خودرو بدون رانندگی",
+          "score": 0.9210468058970585,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7301685012294106,
+            "availability": 1,
+            "history": 0.976
+          },
+          "distance_km": 3.6954688995247613,
+          "relevant": true
+        },
+        {
+          "task_id": "T0286",
+          "title": "نظم‌دهی قفسه وسایل سبک",
+          "score": 0.9185769327013447,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7494224122702952,
+            "availability": 1,
+            "history": 0.929090909090909
+          },
+          "distance_km": 3.343609473469132,
+          "relevant": false
+        },
+        {
+          "task_id": "T0274",
+          "title": "شست‌وشوی ظروف سبک آشپزخانه",
+          "score": 0.9083106500557571,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6879183402007253,
+            "availability": 1,
+            "history": 0.97
+          },
+          "distance_km": 4.536609093867354,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W034",
+      "experience_group": "low_experience",
+      "eligible_count": 106,
+      "relevant_count": 7,
+      "precision_at_5": 0.4,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0008",
+          "title": "تمرین مکالمه زبان انگلیسی",
+          "score": 0.9886627735863412,
+          "components": {
+            "category": 1.0,
+            "distance": 0.9591859849108282,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 0.5957095081007935,
+          "relevant": false
+        },
+        {
+          "task_id": "T0002",
+          "title": "آموزش تنظیم حاشیه صفحه در Word",
+          "score": 0.8612665788777369,
+          "components": {
+            "category": 0.8,
+            "distance": 0.7405596839598528,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 4.9046207932093795,
+          "relevant": false
+        },
+        {
+          "task_id": "T0001",
+          "title": "آموزش ساخت جدول در Excel",
+          "score": 0.8519190697747815,
+          "components": {
+            "category": 0.8,
+            "distance": 0.7069086511892138,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 5.804539068022677,
+          "relevant": true
+        },
+        {
+          "task_id": "T0007",
+          "title": "توضیح مفهوم مشتق با مثال تمرینی",
+          "score": 0.8479452637783884,
+          "components": {
+            "category": 0.8,
+            "distance": 0.6926029496021984,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 6.213601469703536,
+          "relevant": true
+        },
+        {
+          "task_id": "T0032",
+          "title": "قالب‌بندی فهرست و شماره صفحات",
+          "score": 0.8169818613485702,
+          "components": {
+            "category": 0.6000000000000001,
+            "distance": 0.821134700854853,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 3.0495778407916734,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "worker_id": "W035",
+      "experience_group": "experienced",
+      "eligible_count": 36,
+      "relevant_count": 3,
+      "precision_at_5": 0.4,
+      "oracle_ceiling": 0.6,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0040",
+          "title": "انتظار نوبت تحویل کالای عادی",
+          "score": 0.9489084225973937,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8160703213506172,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 3.155384326230174,
+          "relevant": true
+        },
+        {
+          "task_id": "T0045",
+          "title": "پیگیری وضعیت درخواست عمومی غیرحساس",
+          "score": 0.9409944159963766,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7995798975869554,
+            "availability": 1,
+            "history": 0.9799999999999998
+          },
+          "distance_km": 3.5091945686109267,
+          "relevant": false
+        },
+        {
+          "task_id": "T0058",
+          "title": "جمع‌آوری نقشه و راهنمای مرکز فرهنگی",
+          "score": 0.7612583313079108,
+          "components": {
+            "category": 0.5,
+            "distance": 0.7405299927084787,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 4.905378766355139,
+          "relevant": true
+        },
+        {
+          "task_id": "T0063",
+          "title": "هماهنگی نوبت مراجعه به کتابخانه",
+          "score": 0.655651035140753,
+          "components": {
+            "category": 0.5,
+            "distance": 0.7913437265067106,
+            "availability": 0.6,
+            "history": 0.815
+          },
+          "distance_km": 3.691427291401268,
+          "relevant": false
+        },
+        {
+          "task_id": "T0166",
+          "title": "گرفتن بسته خرید اینترنتی مجاز",
+          "score": 0.6288070030910083,
+          "components": {
+            "category": 0.0,
+            "distance": 0.8637052111276301,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 2.2092341456664126,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "worker_id": "W037",
+      "experience_group": "low_experience",
+      "eligible_count": 106,
+      "relevant_count": 6,
+      "precision_at_5": 0.6,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0098",
+          "title": "ساخت قالب بصری ارائه با متن آماده",
+          "score": 0.9318236430953966,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7545651151434276,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 4.553733427417836,
+          "relevant": false
+        },
+        {
+          "task_id": "T0091",
+          "title": "غلط‌گیری متن معرفی محصول",
+          "score": 0.9312405123636697,
+          "components": {
+            "category": 1.0,
+            "distance": 0.752465844509211,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 4.605495654266371,
+          "relevant": true
+        },
+        {
+          "task_id": "T0097",
+          "title": "طراحی ظاهر اسلایدهای کارگاه",
+          "score": 0.8314533731788164,
+          "components": {
+            "category": 0.8,
+            "distance": 0.8332321434437395,
+            "availability": 0.75,
+            "history": 1.0
+          },
+          "distance_km": 2.802040235915706,
+          "relevant": true
+        },
+        {
+          "task_id": "T0109",
+          "title": "تغییر اندازه تصاویر محصول",
+          "score": 0.795960657089232,
+          "components": {
+            "category": 0.4,
+            "distance": 0.9854583655212357,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 0.20658699527607235,
+          "relevant": true
+        },
+        {
+          "task_id": "T0110",
+          "title": "برش عکس مجاز برای بروشور",
+          "score": 0.7883742683800959,
+          "components": {
+            "category": 0.6000000000000001,
+            "distance": 0.7181473661683451,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 5.494606064903647,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "worker_id": "W038",
+      "experience_group": "experienced",
+      "eligible_count": 106,
+      "relevant_count": 5,
+      "precision_at_5": 0.4,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0117",
+          "title": "خرید شال با رنگ مشخص",
+          "score": 0.9316700772479071,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7900122780924659,
+            "availability": 1,
+            "history": 0.94
+          },
+          "distance_km": 3.721243565737835,
+          "relevant": false
+        },
+        {
+          "task_id": "T0123",
+          "title": "تهیه شوینده و اقلام منزل",
+          "score": 0.9168487732839968,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7366555838223885,
+            "availability": 1,
+            "history": 0.94
+          },
+          "distance_km": 5.004810806369282,
+          "relevant": false
+        },
+        {
+          "task_id": "T0118",
+          "title": "تهیه لوازم شخصی معمولی",
+          "score": 0.8638997416735918,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7460390700249306,
+            "availability": 0.75,
+            "history": 0.94
+          },
+          "distance_km": 4.765773218193729,
+          "relevant": true
+        },
+        {
+          "task_id": "T0124",
+          "title": "خرید میوه و نان طبق فهرست",
+          "score": 0.8187465394178364,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7034875419042111,
+            "availability": 0.6,
+            "history": 0.94
+          },
+          "distance_km": 5.900849931335783,
+          "relevant": false
+        },
+        {
+          "task_id": "T0142",
+          "title": "خرید شمع و اقلام تزئینی ساده",
+          "score": 0.7723269457256869,
+          "components": {
+            "category": 0.5,
+            "distance": 0.7803770046124733,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 3.9400468200011183,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W039",
+      "experience_group": "mixed_outcomes",
+      "eligible_count": 108,
+      "relevant_count": 5,
+      "precision_at_5": 0.6,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0149",
+          "title": "تحویل کارتن کوچک غیرحساس",
+          "score": 0.8797508761871039,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8071031542735737,
+            "availability": 1,
+            "history": 0.5999999999999999
+          },
+          "distance_km": 3.345985981928891,
+          "relevant": true
+        },
+        {
+          "task_id": "T0155",
+          "title": "رساندن بسته هدیه به دفتر",
+          "score": 0.8470309561734212,
+          "components": {
+            "category": 1.0,
+            "distance": 0.767311442224316,
+            "availability": 1,
+            "history": 0.47
+          },
+          "distance_km": 4.245524867211919,
+          "relevant": true
+        },
+        {
+          "task_id": "T0150",
+          "title": "رساندن جعبه کتاب به مقصد",
+          "score": 0.8239538283548377,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8062337820774158,
+            "availability": 0.75,
+            "history": 0.5999999999999999
+          },
+          "distance_km": 3.364690380408418,
+          "relevant": false
+        },
+        {
+          "task_id": "T0174",
+          "title": "بازگرداندن کتاب امانی",
+          "score": 0.7599363039022402,
+          "components": {
+            "category": 0.5,
+            "distance": 0.7597706940480649,
+            "availability": 1,
+            "history": 0.9599999999999999
+          },
+          "distance_km": 4.426612278775691,
+          "relevant": false
+        },
+        {
+          "task_id": "T0173",
+          "title": "بازگرداندن وسایل سبک امانی",
+          "score": 0.7598782676265083,
+          "components": {
+            "category": 0.5,
+            "distance": 0.7595617634554305,
+            "availability": 1,
+            "history": 0.9599999999999999
+          },
+          "distance_km": 4.431680837000808,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W040",
+      "experience_group": "low_experience",
+      "eligible_count": 106,
+      "relevant_count": 4,
+      "precision_at_5": 0.6,
+      "oracle_ceiling": 0.8,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0304",
+          "title": "آماده کردن پاکت‌های دعوت ساده",
+          "score": 0.9323045546918192,
+          "components": {
+            "category": 1.0,
+            "distance": 0.9322963968905493,
+            "availability": 1,
+            "history": 0.7066666666666666
+          },
+          "distance_km": 1.0166835854923788,
+          "relevant": false
+        },
+        {
+          "task_id": "T0303",
+          "title": "شمردن مهره‌های بازی رومیزی",
+          "score": 0.9162297138767722,
+          "components": {
+            "category": 1.0,
+            "distance": 0.87442696995638,
+            "availability": 1,
+            "history": 0.7066666666666666
+          },
+          "distance_km": 2.0104851302772353,
+          "relevant": true
+        },
+        {
+          "task_id": "T0301",
+          "title": "مرتب کردن مجموعه تمبر شخصی",
+          "score": 0.8882678521005701,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7737642675620523,
+            "availability": 1,
+            "history": 0.7066666666666666
+          },
+          "distance_km": 4.093365882752224,
+          "relevant": true
+        },
+        {
+          "task_id": "T0306",
+          "title": "مرتب کردن مجموعه کارت‌پستال",
+          "score": 0.8775186044225298,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7350669759211075,
+            "availability": 1,
+            "history": 0.7066666666666666
+          },
+          "distance_km": 5.045883516201628,
+          "relevant": false
+        },
+        {
+          "task_id": "T0305",
+          "title": "دسته‌بندی کارت‌های بازی",
+          "score": 0.8279525155886848,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7566290561192651,
+            "availability": 0.75,
+            "history": 0.7066666666666666
+          },
+          "distance_km": 4.503122351401242,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W042",
+      "experience_group": "mixed_outcomes",
+      "eligible_count": 108,
+      "relevant_count": 5,
+      "precision_at_5": 0.6,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0216",
+          "title": "کادو کردن چند هدیه تولد",
+          "score": 0.907816972981766,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8091411027343572,
+            "availability": 1,
+            "history": 0.7649999999999999
+          },
+          "distance_km": 3.3022974023805474,
+          "relevant": false
+        },
+        {
+          "task_id": "T0215",
+          "title": "آماده‌سازی بسته یادبود مهمانان",
+          "score": 0.8855595566104104,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7290144037974778,
+            "availability": 1,
+            "history": 0.7649999999999999
+          },
+          "distance_km": 5.204010136251354,
+          "relevant": true
+        },
+        {
+          "task_id": "T0221",
+          "title": "آماده‌سازی بسته خوراکی پلمب‌شده",
+          "score": 0.8492228803137012,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6872023691293241,
+            "availability": 1,
+            "history": 0.6166666666666666
+          },
+          "distance_km": 6.372455958988916,
+          "relevant": true
+        },
+        {
+          "task_id": "T0222",
+          "title": "مرتب کردن بسته‌های پذیرایی آماده",
+          "score": 0.8275320418892128,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8091153508011663,
+            "availability": 0.75,
+            "history": 0.6166666666666666
+          },
+          "distance_km": 3.3028480872814265,
+          "relevant": false
+        },
+        {
+          "task_id": "T0227",
+          "title": "چیدن دکور سبک روی سطح زمین",
+          "score": 0.7757911749807193,
+          "components": {
+            "category": 0.6000000000000001,
+            "distance": 0.7208482299305894,
+            "availability": 1,
+            "history": 0.9199999999999998
+          },
+          "distance_km": 5.421563955769251,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W043",
+      "experience_group": "low_experience",
+      "eligible_count": 106,
+      "relevant_count": 6,
+      "precision_at_5": 0.2,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0248",
+          "title": "مرتب کردن گلدان‌های کوچک",
+          "score": 0.9091154011306629,
+          "components": {
+            "category": 1.0,
+            "distance": 0.6728154440703865,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 6.8080835887224245,
+          "relevant": false
+        },
+        {
+          "task_id": "T0247",
+          "title": "پاک کردن برگ‌های گلدان",
+          "score": 0.876800810820663,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8764829189543868,
+            "availability": 0.6,
+            "history": 1.0
+          },
+          "distance_km": 1.9729296455674312,
+          "relevant": false
+        },
+        {
+          "task_id": "T0254",
+          "title": "آماده کردن ظرف غذای سگ آرام",
+          "score": 0.8515848253943656,
+          "components": {
+            "category": 0.6000000000000001,
+            "distance": 0.945705371419716,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 0.8037649178018913,
+          "relevant": false
+        },
+        {
+          "task_id": "T0242",
+          "title": "آبیاری گلدان‌های دفتر",
+          "score": 0.8514187461997692,
+          "components": {
+            "category": 0.8,
+            "distance": 0.7051074863191691,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 5.855128858556548,
+          "relevant": false
+        },
+        {
+          "task_id": "T0259",
+          "title": "قدم زدن با سگ آرام و قابل کنترل",
+          "score": 0.8315621278083689,
+          "components": {
+            "category": 0.6000000000000001,
+            "distance": 0.8736236601101282,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 2.025207007597726,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W044",
+      "experience_group": "experienced",
+      "eligible_count": 106,
+      "relevant_count": 5,
+      "precision_at_5": 0.4,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0280",
+          "title": "تمیزکاری سطحی خودرو بدون رانندگی",
+          "score": 0.9384913369116779,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8145688128820401,
+            "availability": 1,
+            "history": 0.94
+          },
+          "distance_km": 3.1870071362864456,
+          "relevant": true
+        },
+        {
+          "task_id": "T0274",
+          "title": "شست‌وشوی ظروف سبک آشپزخانه",
+          "score": 0.8785190869265592,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7726687129356135,
+            "availability": 1,
+            "history": 0.6499999999999999
+          },
+          "distance_km": 4.119020177236842,
+          "relevant": true
+        },
+        {
+          "task_id": "T0279",
+          "title": "پاک کردن شیشه و بدنه خودرو",
+          "score": 0.844995781480301,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7979848133290836,
+            "availability": 0.6,
+            "history": 0.94
+          },
+          "distance_km": 3.544193531195053,
+          "relevant": false
+        },
+        {
+          "task_id": "T0273",
+          "title": "مرتب کردن ظروف کابینت",
+          "score": 0.8236982350477967,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7753136461720682,
+            "availability": 0.75,
+            "history": 0.6499999999999999
+          },
+          "distance_km": 4.057208291278971,
+          "relevant": false
+        },
+        {
+          "task_id": "T0297",
+          "title": "تمیزکاری سطحی قفسه‌های دفتر",
+          "score": 0.7990580647299448,
+          "components": {
+            "category": 0.5,
+            "distance": 0.9279726693914377,
+            "availability": 1,
+            "history": 0.9143939393939393
+          },
+          "distance_km": 1.0866512148263663,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "worker_id": "W045",
+      "experience_group": "mixed_outcomes",
+      "eligible_count": 106,
+      "relevant_count": 12,
+      "precision_at_5": 1.0,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0091",
+          "title": "غلط‌گیری متن معرفی محصول",
+          "score": 0.9340758211157351,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7986729560166461,
+            "availability": 1,
+            "history": 0.94
+          },
+          "distance_km": 4.537385126666088,
+          "relevant": true
+        },
+        {
+          "task_id": "T0008",
+          "title": "تمرین مکالمه زبان انگلیسی",
+          "score": 0.9297112928312677,
+          "components": {
+            "category": 1.0,
+            "distance": 0.976960654192564,
+            "availability": 1,
+            "history": 0.6166666666666666
+          },
+          "distance_km": 0.4244881539027767,
+          "relevant": true
+        },
+        {
+          "task_id": "T0019",
+          "title": "تایپ جزوه دست‌نویس تاریخ",
+          "score": 0.8575963184848332,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7693467465453995,
+            "availability": 1,
+            "history": 0.53
+          },
+          "distance_km": 5.396472501931629,
+          "relevant": true
+        },
+        {
+          "task_id": "T0013",
+          "title": "اسکن صفحات جزوه شخصی",
+          "score": 0.8178412701839151,
+          "components": {
+            "category": 0.8,
+            "distance": 0.8302285726620943,
+            "availability": 1,
+            "history": 0.59
+          },
+          "distance_km": 3.680776346065432,
+          "relevant": true
+        },
+        {
+          "task_id": "T0032",
+          "title": "قالب‌بندی فهرست و شماره صفحات",
+          "score": 0.816938816928377,
+          "components": {
+            "category": 0.8,
+            "distance": 0.8449797409421569,
+            "availability": 1,
+            "history": 0.5599999999999999
+          },
+          "distance_km": 3.3022858748422843,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W047",
+      "experience_group": "experienced",
+      "eligible_count": 108,
+      "relevant_count": 10,
+      "precision_at_5": 1.0,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0083",
+          "title": "حمل چند دفتر و پوشه سبک",
+          "score": 0.9724484019266217,
+          "components": {
+            "category": 1.0,
+            "distance": 0.9008142469358378,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 1.9819219791736735,
+          "relevant": true
+        },
+        {
+          "task_id": "T0179",
+          "title": "آماده‌کردن جعبه سفارش کتاب",
+          "score": 0.9681399227288188,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8973037218237477,
+            "availability": 1,
+            "history": 0.9799999999999998
+          },
+          "distance_km": 2.060097336290375,
+          "relevant": true
+        },
+        {
+          "task_id": "T0180",
+          "title": "بسته‌بندی سفارش‌های لوازم تزئینی",
+          "score": 0.9456719496279647,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8164190186606736,
+            "availability": 1,
+            "history": 0.9799999999999998
+          },
+          "distance_km": 4.047502065212547,
+          "relevant": true
+        },
+        {
+          "task_id": "T0077",
+          "title": "انتقال جعبه لوازم تحریر",
+          "score": 0.9375900206656962,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8113240743965066,
+            "availability": 1,
+            "history": 0.94
+          },
+          "distance_km": 4.185955733396766,
+          "relevant": true
+        },
+        {
+          "task_id": "T0090",
+          "title": "کمک به انتقال چند جعبه سبک",
+          "score": 0.9371739172315289,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7978261020335037,
+            "availability": 1,
+            "history": 0.9599999999999999
+          },
+          "distance_km": 4.561307475553253,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "worker_id": "W048",
+      "experience_group": "mixed_outcomes",
+      "eligible_count": 106,
+      "relevant_count": 10,
+      "precision_at_5": 0.8,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0032",
+          "title": "قالب‌بندی فهرست و شماره صفحات",
+          "score": 0.9143982431066372,
+          "components": {
+            "category": 1.0,
+            "distance": 0.903833675183894,
+            "availability": 1,
+            "history": 0.6466666666666666
+          },
+          "distance_km": 1.915168569413747,
+          "relevant": true
+        },
+        {
+          "task_id": "T0104",
+          "title": "ثبت داده غیرحساس در Google Sheets",
+          "score": 0.9066608945389014,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7119792203400457,
+            "availability": 1,
+            "history": 0.9199999999999998
+          },
+          "distance_km": 7.28163671884004,
+          "relevant": true
+        },
+        {
+          "task_id": "T0098",
+          "title": "ساخت قالب بصری ارائه با متن آماده",
+          "score": 0.8941856230395141,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8350682429422507,
+            "availability": 1,
+            "history": 0.6399999999999999
+          },
+          "distance_km": 3.555124568717187,
+          "relevant": true
+        },
+        {
+          "task_id": "T0097",
+          "title": "طراحی ظاهر اسلایدهای کارگاه",
+          "score": 0.8363365920009246,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8268117312033283,
+            "availability": 0.75,
+            "history": 0.6399999999999999
+          },
+          "distance_km": 3.7703732551098326,
+          "relevant": true
+        },
+        {
+          "task_id": "T0091",
+          "title": "غلط‌گیری متن معرفی محصول",
+          "score": 0.830797547886493,
+          "components": {
+            "category": 0.8,
+            "distance": 0.8468711723913744,
+            "availability": 1,
+            "history": 0.6399999999999999
+          },
+          "distance_km": 3.2547086107229646,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "worker_id": "W049",
+      "experience_group": "low_experience",
+      "eligible_count": 106,
+      "relevant_count": 10,
+      "precision_at_5": 0.4,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0153",
+          "title": "تحویل دسته گل آماده",
+          "score": 0.9768870962691598,
+          "components": {
+            "category": 1.0,
+            "distance": 0.9167935465689752,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 1.6336460562615525,
+          "relevant": true
+        },
+        {
+          "task_id": "T0130",
+          "title": "خرید گلدان هدیه برای دوست",
+          "score": 0.9553894946032068,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8394021805715446,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 3.4438327855473205,
+          "relevant": true
+        },
+        {
+          "task_id": "T0117",
+          "title": "خرید شال با رنگ مشخص",
+          "score": 0.9529644411853095,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8306719882671146,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 3.669203072021537,
+          "relevant": false
+        },
+        {
+          "task_id": "T0141",
+          "title": "تهیه ظروف پذیرایی بسته‌بندی",
+          "score": 0.9486320907859112,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8150755268292799,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 4.083843039701712,
+          "relevant": false
+        },
+        {
+          "task_id": "T0142",
+          "title": "خرید شمع و اقلام تزئینی ساده",
+          "score": 0.9382083924339987,
+          "components": {
+            "category": 1.0,
+            "distance": 0.7775502127623951,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 5.149630344838532,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "worker_id": "W050",
+      "experience_group": "experienced",
+      "eligible_count": 108,
+      "relevant_count": 10,
+      "precision_at_5": 0.4,
+      "oracle_ceiling": 1.0,
+      "invalid_top5": 0,
+      "eligibility_mismatches": 0,
+      "exclusion_reason_mismatches": 0,
+      "top5": [
+        {
+          "task_id": "T0126",
+          "title": "خرید چند قلم خوراکی بسته‌بندی",
+          "score": 0.9750255413742624,
+          "components": {
+            "category": 1.0,
+            "distance": 0.9100919489473447,
+            "availability": 1,
+            "history": 1.0
+          },
+          "distance_km": 1.7782213333714794,
+          "relevant": true
+        },
+        {
+          "task_id": "T0168",
+          "title": "دریافت بسته پستی با اجازه مالک",
+          "score": 0.963096756136346,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8791483220908459,
+            "availability": 1,
+            "history": 0.9799999999999998
+          },
+          "distance_km": 2.474360864605039,
+          "relevant": true
+        },
+        {
+          "task_id": "T0174",
+          "title": "بازگرداندن کتاب امانی",
+          "score": 0.9532720668746083,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8400871330562824,
+            "availability": 1,
+            "history": 0.9861538461538462
+          },
+          "distance_km": 3.426348877068298,
+          "relevant": false
+        },
+        {
+          "task_id": "T0173",
+          "title": "بازگرداندن وسایل سبک امانی",
+          "score": 0.9531108776534306,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8395068518600425,
+            "availability": 1,
+            "history": 0.9861538461538462
+          },
+          "distance_km": 3.441159128265047,
+          "relevant": false
+        },
+        {
+          "task_id": "T0149",
+          "title": "تحویل کارتن کوچک غیرحساس",
+          "score": 0.9476383426940223,
+          "components": {
+            "category": 1.0,
+            "distance": 0.8198057260061726,
+            "availability": 1,
+            "history": 0.9861538461538462
+          },
+          "distance_km": 3.9564214166814318,
+          "relevant": false
+        }
+      ]
+    }
+  ]
+}

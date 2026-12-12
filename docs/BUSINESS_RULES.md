@@ -31,9 +31,9 @@ The frontend wizard may save the task draft, but **draft creation is not publica
 
 ## 4. Discovery visibility
 
-- Discovery requires an authenticated caller and discovery-specific authorization.
+- Discovery list/detail and category task listing are public read-only APIs; they ignore browser JWTs.
 - `GET /api/discovery/tasks/` only shows eligible `OPEN`, published, non-expired tasks in active categories.
-- A caller cannot discover their own tasks in this view.
+- The public discovery queryset does not identify the caller or exclude the caller's own tasks. Bid submission is separately authorized.
 - Optional filters include category, city, region, geospatial radius, budget range, title/description/search, ordering and pagination.
 - A valid `200` response with `results: []` means no tasks matched visibility rules and filters; it is not the same as `401`.
 - `OPEN` alone does **not** guarantee visibility.
@@ -45,7 +45,7 @@ The frontend wizard may save the task draft, but **draft creation is not publica
 - A task may have at most one accepted bid (conditional uniqueness constraint).
 - Bid wage must not be negative; proposed duration must be 1–300 minutes.
 - Employers can view bids only for tasks they own; executors can access their own bids.
-- The inspected code does not yet implement the full assignment, completion, escrow or settlement workflows shown in the proposed ERD.
+- Assignment, internal escrow, completion and dispute settlement are implemented in the reviewed Sprint 4 source; see Section 9.
 
 ## 6. Worker skills and service coverage
 
@@ -73,7 +73,19 @@ These require explicit agreement before implementation:
 - What is the authoritative neighborhood catalog and geographic boundary source?
 - Should discovery automatically apply the worker's city, neighborhood and radius settings?
 - What is the final source of truth for completed jobs, ratings, invitations and profile completeness?
-- When will employer identity verification, assignments, payments, reviews and cancellation settlement be implemented?
+- What is the remaining scope for employer identity verification, user ratings/reviews, cancellation settlement and external payment integrations?
+
+## 9. Sprint 4 — Execution, financial settlement and disputes
+
+- Start: assigned, active and verified executor, accepted bid, non-deleted `ASSIGNED` task and server-verified `HELD` escrow. No client-supplied financial confirmation.
+- Progress: only during `IN_PROGRESS`, values 25/50/75/100, cannot regress. Delivery: assigned approved executor only during `IN_PROGRESS`, summary required; up to ten unique credential-free HTTPS evidence URLs. A persisted delivery row is the evidence reference for `SUBMITTED`.
+- Normal approval: owning active employer, submitted delivery, verified `HELD` escrow, no pending expense claims, and `Idempotency-Key`. Apply snapshotted labor commissions, refund unused purchase budget, do not reimburse approved claims twice.
+- Receipt claims: actual JPEG/PNG/WebP files, 1–3 per claim, maximum 5 MB each. Receipt reimbursement is separate from wages. Approval debits the held balance and requires an idempotency key.
+- Dispute: active employer or accepted executor, submitted delivery, verified held escrow, no pending claims and no prior case for the task. Opening locks Task and Escrow into `DISPUTED`. Parties may add evidence while the dispute is OPEN/UNDER_REVIEW; up to five total PDF/JPEG/PNG/WebP files, 10 MB each. Access is private and scoped to task parties or authorized ARBITER; the ARBITER may also read receipts for a disputed task.
+- Only active `ARBITER` users start review, decide and close. A ruling requires `UNDER_REVIEW` and dispute-locked funds. Full release/refund omit amounts; partial settlement requires positive integer IRR amounts whose sum equals server-computed remaining held funds. Arbitration awards are net executor credit with zero extra platform fee. A full refund cancels the task; release/partial completes it. Closing requires a recorded final settlement and a DECIDED case, with no second payout.
+- Financial retries with identical key and payload must not move funds twice; conflicting key reuse returns 409. Invalid state, mismatched totals, missing verified funding or pending claims must fail without partial writes.
+
+See [strategy-pattern.md](strategy-pattern.md) and [dispute-settlement-api.md](dispute-settlement-api.md).
 
 ## Related references
 

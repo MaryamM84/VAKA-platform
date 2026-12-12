@@ -1,8 +1,11 @@
+
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
+
 import { ADMIN_PATH } from "@/lib/admin-api";
 import { useAdminAccess } from "./AdminAccess";
 import styles from "./Admin.module.css";
@@ -10,6 +13,21 @@ import styles from "./Admin.module.css";
 export default function AdminHeader() {
   const { user } = useAdminAccess();
   const router = useRouter();
+  const pathname = usePathname();
+
+  const requestsMenuRef = useRef<HTMLDetailsElement>(null);
+
+  const isDashboardActive = pathname === ADMIN_PATH;
+  const isVerificationActive = pathname.startsWith(
+    "/admin/worker-verifications"
+  );
+  const isDisputesActive = pathname.startsWith("/admin/disputes");
+
+  function closeRequestsMenu() {
+    if (requestsMenuRef.current) {
+      requestsMenuRef.current.open = false;
+    }
+  }
 
   function logout() {
     localStorage.removeItem("vaka.auth");
@@ -49,24 +67,61 @@ export default function AdminHeader() {
           className={styles.nav}
         >
           <Link
-            className={styles.active}
+            className={isDashboardActive ? styles.active : ""}
             href={ADMIN_PATH}
           >
             داشبورد
           </Link>
 
-          <details>
-            <summary>درخواست‌ها</summary>
+          <details ref={requestsMenuRef}>
+            <summary
+              className={
+                isVerificationActive || isDisputesActive
+                  ? styles.active
+                  : ""
+              }
+            >
+              درخواست‌ها
+            </summary>
 
-            <div className={styles.dropdown}>
-              <Link href="/admin/worker-verifications">
+            <div
+              className={styles.dropdown}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "stretch",
+                gap: "8px",
+              }}
+            >
+              <Link
+                href="/admin/worker-verifications"
+                className={
+                  isVerificationActive ? styles.active : ""
+                }
+                onClick={closeRequestsMenu}
+              >
                 احراز هویت
+              </Link>
+
+              <Link
+                href="/admin/disputes"
+                className={
+                  isDisputesActive ? styles.active : ""
+                }
+                onClick={closeRequestsMenu}
+              >
+                شکایت‌ها و داوری
               </Link>
             </div>
           </details>
 
-          <Link href="/admin/executors">لیست مجریان</Link>
-          <Link href="/admin/categories">دسته‌بندی‌ها</Link>
+          <Link href="/admin/executors">
+            لیست مجریان
+          </Link>
+
+          <Link href="/admin/categories">
+            دسته‌بندی‌ها
+          </Link>
         </nav>
 
         <div className={styles.headerActions}>

@@ -9,7 +9,7 @@ This document is a human-readable entry point, not a replacement for the generat
 - ReDoc: `http://127.0.0.1:8000/api/redoc/`
 - Health endpoint: `GET /api/health/`
 
-Documented routes below are based on the newer `VAKA Platform API(1).yaml` supplied in November 2026. The backend ZIP supplied earlier predates some worker coverage/statistics changes; verify that the branch being deployed includes them.
+The Sprint 4 baseline is `main` at `e5c4b58` (10 December 2026). The checked-in export is `backend/VAKA Platform API.yaml`; regenerate it from the final source before release.
 
 ## Authentication
 
@@ -76,7 +76,7 @@ Example draft creation (illustrative; use a **real** active category UUID and fu
 
 The timestamps above illustrate **a historical test case**, not necessarily valid future dates when reading this document. Replace them with future values when testing.
 
-After creation, use the returned `task_id` for publishing. An `OPEN` status means publication succeeded, but does not guarantee inclusion in discovery: expiration, own-task exclusions and other visibility checks still apply.
+After creation, use the returned `task_id` for publishing. An `OPEN` status means publication succeeded, but does not guarantee inclusion in discovery: expiration, publication and other visibility checks still apply. Public discovery ignores browser JWTs; bid authorization is separate.
 
 Discovery supports `category_id`, `city`, `region`, `latitude`, `longitude`, `radius_meters`, title/description/search, wage bounds, ordering, pagination, and page size. The radius is in **meters** here, unlike worker-profile `service_area_radius_km`.
 
@@ -185,10 +185,10 @@ All endpoints require authentication:
 | Method | Path | Access |
 | --- | --- | --- |
 | POST | `/api/tasks/{task_id}/expense-claims/` | Assigned verified executor |
-| GET | `/api/tasks/{task_id}/expense-claims/?page=1&page_size=10` | Employer or accepted executor |
+| GET | `/api/tasks/{task_id}/expense-claims/?page=1&page_size=10` | Employer, accepted executor, or ARBITER for disputed task |
 | POST | `/api/tasks/{task_id}/expense-claims/{claim_id}/approve/` | Task employer |
 | POST | `/api/tasks/{task_id}/expense-claims/{claim_id}/reject/` | Task employer |
-| GET | `/api/tasks/{task_id}/expense-claims/{claim_id}/receipts/{receipt_id}/` | Employer or accepted executor |
+| GET | `/api/tasks/{task_id}/expense-claims/{claim_id}/receipts/{receipt_id}/` | Employer, accepted executor, or ARBITER for disputed task |
 
 Create uses `multipart/form-data`: `amount_irr` integer, `description` string,
 `receipts` repeated file field (1-3 files). Supports JPEG/PNG/WebP, <=5 MiB and
@@ -211,12 +211,10 @@ Approval debits the reserved balance, not the available balance again.
 - The employer debit and worker credit each have immutable ledger entries;
   paired references are stored on the approved claim.
 - The existing HELD escrow remains valid after partial expense payout;
-  verified held amount becomes `labor_amount + expense_amount - approved expenses`.
+  remaining held amount becomes `reservation.amount - approved expenses` (reservation includes any snapshotted employer fee).
 - Rejected claims can be resubmitted as new claims; no transfer happens on rejection.
 - Once a claim is approved, its images, amount, and status are not editable via API.
-- Future final labor settlement/refunds must read the already reimbursed expense
-  claims to avoid paying the same expense again. The final settlement workflow is
-  intentionally **not implemented** by this feature.
+- Final labor settlement/refunds implemented after this feature read already reimbursed expense claims to avoid double reimbursement. See Sprint 4 below.
 
 ## Run tests
 
@@ -230,3 +228,34 @@ python manage.py test tests --keepdb
 ```
 
 Use a dedicated task branch, review the PR and merge into main only after checks.
+
+## Sprint 4 — Execution, delivery, dispute and settlement
+
+See [Delivery, Receipt, Dispute and Settlement API](dispute-settlement-api.md) for the full endpoint table and decision payloads. The checked-in schema is generated from `backend/` with `python manage.py spectacular --file "VAKA Platform API.yaml" --validate`. The live Swagger UI includes synthetic request/response examples; the examples are not production records.
+
+| Method | Endpoint | Actor | Success |
+| --- | --- | --- | --- |
+| POST | `/api/tasks/{task_id}/start/` | Assigned, approved executor | 200, `IN_PROGRESS` |
+| GET / POST | `/api/executor/tasks/{task_id}/progress-reports/` | Assigned executor | 200 paginated / 201 |
+| GET | `/api/employer/tasks/{task_id}/progress-reports/` | Owning employer | 200 paginated |
+| GET / POST | `/api/executor/tasks/{task_id}/delivery/` | Assigned executor | 200 / 201, `SUBMITTED` on POST |
+| GET | `/api/employer/tasks/{task_id}/delivery/` | Owning employer | 200 |
+| POST | `/api/employer/tasks/{task_id}/approve-delivery/` | Owning employer | 200, `COMPLETED` |
+| GET / POST | `/api/tasks/{task_id}/expense-claims/` | Task parties or ARBITER for disputed task / assigned executor for POST | 200 paginated / 201 |
+| POST | `/api/tasks/{task_id}/expense-claims/{claim_id}/approve/` | Employer | 200 |
+| POST | `/api/tasks/{task_id}/expense-claims/{claim_id}/reject/` | Employer | 200 |
+| GET | `/api/tasks/{task_id}/expense-claims/{claim_id}/receipts/{receipt_id}/` | Task parties or ARBITER for disputed task | 200 binary image |
+| GET | `/api/disputes/mine/` | Active task participant | 200 paginated with summary |
+| GET / POST | `/api/tasks/{task_id}/disputes/` | Task parties / ARBITER for GET | 200 array / 201 |
+| GET | `/api/tasks/{task_id}/disputes/{dispute_id}/` | Task parties / ARBITER | 200 |
+| POST | `/api/tasks/{task_id}/disputes/{dispute_id}/evidence/` | Task parties | 201 array |
+| GET | `/api/tasks/{task_id}/disputes/{dispute_id}/evidence/{evidence_id}/` | Task parties / ARBITER | 200 binary file |
+| GET | `/api/arbiter/disputes/` | ARBITER | 200 paginated with summary |
+| GET | `/api/arbiter/disputes/{dispute_id}/` | ARBITER | 200 |
+| POST | `/api/arbiter/disputes/{dispute_id}/start-review/` | ARBITER | 200, `UNDER_REVIEW` |
+| POST | `/api/arbiter/disputes/{dispute_id}/decision/` | ARBITER | 200, `DECIDED` |
+| POST | `/api/arbiter/disputes/{dispute_id}/close/` | ARBITER | 200, `CLOSED` |
+
+All require JWT authentication for normal API clients. Send a unique `Idempotency-Key` header for delivery approval, expense approval and dispute decision; retry the same operation with the same key and payload. Start, delivery approval, start-review and close take no request body; expense approval needs no body. Do not send client-calculated escrow status or a client-selected task state. All amounts are integer IRR. See [Strategy Pattern](strategy-pattern.md) for arbitration allocation and [Business Rules](BUSINESS_RULES.md) for state and authorization guards.
+
+The global error response is `{"error":{"code":"...","message":"...","details":[]}}`; validation may include field-level details. A 409 signals a conflict with state or financial/idempotency guards. File downloads return binary bytes, not JSON. Use multipart/form-data with actual file parts for receipt/evidence uploads; a filename in an example is illustrative only.

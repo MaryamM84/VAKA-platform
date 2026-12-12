@@ -4,7 +4,7 @@
 
 Backend tests use Django's test runner and Django REST Framework API test classes in `backend/tests/`. The service uses PostgreSQL and PostGIS-dependent location queries, so local tests require a correctly configured test database and extension support.
 
-Prerequisites: Python 3.13, dependencies installed from `backend/requirements.txt`, database connection configured in `backend/.env`, and the test database user granted the needed permissions.
+Prerequisites: the project's supported local Python environment (historical local guide: 3.13; current CI: 3.12), dependencies installed from `backend/requirements.txt`, database connection configured in `backend/.env`, and the test database user granted the needed permissions.
 
 ## Backend commands (from `backend/`)
 
@@ -32,10 +32,10 @@ The last two commands require the **new** neighborhood/statistics modules to exi
 ### OpenAPI validation
 
 ```powershell
-python manage.py spectacular --file schema.yaml
+python manage.py spectacular --file "VAKA Platform API.yaml" --validate
 ```
 
-Review schema-generation warnings and compare new routes with expected `config/urls.py` and app URL patterns. Decide whether the generated file is an official checked-in artifact before adding it to Git.
+Review schema-generation warnings and compare new routes with expected `config/urls.py` and app URL patterns. The existing official checked-in artifact is `backend/VAKA Platform API.yaml`; update it after schema changes.
 
 ## Frontend commands (from `frontend/`)
 
@@ -65,7 +65,7 @@ The frontend package scripts were verified in the supplied frontend archive. The
 - Authentication: missing token, invalid/expired token, password/OTP rate limits, Basic authentication rejected if disabled.
 - Roles: a worker cannot create employer tasks unless also granted employer role; users cannot read private records owned by another user.
 - Tasks: valid draft, invalid input, only owner can publish, publish once, status history, future/expired deadlines, multiple ordered locations.
-- Discovery: hides draft, cancelled, expired and own tasks; filters by category, location and radius; avoids leaking private coordinates.
+- Discovery: hides draft, cancelled and expired tasks; public listing does not identify callers; filters by category, location and radius; avoids leaking private coordinates.
 - Bids: eligible executor, one bid per task/executor, employer ownership, bid updates.
 - Coverage: citywide flag, name duplication, city change, unowned-neighborhood deletion.
 - API schema: paths and response structures match the implementation.
@@ -84,7 +84,20 @@ For each pull request, record the actual command, run date, total tests and fail
 - [ ] OpenAPI schema reviewed
 ```
 
-A previously shared test log had 355 tests, 8 errors and 1 failure caused by task-test fixture/import mixing and an incorrect invalid-token assertion. Replacement test files were prepared, but **a clean complete rerun has not been provided**; the current branch should be retested before merging.
+An earlier 355-test report contained failures. The Sprint 4 baseline CI passed 634 tests; see the Sprint 4 evidence below. Retest the documentation branch before merging.
+
+## Sprint 4 — Regression checks and technical evidence
+
+The baseline main CI run on 10 December 2026 passed 634 Django tests, frontend lint/build, image publication and VPS deployment checks. See [verified test report](evidence/sprint-4/test-report.md). This is historical evidence, not proof that the new documentation branch has passed.
+
+```powershell
+python manage.py test tests.test_execution_start_api tests.test_executor_workspace tests.test_employer_task_monitoring tests.test_expense_claims tests.test_dispute_settlement --keepdb
+python manage.py test tests.test_api_schema tests.test_sprint4_schema_examples --keepdb
+python manage.py spectacular --file "VAKA Platform API.yaml" --validate
+python manage.py test --keepdb
+```
+
+Record the new run results. Verify state/role guards, receipt cap/reimbursement, all three strategy allocations, idempotent retries and rejection of conflicting requests, ledger reconciliation, private evidence, schema examples and binary media types. Save actual screenshots and demo recording in [Sprint 4 evidence](evidence/sprint-4/README.md). Separate staging verification from the historical production deploy result.
 
 ## Data hygiene
 

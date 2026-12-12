@@ -2,7 +2,7 @@
 
 ## Source and scope
 
-The backend uses **PostgreSQL**, Django models/migrations and PostGIS geography operations for task locations. This document describes the actual task/bid tables seen in the provided backend ZIP and the T3-02 FS-aligned State Pattern. The diagrams under `docs/src/erd/` are **target ERD references**, not automatically the deployed physical schema.
+The backend uses **PostgreSQL**, Django models/migrations and PostGIS geography operations for task locations. This document retains the earlier task/bid design and updates implemented execution, finance and dispute models at Sprint 4 main commit `e5c4b58`. The diagrams under `docs/src/erd/` are **target ERD references**, not automatically the deployed physical schema.
 
 For task lifecycle rules, **FS Software Section 7.2 (pages 10–11) takes precedence over the ERD**. Never apply an ERD directly as a migration; reconcile it with Django models, actual migrations and tests.
 
@@ -13,7 +13,8 @@ For task lifecycle rules, **FS Software Section 7.2 (pages 10–11) takes preced
 | `accounts` | `User`, `Role`, `UserRole`, `ExecutorProfile`, `WorkerSkill`, `WorkerAvailability`, `WorkerVerificationDocument`, `OTPChallenge` |
 | `tasks` | `TaskCategory`, `Skill`, `Task`, `TaskAttachment`, `TaskStatusHistory`, `TaskRequiredSkill`, `TaskLocation`, `PriceEstimate` |
 | `offers` | `Bid`, `BidStatusHistory` |
-| `execution`, `payments`, `reviews`, `discovery`, `notifications` | No operational models in the inspected backend ZIP; `payments/lifecycle.py` and `reviews/dispute_lifecycle.py` contain separate **policy code**, not persisted finance/dispute entities |
+| `execution`, `payments`, `reviews` | Persisted Sprint 4 models; see the Sprint 4 section below |
+| `discovery`, `notifications` | No additional persisted domain models established by this review |
 
 The newer worker-coverage change adds `WorkerServiceNeighborhood` and `ExecutorProfile.covers_entire_city` (migration `accounts/0012_worker_coverage.py`). Those changes are present in the supplied patch and later OpenAPI schema, but were **not** present in the earlier backend ZIP; confirm the active branch before generating an up-to-date ERD.
 
@@ -91,15 +92,15 @@ Images show the **design**; actual physical tables and columns must be verified 
 | `TaskStatusHistory` | Audit record of source/target status, actor, reason, timestamp and metadata | Persisted in `task_status_history` |
 | `Bid.status` | Independent bid state: `ACTIVE`, `ACCEPTED`, `REJECTED`, `WITHDRAWN`, `EXPIRED` | Persisted in `bids` |
 | `BidStatusHistory` | Separate bid transition history | Persisted in `bid_status_history` |
-| Escrow balance, hold and ledger entries | Required for trusted funding/refund/settlement confirmation | **Not yet persisted/integrated** in the inspected patch |
-| Dispute case and ruling | Required for audited dispute outcomes | **Not yet persisted/integrated** in the inspected patch |
+| Escrow balance, hold and ledger entries | Required for trusted funding/refund/settlement confirmation | Persisted and integrated in Sprint 4 source |
+| Dispute case and ruling | Required for audited dispute outcomes | Persisted and integrated in Sprint 4 source |
 
 ### Consistency and domain rules
 
 1. FS Section 7.2 defines **12 task states and 18 legal outgoing edges**. `TaskStatus` stores only those task states; invalid transitions are rejected in `tasks/lifecycle/states.py` and `engine.py`, not through client-side checks.
 2. `tasks/lifecycle/engine.py` updates Task status, version and task history in an atomic transaction while holding a task row lock. A caller should lock the task before locking its bids; direct `task.status = ...` writes outside the engine would bypass the intended domain protections.
 3. `FUNDING_PENDING -> ASSIGNED` needs a trusted `HELD` funding result. `APPROVED -> COMPLETED` needs verified release/settlement. Dispute resolution similarly requires a decision reference and financial evidence. These prerequisites cannot be inferred from `Task.status` alone.
-4. The independent **escrow policy** in `payments/lifecycle.py` and **dispute-case policy** in `reviews/dispute_lifecycle.py` are currently code-level transition policies, **not independent database state machines with complete persistence**. The exact internal dispute-case stages are provisional; FS does not define their detailed names.
+4. The independent **escrow policy** in `payments/lifecycle.py` and **dispute-case policy** in `reviews/dispute_lifecycle.py` define independent transition policies now consumed by persisted services. The dispute-case stages are exposed in the Sprint 4 API.
 5. `COMPLETED`, `CANCELLED` and `EXPIRED` are terminal states. Deleted tasks remain auditable through `TaskStatusHistory`; do not physically cascade-delete related bids or history.
 6. Preserve Task ownership/role checks, bid uniqueness constraints, separation of financial and wage amounts, and the public discovery filter that excludes non-open/expired tasks.
 
@@ -136,7 +137,7 @@ Run migrations against a local/staging database first. **Do not run** destructiv
 
 ## Physical schema versus proposed ERD
 
-The supplied ERD also describes assignments, cancellation policies, escrow/ledger, reviews, recommendations and operational events. Those sections represent **planned architecture** unless current application models/migrations confirm them. A top-level `reviews` app directory alone does not mean review tables exist.
+The supplied ERD also describes assignments, cancellation policies, escrow/ledger, reviews, recommendations and operational events. Execution, internal escrow/ledger and dispute models are confirmed in Sprint 4 source and migrations. Other proposed ERD entities must be verified individually.
 
 The original ERD diagrams came from `architecture.zip`; the user-maintained copies are organized under `docs/src/erd/`:
 
@@ -148,6 +149,35 @@ The original ERD diagrams came from `architecture.zip`; the user-maintained copi
 - [05 — Reviews & Operations](src/erd/05%20-%20Reviews%20%26%20Operations.svg)
 
 Preserve the images as design records; keep filenames, relative links and implemented-vs-planned labels in sync. Full financial and dispute entities in these diagrams are not evidence of deployed database tables.
+
+## Sprint 4 — Persisted execution, financial and dispute records
+
+The following are implemented in source and migrations at the reviewed main commit, not merely ERD proposals. This is a logical summary; it does not assert the live database migration state.
+
+| App | Persisted models / relationships |
+| --- | --- |
+| `execution` | `TaskProgressReport` and `TaskDelivery`, linked to task and executor profile. |
+| `payments` | `Wallet`, `EscrowReservation`, `WalletTransaction`, `EscrowSettlement`, `IdempotencyRecord`, `WalletDeposit`; `ExpenseClaim` and `ExpenseReceipt` in `expense_models.py`. |
+| `reviews` | `Dispute`, `DisputeEvidence`, `DisputeStatusHistory`; dispute linked to task and escrow; private evidence metadata linked to dispute. |
+
+```mermaid
+erDiagram
+    TASK ||--o{ TASK_PROGRESS_REPORT : reports
+    TASK ||--o| TASK_DELIVERY : final_delivery
+    TASK ||--o{ ESCROW_RESERVATION : reserves
+    WALLET ||--o{ WALLET_TRANSACTION : posts
+    WALLET ||--o{ ESCROW_RESERVATION : holds
+    ESCROW_RESERVATION ||--o| ESCROW_SETTLEMENT : settles
+    ESCROW_RESERVATION ||--o{ EXPENSE_CLAIM : funds
+    EXPENSE_CLAIM ||--o{ EXPENSE_RECEIPT : has
+    TASK ||--o| DISPUTE : case
+    DISPUTE ||--o{ DISPUTE_EVIDENCE : contains
+    DISPUTE ||--o{ DISPUTE_STATUS_HISTORY : tracks
+```
+
+`EscrowSettlement` is immutable and one-to-one with its reservation; `released_amount + refunded_amount = held_amount` and `released_amount = worker_credit_amount + platform_fee_amount`. Wallet transactions are append-only. Idempotency stores request fingerprints and completed results; financial writes and status history occur in a single transaction. Approved expense claims are excluded from the remaining hold for arbitration. Evidence/receipt file bytes are privately stored; do not treat public URLs or file metadata as authorization.
+
+Migration evidence: `execution/0001_initial.py`, `payments/0001_wallet_escrow_ledger_foundation.py` through `0006_dispute_settlement_support.py`, `reviews/0001_initial.py` and `0002_alter_dispute_decision_operation_reference.py`. Check actual applied migration state in each environment; existing ERD images remain design records.
 
 ## Maintenance checklist
 

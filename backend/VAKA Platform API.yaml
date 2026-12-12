@@ -220,9 +220,105 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DisputeListResponse'
+              examples:
+                Example:
+                  value:
+                    count: 1
+                    next: null
+                    previous: null
+                    results:
+                    - subject: Delivery quality issue
+                      reason_code: QUALITY
+                      description: The delivered work does not meet the agreed criteria.
+                      dispute_id: 00000000-0000-4000-8000-000000000008
+                      task_id: 00000000-0000-4000-8000-000000000001
+                      task_title: Example task
+                      task_status: DISPUTED
+                      employer_name: Example Employer
+                      executor_profile_id: 00000000-0000-4000-8000-000000000006
+                      executor_name: Example Executor
+                      escrow_reservation_id: 00000000-0000-4000-8000-000000000007
+                      opened_by_user_id: 00000000-0000-4000-8000-000000000004
+                      status: OPEN
+                      escrow_status: DISPUTED
+                      held_amount: 50000000
+                      currency_code: IRR
+                      delivery:
+                        summary: Completed the agreed delivery.
+                        evidence_urls:
+                        - https://example.com/delivery.jpg
+                        delivery_id: 00000000-0000-4000-8000-000000000002
+                        task_id: 00000000-0000-4000-8000-000000000001
+                        created_at: '2026-12-10T12:00:00Z'
+                        status: DISPUTED
+                      purchase_receipt_claims: []
+                      evidence: []
+                      status_history:
+                      - history_id: 00000000-0000-4000-8000-000000000020
+                        from_status: null
+                        to_status: OPEN
+                        changed_by_user_id: 00000000-0000-4000-8000-000000000004
+                        reason: Dispute opened.
+                        metadata: {}
+                        created_at: '2026-12-10T12:00:00Z'
+                      decision: null
+                      release_amount: 0
+                      refund_amount: 0
+                      decision_reason: ''
+                      decided_by_user_id: null
+                      decided_at: null
+                      closed_at: null
+                      settlement: null
+                      created_at: '2026-12-10T12:00:00Z'
+                      updated_at: '2026-12-10T12:00:00Z'
+                    summary:
+                      total: 1
+                      open: 1
+                      under_review: 0
+                      decided: 0
+                      closed: 0
           description: ''
         '403':
           description: ARBITER role required.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: permission_denied
+                      message: You do not have permission to perform this action.
+                      details: []
+      description: 'Request example: GET the path using JWT Bearer authentication;
+        no request body.'
   /api/arbiter/disputes/{dispute_id}/:
     get:
       operationId: arbiter_dispute_retrieve
@@ -234,6 +330,7 @@ paths:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000008
       tags:
       - Arbiter Disputes
       security:
@@ -245,11 +342,236 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DisputeRead'
+              examples:
+                Open:
+                  value:
+                    subject: Delivery quality issue
+                    reason_code: QUALITY
+                    description: The delivered work does not meet the agreed criteria.
+                    dispute_id: 00000000-0000-4000-8000-000000000008
+                    task_id: 00000000-0000-4000-8000-000000000001
+                    task_title: Example task
+                    task_status: DISPUTED
+                    employer_name: Example Employer
+                    executor_profile_id: 00000000-0000-4000-8000-000000000006
+                    executor_name: Example Executor
+                    escrow_reservation_id: 00000000-0000-4000-8000-000000000007
+                    opened_by_user_id: 00000000-0000-4000-8000-000000000004
+                    status: OPEN
+                    escrow_status: DISPUTED
+                    held_amount: 50000000
+                    currency_code: IRR
+                    delivery:
+                      summary: Completed the agreed delivery.
+                      evidence_urls:
+                      - https://example.com/delivery.jpg
+                      delivery_id: 00000000-0000-4000-8000-000000000002
+                      task_id: 00000000-0000-4000-8000-000000000001
+                      created_at: '2026-12-10T12:00:00Z'
+                      status: DISPUTED
+                    purchase_receipt_claims: []
+                    evidence: []
+                    status_history:
+                    - history_id: 00000000-0000-4000-8000-000000000020
+                      from_status: null
+                      to_status: OPEN
+                      changed_by_user_id: 00000000-0000-4000-8000-000000000004
+                      reason: Dispute opened.
+                      metadata: {}
+                      created_at: '2026-12-10T12:00:00Z'
+                    decision: null
+                    release_amount: 0
+                    refund_amount: 0
+                    decision_reason: ''
+                    decided_by_user_id: null
+                    decided_at: null
+                    closed_at: null
+                    settlement: null
+                    created_at: '2026-12-10T12:00:00Z'
+                    updated_at: '2026-12-10T12:00:00Z'
+                Decided:
+                  value:
+                    subject: Delivery quality issue
+                    reason_code: QUALITY
+                    description: The delivered work does not meet the agreed criteria.
+                    dispute_id: 00000000-0000-4000-8000-000000000008
+                    task_id: 00000000-0000-4000-8000-000000000001
+                    task_title: Example task
+                    task_status: COMPLETED
+                    employer_name: Example Employer
+                    executor_profile_id: 00000000-0000-4000-8000-000000000006
+                    executor_name: Example Executor
+                    escrow_reservation_id: 00000000-0000-4000-8000-000000000007
+                    opened_by_user_id: 00000000-0000-4000-8000-000000000004
+                    status: DECIDED
+                    escrow_status: PARTIALLY_SETTLED
+                    held_amount: 50000000
+                    currency_code: IRR
+                    delivery:
+                      summary: Completed the agreed delivery.
+                      evidence_urls:
+                      - https://example.com/delivery.jpg
+                      delivery_id: 00000000-0000-4000-8000-000000000002
+                      task_id: 00000000-0000-4000-8000-000000000001
+                      created_at: '2026-12-10T12:00:00Z'
+                      status: COMPLETED
+                    purchase_receipt_claims: []
+                    evidence: []
+                    status_history:
+                    - history_id: 00000000-0000-4000-8000-000000000020
+                      from_status: null
+                      to_status: OPEN
+                      changed_by_user_id: 00000000-0000-4000-8000-000000000004
+                      reason: Dispute opened.
+                      metadata: {}
+                      created_at: '2026-12-10T12:00:00Z'
+                    - history_id: 00000000-0000-4000-8000-000000000021
+                      from_status: OPEN
+                      to_status: UNDER_REVIEW
+                      changed_by_user_id: 00000000-0000-4000-8000-000000000009
+                      reason: Review started.
+                      metadata: {}
+                      created_at: '2026-12-10T12:00:00Z'
+                    - history_id: 00000000-0000-4000-8000-000000000022
+                      from_status: UNDER_REVIEW
+                      to_status: DECIDED
+                      changed_by_user_id: 00000000-0000-4000-8000-000000000009
+                      reason: The evidence supports a partial award for completed
+                        work.
+                      metadata:
+                        settlement_id: 00000000-0000-4000-8000-000000000010
+                        held_amount: 50000000
+                        released_amount: 30000000
+                        refunded_amount: 20000000
+                      created_at: '2026-12-10T12:30:00Z'
+                    decision: PARTIAL_SETTLEMENT
+                    release_amount: 30000000
+                    refund_amount: 20000000
+                    decision_reason: The evidence supports a partial award for completed
+                      work.
+                    decided_by_user_id: 00000000-0000-4000-8000-000000000009
+                    decided_at: '2026-12-10T12:30:00Z'
+                    closed_at: null
+                    settlement:
+                      settlement_id: 00000000-0000-4000-8000-000000000010
+                      strategy: PARTIAL_SETTLEMENT
+                      held_amount: 50000000
+                      released_amount: 30000000
+                      refunded_amount: 20000000
+                      worker_credit_amount: 30000000
+                      platform_fee_amount: 0
+                      currency_code: IRR
+                      reason: The evidence supports a partial award for completed
+                        work.
+                      created_at: '2026-12-10T12:30:00Z'
+                      ledger_entries:
+                      - transaction_id: 00000000-0000-4000-8000-000000000030
+                        transaction_type: ARBITRATION_RELEASE
+                        direction: DEBIT
+                        amount: 30000000
+                        currency_code: IRR
+                        description: Illustrative arbitration ledger entry
+                        idempotency_key: example-ledger-key
+                        created_at: '2026-12-10T12:30:00Z'
+                      - transaction_id: 00000000-0000-4000-8000-000000000031
+                        transaction_type: ARBITRATION_AWARD
+                        direction: CREDIT
+                        amount: 30000000
+                        currency_code: IRR
+                        description: Illustrative arbitration ledger entry
+                        idempotency_key: example-ledger-key
+                        created_at: '2026-12-10T12:30:00Z'
+                      - transaction_id: 00000000-0000-4000-8000-000000000032
+                        transaction_type: ARBITRATION_REFUND
+                        direction: CREDIT
+                        amount: 20000000
+                        currency_code: IRR
+                        description: Illustrative arbitration ledger entry
+                        idempotency_key: example-ledger-key
+                        created_at: '2026-12-10T12:30:00Z'
+                    created_at: '2026-12-10T12:00:00Z'
+                    updated_at: '2026-12-10T12:30:00Z'
           description: ''
         '403':
           description: ARBITER role required.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: permission_denied
+                      message: You do not have permission to perform this action.
+                      details: []
         '404':
           description: Dispute not found.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: not_found
+                      message: The requested resource was not found.
+                      details: []
+      description: 'Request example: GET the path using JWT Bearer authentication;
+        no request body.'
   /api/arbiter/disputes/{dispute_id}/close/:
     post:
       operationId: arbiter_dispute_close
@@ -261,6 +583,7 @@ paths:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000008
       tags:
       - Arbiter Disputes
       security:
@@ -272,11 +595,198 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DisputeRead'
+              examples:
+                Example:
+                  value:
+                    subject: Delivery quality issue
+                    reason_code: QUALITY
+                    description: The delivered work does not meet the agreed criteria.
+                    dispute_id: 00000000-0000-4000-8000-000000000008
+                    task_id: 00000000-0000-4000-8000-000000000001
+                    task_title: Example task
+                    task_status: COMPLETED
+                    employer_name: Example Employer
+                    executor_profile_id: 00000000-0000-4000-8000-000000000006
+                    executor_name: Example Executor
+                    escrow_reservation_id: 00000000-0000-4000-8000-000000000007
+                    opened_by_user_id: 00000000-0000-4000-8000-000000000004
+                    status: CLOSED
+                    escrow_status: PARTIALLY_SETTLED
+                    held_amount: 50000000
+                    currency_code: IRR
+                    delivery:
+                      summary: Completed the agreed delivery.
+                      evidence_urls:
+                      - https://example.com/delivery.jpg
+                      delivery_id: 00000000-0000-4000-8000-000000000002
+                      task_id: 00000000-0000-4000-8000-000000000001
+                      created_at: '2026-12-10T12:00:00Z'
+                      status: COMPLETED
+                    purchase_receipt_claims: []
+                    evidence: []
+                    status_history:
+                    - history_id: 00000000-0000-4000-8000-000000000020
+                      from_status: null
+                      to_status: OPEN
+                      changed_by_user_id: 00000000-0000-4000-8000-000000000004
+                      reason: Dispute opened.
+                      metadata: {}
+                      created_at: '2026-12-10T12:00:00Z'
+                    - history_id: 00000000-0000-4000-8000-000000000021
+                      from_status: OPEN
+                      to_status: UNDER_REVIEW
+                      changed_by_user_id: 00000000-0000-4000-8000-000000000009
+                      reason: Review started.
+                      metadata: {}
+                      created_at: '2026-12-10T12:00:00Z'
+                    - history_id: 00000000-0000-4000-8000-000000000022
+                      from_status: UNDER_REVIEW
+                      to_status: DECIDED
+                      changed_by_user_id: 00000000-0000-4000-8000-000000000009
+                      reason: The evidence supports a partial award for completed
+                        work.
+                      metadata:
+                        settlement_id: 00000000-0000-4000-8000-000000000010
+                        held_amount: 50000000
+                        released_amount: 30000000
+                        refunded_amount: 20000000
+                      created_at: '2026-12-10T12:30:00Z'
+                    - history_id: 00000000-0000-4000-8000-000000000023
+                      from_status: DECIDED
+                      to_status: CLOSED
+                      changed_by_user_id: 00000000-0000-4000-8000-000000000009
+                      reason: Case closed.
+                      metadata: {}
+                      created_at: '2026-12-10T12:30:00Z'
+                    decision: PARTIAL_SETTLEMENT
+                    release_amount: 30000000
+                    refund_amount: 20000000
+                    decision_reason: The evidence supports a partial award for completed
+                      work.
+                    decided_by_user_id: 00000000-0000-4000-8000-000000000009
+                    decided_at: '2026-12-10T12:30:00Z'
+                    closed_at: '2026-12-10T12:30:00Z'
+                    settlement:
+                      settlement_id: 00000000-0000-4000-8000-000000000010
+                      strategy: PARTIAL_SETTLEMENT
+                      held_amount: 50000000
+                      released_amount: 30000000
+                      refunded_amount: 20000000
+                      worker_credit_amount: 30000000
+                      platform_fee_amount: 0
+                      currency_code: IRR
+                      reason: The evidence supports a partial award for completed
+                        work.
+                      created_at: '2026-12-10T12:30:00Z'
+                      ledger_entries:
+                      - transaction_id: 00000000-0000-4000-8000-000000000030
+                        transaction_type: ARBITRATION_RELEASE
+                        direction: DEBIT
+                        amount: 30000000
+                        currency_code: IRR
+                        description: Illustrative arbitration ledger entry
+                        idempotency_key: example-ledger-key
+                        created_at: '2026-12-10T12:30:00Z'
+                      - transaction_id: 00000000-0000-4000-8000-000000000031
+                        transaction_type: ARBITRATION_AWARD
+                        direction: CREDIT
+                        amount: 30000000
+                        currency_code: IRR
+                        description: Illustrative arbitration ledger entry
+                        idempotency_key: example-ledger-key
+                        created_at: '2026-12-10T12:30:00Z'
+                      - transaction_id: 00000000-0000-4000-8000-000000000032
+                        transaction_type: ARBITRATION_REFUND
+                        direction: CREDIT
+                        amount: 20000000
+                        currency_code: IRR
+                        description: Illustrative arbitration ledger entry
+                        idempotency_key: example-ledger-key
+                        created_at: '2026-12-10T12:30:00Z'
+                    created_at: '2026-12-10T12:00:00Z'
+                    updated_at: '2026-12-10T12:30:00Z'
           description: ''
         '403':
           description: ARBITER role required.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: permission_denied
+                      message: You do not have permission to perform this action.
+                      details: []
         '409':
           description: Dispute is not ready to close.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: conflict
+                      message: The requested operation conflicts with the current
+                        state.
+                      details: []
+      description: 'Request example: POST with the path UUID, JWT Bearer authentication,
+        and Idempotency-Key when declared; send no request body.'
   /api/arbiter/disputes/{dispute_id}/decision/:
     post:
       operationId: arbiter_dispute_record_decision
@@ -290,12 +800,14 @@ paths:
         schema:
           type: string
         required: true
+        example: sprint4-example-unique-key
       - in: path
         name: dispute_id
         schema:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000008
       tags:
       - Arbiter Disputes
       requestBody:
@@ -303,6 +815,22 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DisputeDecisionInputRequest'
+            examples:
+              FullRelease:
+                value:
+                  decision: FULL_RELEASE
+                  decision_reason: The evidence confirms the agreed work was delivered.
+              FullRefund:
+                value:
+                  decision: FULL_REFUND
+                  decision_reason: The agreed work was not delivered.
+              PartialSettlement:
+                value:
+                  decision: PARTIAL_SETTLEMENT
+                  release_amount: 30000000
+                  refund_amount: 20000000
+                  decision_reason: The evidence supports a partial award for completed
+                    work.
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/DisputeDecisionInputRequest'
@@ -319,15 +847,208 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DisputeDecisionResponse'
+              examples:
+                FullRelease:
+                  value:
+                    dispute_id: 00000000-0000-4000-8000-000000000008
+                    task_id: 00000000-0000-4000-8000-000000000001
+                    status: DECIDED
+                    decision: FULL_RELEASE
+                    escrow_status: RELEASED
+                    held_amount: 50000000
+                    release_amount: 50000000
+                    refund_amount: 0
+                    currency_code: IRR
+                    settlement_id: 00000000-0000-4000-8000-000000000010
+                    decision_reason: The evidence confirms the agreed work was delivered.
+                    decided_at: '2026-12-10T12:30:00Z'
+                FullRefund:
+                  value:
+                    dispute_id: 00000000-0000-4000-8000-000000000008
+                    task_id: 00000000-0000-4000-8000-000000000001
+                    status: DECIDED
+                    decision: FULL_REFUND
+                    escrow_status: REFUNDED
+                    held_amount: 50000000
+                    release_amount: 0
+                    refund_amount: 50000000
+                    currency_code: IRR
+                    settlement_id: 00000000-0000-4000-8000-000000000010
+                    decision_reason: The agreed work was not delivered.
+                    decided_at: '2026-12-10T12:30:00Z'
+                PartialSettlement:
+                  value:
+                    dispute_id: 00000000-0000-4000-8000-000000000008
+                    task_id: 00000000-0000-4000-8000-000000000001
+                    status: DECIDED
+                    decision: PARTIAL_SETTLEMENT
+                    escrow_status: PARTIALLY_SETTLED
+                    held_amount: 50000000
+                    release_amount: 30000000
+                    refund_amount: 20000000
+                    currency_code: IRR
+                    settlement_id: 00000000-0000-4000-8000-000000000010
+                    decision_reason: The evidence supports a partial award for completed
+                      work.
+                    decided_at: '2026-12-10T12:30:00Z'
           description: ''
         '400':
           description: Invalid decision or missing Idempotency-Key.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: validation_error
+                      message: The submitted request is invalid.
+                      details: []
         '403':
           description: ARBITER role required.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: permission_denied
+                      message: You do not have permission to perform this action.
+                      details: []
         '404':
           description: Dispute not found.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: not_found
+                      message: The requested resource was not found.
+                      details: []
         '409':
           description: Invalid state, amount mismatch or idempotency conflict.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: conflict
+                      message: The requested operation conflicts with the current
+                        state.
+                      details: []
   /api/arbiter/disputes/{dispute_id}/start-review/:
     post:
       operationId: arbiter_dispute_start_review
@@ -339,6 +1060,7 @@ paths:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000008
       tags:
       - Arbiter Disputes
       security:
@@ -350,11 +1072,142 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DisputeRead'
+              examples:
+                Example:
+                  value:
+                    subject: Delivery quality issue
+                    reason_code: QUALITY
+                    description: The delivered work does not meet the agreed criteria.
+                    dispute_id: 00000000-0000-4000-8000-000000000008
+                    task_id: 00000000-0000-4000-8000-000000000001
+                    task_title: Example task
+                    task_status: DISPUTED
+                    employer_name: Example Employer
+                    executor_profile_id: 00000000-0000-4000-8000-000000000006
+                    executor_name: Example Executor
+                    escrow_reservation_id: 00000000-0000-4000-8000-000000000007
+                    opened_by_user_id: 00000000-0000-4000-8000-000000000004
+                    status: UNDER_REVIEW
+                    escrow_status: DISPUTED
+                    held_amount: 50000000
+                    currency_code: IRR
+                    delivery:
+                      summary: Completed the agreed delivery.
+                      evidence_urls:
+                      - https://example.com/delivery.jpg
+                      delivery_id: 00000000-0000-4000-8000-000000000002
+                      task_id: 00000000-0000-4000-8000-000000000001
+                      created_at: '2026-12-10T12:00:00Z'
+                      status: DISPUTED
+                    purchase_receipt_claims: []
+                    evidence: []
+                    status_history:
+                    - history_id: 00000000-0000-4000-8000-000000000020
+                      from_status: null
+                      to_status: OPEN
+                      changed_by_user_id: 00000000-0000-4000-8000-000000000004
+                      reason: Dispute opened.
+                      metadata: {}
+                      created_at: '2026-12-10T12:00:00Z'
+                    - history_id: 00000000-0000-4000-8000-000000000021
+                      from_status: OPEN
+                      to_status: UNDER_REVIEW
+                      changed_by_user_id: 00000000-0000-4000-8000-000000000009
+                      reason: Review started.
+                      metadata: {}
+                      created_at: '2026-12-10T12:00:00Z'
+                    decision: null
+                    release_amount: 0
+                    refund_amount: 0
+                    decision_reason: ''
+                    decided_by_user_id: null
+                    decided_at: null
+                    closed_at: null
+                    settlement: null
+                    created_at: '2026-12-10T12:00:00Z'
+                    updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '403':
           description: ARBITER role required.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: permission_denied
+                      message: You do not have permission to perform this action.
+                      details: []
         '409':
           description: Invalid dispute transition.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: conflict
+                      message: The requested operation conflicts with the current
+                        state.
+                      details: []
+      description: 'Request example: POST with the path UUID, JWT Bearer authentication,
+        and Idempotency-Key when declared; send no request body.'
   /api/auth/login/otp/send/:
     post:
       operationId: auth_login_otp_send_create
@@ -725,14 +1578,73 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DisputeListResponse'
+              examples:
+                Example:
+                  value:
+                    count: 1
+                    next: null
+                    previous: null
+                    results:
+                    - subject: Delivery quality issue
+                      reason_code: QUALITY
+                      description: The delivered work does not meet the agreed criteria.
+                      dispute_id: 00000000-0000-4000-8000-000000000008
+                      task_id: 00000000-0000-4000-8000-000000000001
+                      task_title: Example task
+                      task_status: DISPUTED
+                      employer_name: Example Employer
+                      executor_profile_id: 00000000-0000-4000-8000-000000000006
+                      executor_name: Example Executor
+                      escrow_reservation_id: 00000000-0000-4000-8000-000000000007
+                      opened_by_user_id: 00000000-0000-4000-8000-000000000004
+                      status: OPEN
+                      escrow_status: DISPUTED
+                      held_amount: 50000000
+                      currency_code: IRR
+                      delivery:
+                        summary: Completed the agreed delivery.
+                        evidence_urls:
+                        - https://example.com/delivery.jpg
+                        delivery_id: 00000000-0000-4000-8000-000000000002
+                        task_id: 00000000-0000-4000-8000-000000000001
+                        created_at: '2026-12-10T12:00:00Z'
+                        status: DISPUTED
+                      purchase_receipt_claims: []
+                      evidence: []
+                      status_history:
+                      - history_id: 00000000-0000-4000-8000-000000000020
+                        from_status: null
+                        to_status: OPEN
+                        changed_by_user_id: 00000000-0000-4000-8000-000000000004
+                        reason: Dispute opened.
+                        metadata: {}
+                        created_at: '2026-12-10T12:00:00Z'
+                      decision: null
+                      release_amount: 0
+                      refund_amount: 0
+                      decision_reason: ''
+                      decided_by_user_id: null
+                      decided_at: null
+                      closed_at: null
+                      settlement: null
+                      created_at: '2026-12-10T12:00:00Z'
+                      updated_at: '2026-12-10T12:00:00Z'
+                    summary:
+                      total: 1
+                      open: 1
+                      under_review: 0
+                      decided: 0
+                      closed: 0
           description: ''
+      description: 'Request example: GET the path using JWT Bearer authentication;
+        no request body.'
   /api/employer/tasks/{task_id}/approve-delivery/:
     post:
       operationId: employer_tasks_approve_delivery_create
-      description: Owner only. Worker labor commission is deducted from the agreed
-        wage; employer commission is included in escrow. Approved purchase receipts
-        are already reimbursed; unused purchase budget is refunded. Pending claims
-        must be resolved. Repeated approval does not pay twice.
+      description: |-
+        Owner only. Worker labor commission is deducted from the agreed wage; employer commission is included in escrow. Approved purchase receipts are already reimbursed; unused purchase budget is refunded. Pending claims must be resolved. Repeated approval does not pay twice.
+
+        Request example: POST with the path UUID, JWT Bearer authentication, and Idempotency-Key when declared; send no request body.
       summary: Approve delivery and settle the task into internal wallets
       parameters:
       - in: header
@@ -740,12 +1652,14 @@ paths:
         schema:
           type: string
         required: true
+        example: sprint4-example-unique-key
       - in: path
         name: task_id
         schema:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000001
       tags:
       - Employer Task Monitoring
       security:
@@ -757,16 +1671,182 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EmployerSettlement'
+              examples:
+                Example:
+                  value:
+                    task_id: 00000000-0000-4000-8000-000000000001
+                    reservation_id: 00000000-0000-4000-8000-000000000007
+                    task_status: COMPLETED
+                    escrow_status: RELEASED
+                    currency_code: IRR
+                    reserved_amount: 55000000
+                    worker_labor_paid: 47500000
+                    expenses_reimbursed: 0
+                    unused_expenses_refunded: 0
+                    employer_fee_amount: 5000000
+                    worker_fee_amount: 2500000
+                    total_platform_fee_amount: 7500000
+                    worker_total_received: 47500000
+                    employer_total_paid: 55000000
           description: ''
         '400':
           description: Unexpected request fields or missing Idempotency-Key.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: validation_error
+                      message: The submitted request is invalid.
+                      details: []
         '403':
           description: Employer role required.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: permission_denied
+                      message: You do not have permission to perform this action.
+                      details: []
         '404':
           description: Task not found.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: not_found
+                      message: The requested resource was not found.
+                      details: []
         '409':
           description: Task, claims, escrow or idempotency state is not eligible for
             settlement.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: conflict
+                      message: The requested operation conflicts with the current
+                        state.
+                      details: []
   /api/employer/tasks/{task_id}/delivery/:
     get:
       operationId: employer_task_delivery_retrieve
@@ -778,6 +1858,7 @@ paths:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000001
       tags:
       - Employer Task Monitoring
       security:
@@ -789,9 +1870,58 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DeliveryRead'
+              examples:
+                Example:
+                  value:
+                    summary: Completed the agreed delivery.
+                    evidence_urls:
+                    - https://example.com/delivery.jpg
+                    delivery_id: 00000000-0000-4000-8000-000000000002
+                    task_id: 00000000-0000-4000-8000-000000000001
+                    created_at: '2026-12-10T12:00:00Z'
+                    status: SUBMITTED
           description: ''
         '404':
           description: Task or submitted delivery not found.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: not_found
+                      message: The requested resource was not found.
+                      details: []
+      description: 'Request example: GET the path using JWT Bearer authentication;
+        no request body.'
   /api/employer/tasks/{task_id}/executor/:
     get:
       operationId: employer_assigned_executor_retrieve
@@ -828,6 +1958,7 @@ paths:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000001
       tags:
       - Employer Task Monitoring
       security:
@@ -839,9 +1970,61 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProgressReportListResponse'
+              examples:
+                Example:
+                  value:
+                    count: 1
+                    next: null
+                    previous: null
+                    results:
+                    - progress_percent: 75
+                      description: Delivery is in progress.
+                      on_schedule: true
+                      report_id: 00000000-0000-4000-8000-000000000003
+                      task_id: 00000000-0000-4000-8000-000000000001
+                      created_at: '2026-12-10T12:00:00Z'
           description: ''
         '404':
           description: Task or assigned executor not found.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: not_found
+                      message: The requested resource was not found.
+                      details: []
+      description: 'Request example: GET the path using JWT Bearer authentication;
+        no request body.'
   /api/executor/tasks/:
     get:
       operationId: executor_tasks_list
@@ -900,6 +2083,7 @@ paths:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000001
       tags:
       - Executor Workspace
       security:
@@ -911,9 +2095,58 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DeliveryRead'
+              examples:
+                Example:
+                  value:
+                    summary: Completed the agreed delivery.
+                    evidence_urls:
+                    - https://example.com/delivery.jpg
+                    delivery_id: 00000000-0000-4000-8000-000000000002
+                    task_id: 00000000-0000-4000-8000-000000000001
+                    created_at: '2026-12-10T12:00:00Z'
+                    status: SUBMITTED
           description: ''
         '404':
           description: No delivery
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: not_found
+                      message: The requested resource was not found.
+                      details: []
+      description: 'Request example: GET the path using JWT Bearer authentication;
+        no request body.'
     post:
       operationId: executor_delivery_submit
       summary: Submit final delivery evidence and transition to SUBMITTED
@@ -924,6 +2157,7 @@ paths:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000001
       tags:
       - Executor Workspace
       requestBody:
@@ -931,6 +2165,12 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DeliveryInputRequest'
+            examples:
+              Example:
+                value:
+                  summary: Completed the agreed delivery.
+                  evidence_urls:
+                  - https://example.com/delivery.jpg
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/DeliveryInputRequest'
@@ -947,9 +2187,57 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DeliveryRead'
+              examples:
+                Example:
+                  value:
+                    summary: Completed the agreed delivery.
+                    evidence_urls:
+                    - https://example.com/delivery.jpg
+                    delivery_id: 00000000-0000-4000-8000-000000000002
+                    task_id: 00000000-0000-4000-8000-000000000001
+                    created_at: '2026-12-10T12:00:00Z'
+                    status: SUBMITTED
           description: ''
         '409':
           description: Invalid state
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: conflict
+                      message: The requested operation conflicts with the current
+                        state.
+                      details: []
   /api/executor/tasks/{task_id}/private-details/:
     get:
       operationId: executor_task_private_details
@@ -988,6 +2276,7 @@ paths:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000001
       tags:
       - Executor Workspace
       security:
@@ -999,7 +2288,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProgressReportListResponse'
+              examples:
+                Example:
+                  value:
+                    count: 1
+                    next: null
+                    previous: null
+                    results:
+                    - progress_percent: 75
+                      description: Delivery is in progress.
+                      on_schedule: true
+                      report_id: 00000000-0000-4000-8000-000000000003
+                      task_id: 00000000-0000-4000-8000-000000000001
+                      created_at: '2026-12-10T12:00:00Z'
           description: ''
+      description: 'Request example: GET the path using JWT Bearer authentication;
+        no request body.'
     post:
       operationId: executor_progress_reports_create
       summary: Create a progress report (25 / 50 / 75 / 100 percent)
@@ -1010,6 +2314,7 @@ paths:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000001
       tags:
       - Executor Workspace
       requestBody:
@@ -1017,6 +2322,12 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ProgressReportInputRequest'
+            examples:
+              Example:
+                value:
+                  progress_percent: 75
+                  description: Delivery is in progress.
+                  on_schedule: true
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/ProgressReportInputRequest'
@@ -1033,9 +2344,56 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProgressReportRead'
+              examples:
+                Example:
+                  value:
+                    progress_percent: 75
+                    description: Delivery is in progress.
+                    on_schedule: true
+                    report_id: 00000000-0000-4000-8000-000000000003
+                    task_id: 00000000-0000-4000-8000-000000000001
+                    created_at: '2026-12-10T12:00:00Z'
           description: ''
         '409':
           description: Invalid state or progress regression
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: conflict
+                      message: The requested operation conflicts with the current
+                        state.
+                      details: []
   /api/landing/recommendations/:
     post:
       operationId: landing_recommendations_create
@@ -2697,6 +4055,7 @@ paths:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000001
       tags:
       - Disputes
       security:
@@ -2710,9 +4069,95 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DisputeRead'
+              examples:
+                Example:
+                  value:
+                  - subject: Delivery quality issue
+                    reason_code: QUALITY
+                    description: The delivered work does not meet the agreed criteria.
+                    dispute_id: 00000000-0000-4000-8000-000000000008
+                    task_id: 00000000-0000-4000-8000-000000000001
+                    task_title: Example task
+                    task_status: DISPUTED
+                    employer_name: Example Employer
+                    executor_profile_id: 00000000-0000-4000-8000-000000000006
+                    executor_name: Example Executor
+                    escrow_reservation_id: 00000000-0000-4000-8000-000000000007
+                    opened_by_user_id: 00000000-0000-4000-8000-000000000004
+                    status: OPEN
+                    escrow_status: DISPUTED
+                    held_amount: 50000000
+                    currency_code: IRR
+                    delivery:
+                      summary: Completed the agreed delivery.
+                      evidence_urls:
+                      - https://example.com/delivery.jpg
+                      delivery_id: 00000000-0000-4000-8000-000000000002
+                      task_id: 00000000-0000-4000-8000-000000000001
+                      created_at: '2026-12-10T12:00:00Z'
+                      status: DISPUTED
+                    purchase_receipt_claims: []
+                    evidence: []
+                    status_history:
+                    - history_id: 00000000-0000-4000-8000-000000000020
+                      from_status: null
+                      to_status: OPEN
+                      changed_by_user_id: 00000000-0000-4000-8000-000000000004
+                      reason: Dispute opened.
+                      metadata: {}
+                      created_at: '2026-12-10T12:00:00Z'
+                    decision: null
+                    release_amount: 0
+                    refund_amount: 0
+                    decision_reason: ''
+                    decided_by_user_id: null
+                    decided_at: null
+                    closed_at: null
+                    settlement: null
+                    created_at: '2026-12-10T12:00:00Z'
+                    updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '404':
           description: Task not found.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: not_found
+                      message: The requested resource was not found.
+                      details: []
+      description: 'Request example: GET the path using JWT Bearer authentication;
+        no request body.'
     post:
       operationId: task_dispute_open
       description: Only the task employer or the accepted executor may open a dispute
@@ -2726,19 +4171,56 @@ paths:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000001
       tags:
       - Disputes
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/DisputeCreateRequest'
+              type: object
+              required:
+              - subject
+              - reason_code
+              - description
+              properties:
+                subject:
+                  type: string
+                  minLength: 3
+                  maxLength: 180
+                reason_code:
+                  type: string
+                  enum:
+                  - QUALITY
+                  - INCOMPLETE
+                  - LATE_DELIVERY
+                  - NOT_AS_DESCRIBED
+                  - COMMUNICATION
+                  - OTHER
+                description:
+                  type: string
+                  minLength: 10
+                  maxLength: 10000
+            examples:
+              Example:
+                value:
+                  subject: Delivery quality issue
+                  reason_code: QUALITY
+                  description: The delivered work does not meet the agreed criteria.
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/DisputeCreateRequest'
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/DisputeCreateRequest'
+            examples:
+              Example:
+                value:
+                  subject: Delivery quality issue
+                  reason_code: QUALITY
+                  description: The delivered work does not meet the agreed criteria.
+                  evidence:
+                  - evidence.pdf
         required: true
       security:
       - jwtAuth: []
@@ -2749,15 +4231,211 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DisputeRead'
+              examples:
+                Example:
+                  value:
+                    subject: Delivery quality issue
+                    reason_code: QUALITY
+                    description: The delivered work does not meet the agreed criteria.
+                    dispute_id: 00000000-0000-4000-8000-000000000008
+                    task_id: 00000000-0000-4000-8000-000000000001
+                    task_title: Example task
+                    task_status: DISPUTED
+                    employer_name: Example Employer
+                    executor_profile_id: 00000000-0000-4000-8000-000000000006
+                    executor_name: Example Executor
+                    escrow_reservation_id: 00000000-0000-4000-8000-000000000007
+                    opened_by_user_id: 00000000-0000-4000-8000-000000000004
+                    status: OPEN
+                    escrow_status: DISPUTED
+                    held_amount: 50000000
+                    currency_code: IRR
+                    delivery:
+                      summary: Completed the agreed delivery.
+                      evidence_urls:
+                      - https://example.com/delivery.jpg
+                      delivery_id: 00000000-0000-4000-8000-000000000002
+                      task_id: 00000000-0000-4000-8000-000000000001
+                      created_at: '2026-12-10T12:00:00Z'
+                      status: DISPUTED
+                    purchase_receipt_claims: []
+                    evidence: []
+                    status_history:
+                    - history_id: 00000000-0000-4000-8000-000000000020
+                      from_status: null
+                      to_status: OPEN
+                      changed_by_user_id: 00000000-0000-4000-8000-000000000004
+                      reason: Dispute opened.
+                      metadata: {}
+                      created_at: '2026-12-10T12:00:00Z'
+                    decision: null
+                    release_amount: 0
+                    refund_amount: 0
+                    decision_reason: ''
+                    decided_by_user_id: null
+                    decided_at: null
+                    closed_at: null
+                    settlement: null
+                    created_at: '2026-12-10T12:00:00Z'
+                    updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '400':
           description: Invalid dispute details or evidence.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: validation_error
+                      message: The submitted request is invalid.
+                      details: []
         '403':
           description: Not an active task party.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: permission_denied
+                      message: You do not have permission to perform this action.
+                      details: []
         '404':
           description: Task not found.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: not_found
+                      message: The requested resource was not found.
+                      details: []
         '409':
           description: Task, receipt claims or escrow are not eligible.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: conflict
+                      message: The requested operation conflicts with the current
+                        state.
+                      details: []
   /api/tasks/{task_id}/disputes/{dispute_id}/:
     get:
       operationId: task_dispute_retrieve
@@ -2769,12 +4447,14 @@ paths:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000008
       - in: path
         name: task_id
         schema:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000001
       tags:
       - Disputes
       security:
@@ -2786,9 +4466,95 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DisputeRead'
+              examples:
+                Example:
+                  value:
+                    subject: Delivery quality issue
+                    reason_code: QUALITY
+                    description: The delivered work does not meet the agreed criteria.
+                    dispute_id: 00000000-0000-4000-8000-000000000008
+                    task_id: 00000000-0000-4000-8000-000000000001
+                    task_title: Example task
+                    task_status: DISPUTED
+                    employer_name: Example Employer
+                    executor_profile_id: 00000000-0000-4000-8000-000000000006
+                    executor_name: Example Executor
+                    escrow_reservation_id: 00000000-0000-4000-8000-000000000007
+                    opened_by_user_id: 00000000-0000-4000-8000-000000000004
+                    status: OPEN
+                    escrow_status: DISPUTED
+                    held_amount: 50000000
+                    currency_code: IRR
+                    delivery:
+                      summary: Completed the agreed delivery.
+                      evidence_urls:
+                      - https://example.com/delivery.jpg
+                      delivery_id: 00000000-0000-4000-8000-000000000002
+                      task_id: 00000000-0000-4000-8000-000000000001
+                      created_at: '2026-12-10T12:00:00Z'
+                      status: DISPUTED
+                    purchase_receipt_claims: []
+                    evidence: []
+                    status_history:
+                    - history_id: 00000000-0000-4000-8000-000000000020
+                      from_status: null
+                      to_status: OPEN
+                      changed_by_user_id: 00000000-0000-4000-8000-000000000004
+                      reason: Dispute opened.
+                      metadata: {}
+                      created_at: '2026-12-10T12:00:00Z'
+                    decision: null
+                    release_amount: 0
+                    refund_amount: 0
+                    decision_reason: ''
+                    decided_by_user_id: null
+                    decided_at: null
+                    closed_at: null
+                    settlement: null
+                    created_at: '2026-12-10T12:00:00Z'
+                    updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '404':
           description: Dispute not found.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: not_found
+                      message: The requested resource was not found.
+                      details: []
+      description: 'Request example: GET the path using JWT Bearer authentication;
+        no request body.'
   /api/tasks/{task_id}/disputes/{dispute_id}/evidence/:
     post:
       operationId: task_dispute_evidence_add
@@ -2800,22 +4566,26 @@ paths:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000008
       - in: path
         name: task_id
         schema:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000001
       tags:
       - Disputes
       requestBody:
         content:
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/DisputeEvidenceUploadRequest'
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/DisputeEvidenceUploadRequest'
+            examples:
+              Example:
+                value:
+                  evidence:
+                  - evidence.pdf
         required: true
       security:
       - jwtAuth: []
@@ -2828,11 +4598,96 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DisputeEvidenceRead'
+              examples:
+                Example:
+                  value:
+                  - evidence_id: 00000000-0000-4000-8000-000000000011
+                    file_name: evidence.pdf
+                    mime_type: application/pdf
+                    size_bytes: 2048
+                    uploaded_by_user_id: 00000000-0000-4000-8000-000000000004
+                    created_at: '2026-12-10T12:00:00Z'
+                    url: https://example.com/api/tasks/00000000-0000-4000-8000-000000000001/disputes/00000000-0000-4000-8000-000000000008/evidence/00000000-0000-4000-8000-000000000011/
           description: ''
         '403':
           description: Only task parties may upload evidence.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: permission_denied
+                      message: You do not have permission to perform this action.
+                      details: []
         '409':
           description: Dispute is no longer accepting evidence.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: conflict
+                      message: The requested operation conflicts with the current
+                        state.
+                      details: []
   /api/tasks/{task_id}/disputes/{dispute_id}/evidence/{evidence_id}/:
     get:
       operationId: task_dispute_evidence_download
@@ -2844,18 +4699,21 @@ paths:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000008
       - in: path
         name: evidence_id
         schema:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000011
       - in: path
         name: task_id
         schema:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000001
       tags:
       - Disputes
       security:
@@ -2864,8 +4722,64 @@ paths:
       responses:
         '200':
           description: Private evidence file
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
         '404':
           description: Evidence not found.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: not_found
+                      message: The requested resource was not found.
+                      details: []
+      description: 'Request example: authenticated GET with the resource UUIDs. Response
+        is a private file''s binary bytes, not JSON or a public storage URL.'
   /api/tasks/{task_id}/expense-claims/:
     get:
       operationId: tasks_expense_claims_list
@@ -2876,6 +4790,7 @@ paths:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000001
       tags:
       - Expense Claims
       security:
@@ -2886,10 +4801,52 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ExpenseClaimRead'
+                type: object
+                required:
+                - count
+                - next
+                - previous
+                - results
+                properties:
+                  count:
+                    type: integer
+                  next:
+                    type: string
+                    format: uri
+                    nullable: true
+                  previous:
+                    type: string
+                    format: uri
+                    nullable: true
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ExpenseClaimRead'
+              examples:
+                Example:
+                  value:
+                    count: 1
+                    next: null
+                    previous: null
+                    results:
+                    - claim_id: 00000000-0000-4000-8000-000000000012
+                      task_id: 00000000-0000-4000-8000-000000000001
+                      executor_profile_id: 00000000-0000-4000-8000-000000000006
+                      amount_irr: 5000000
+                      currency_code: IRR
+                      description: Materials purchased for this task.
+                      status: PENDING
+                      created_at: '2026-12-10T12:00:00Z'
+                      reviewed_at: null
+                      rejection_reason: ''
+                      receipts:
+                      - receipt_id: 00000000-0000-4000-8000-000000000013
+                        mime_type: image/jpeg
+                        size_bytes: 2048
+                        url: https://example.com/api/tasks/00000000-0000-4000-8000-000000000001/expense-claims/00000000-0000-4000-8000-000000000012/receipts/00000000-0000-4000-8000-000000000013/
           description: ''
+      description: 'Request example: GET the path using JWT Bearer authentication;
+        no request body.'
     post:
       operationId: tasks_expense_claims_create
       parameters:
@@ -2899,19 +4856,21 @@ paths:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000001
       tags:
       - Expense Claims
       requestBody:
         content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ExpenseClaimCreateRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/ExpenseClaimCreateRequest'
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/ExpenseClaimCreateRequest'
+            examples:
+              Example:
+                value:
+                  amount_irr: 5000000
+                  description: Materials purchased for this task.
+                  receipts:
+                  - receipt.jpg
         required: true
       security:
       - jwtAuth: []
@@ -2922,6 +4881,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ExpenseClaimRead'
+              examples:
+                Example:
+                  value:
+                    claim_id: 00000000-0000-4000-8000-000000000012
+                    task_id: 00000000-0000-4000-8000-000000000001
+                    executor_profile_id: 00000000-0000-4000-8000-000000000006
+                    amount_irr: 5000000
+                    currency_code: IRR
+                    description: Materials purchased for this task.
+                    status: PENDING
+                    created_at: '2026-12-10T12:00:00Z'
+                    reviewed_at: null
+                    rejection_reason: ''
+                    receipts:
+                    - receipt_id: 00000000-0000-4000-8000-000000000013
+                      mime_type: image/jpeg
+                      size_bytes: 2048
+                      url: https://example.com/api/tasks/00000000-0000-4000-8000-000000000001/expense-claims/00000000-0000-4000-8000-000000000012/receipts/00000000-0000-4000-8000-000000000013/
           description: ''
   /api/tasks/{task_id}/expense-claims/{claim_id}/approve/:
     post:
@@ -2932,18 +4909,21 @@ paths:
         schema:
           type: string
         required: true
+        example: sprint4-example-unique-key
       - in: path
         name: claim_id
         schema:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000012
       - in: path
         name: task_id
         schema:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000001
       tags:
       - Expense Claims
       security:
@@ -2955,11 +4935,106 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ExpenseClaimRead'
+              examples:
+                Example:
+                  value:
+                    claim_id: 00000000-0000-4000-8000-000000000012
+                    task_id: 00000000-0000-4000-8000-000000000001
+                    executor_profile_id: 00000000-0000-4000-8000-000000000006
+                    amount_irr: 5000000
+                    currency_code: IRR
+                    description: Materials purchased for this task.
+                    status: APPROVED
+                    created_at: '2026-12-10T12:00:00Z'
+                    reviewed_at: '2026-12-10T12:30:00Z'
+                    rejection_reason: ''
+                    receipts:
+                    - receipt_id: 00000000-0000-4000-8000-000000000013
+                      mime_type: image/jpeg
+                      size_bytes: 2048
+                      url: https://example.com/api/tasks/00000000-0000-4000-8000-000000000001/expense-claims/00000000-0000-4000-8000-000000000012/receipts/00000000-0000-4000-8000-000000000013/
           description: ''
         '400':
           description: Missing or invalid Idempotency-Key.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: validation_error
+                      message: The submitted request is invalid.
+                      details: []
         '409':
           description: Claim not pending, unfunded or idempotency conflict
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: conflict
+                      message: The requested operation conflicts with the current
+                        state.
+                      details: []
+      description: 'Request example: POST with the path UUID, JWT Bearer authentication,
+        and Idempotency-Key when declared; send no request body.'
   /api/tasks/{task_id}/expense-claims/{claim_id}/receipts/{receipt_id}/:
     get:
       operationId: tasks_expense_claims_receipts_retrieve
@@ -2970,18 +5045,21 @@ paths:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000012
       - in: path
         name: receipt_id
         schema:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000013
       - in: path
         name: task_id
         schema:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000001
       tags:
       - Expense Claims
       security:
@@ -2990,6 +5068,21 @@ paths:
       responses:
         '200':
           description: Private receipt image
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+      description: 'Request example: authenticated GET with the resource UUIDs. Response
+        is a private file''s binary bytes, not JSON or a public storage URL.'
   /api/tasks/{task_id}/expense-claims/{claim_id}/reject/:
     post:
       operationId: tasks_expense_claims_reject_create
@@ -3000,12 +5093,14 @@ paths:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000012
       - in: path
         name: task_id
         schema:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000001
       tags:
       - Expense Claims
       requestBody:
@@ -3013,6 +5108,10 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ExpenseRejectRequest'
+            examples:
+              Example:
+                value:
+                  reason: Receipt does not match the purchase.
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/ExpenseRejectRequest'
@@ -3029,6 +5128,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ExpenseClaimRead'
+              examples:
+                Example:
+                  value:
+                    claim_id: 00000000-0000-4000-8000-000000000012
+                    task_id: 00000000-0000-4000-8000-000000000001
+                    executor_profile_id: 00000000-0000-4000-8000-000000000006
+                    amount_irr: 5000000
+                    currency_code: IRR
+                    description: Materials purchased for this task.
+                    status: REJECTED
+                    created_at: '2026-12-10T12:00:00Z'
+                    reviewed_at: '2026-12-10T12:30:00Z'
+                    rejection_reason: Receipt does not match the purchase.
+                    receipts:
+                    - receipt_id: 00000000-0000-4000-8000-000000000013
+                      mime_type: image/jpeg
+                      size_bytes: 2048
+                      url: https://example.com/api/tasks/00000000-0000-4000-8000-000000000001/expense-claims/00000000-0000-4000-8000-000000000012/receipts/00000000-0000-4000-8000-000000000013/
           description: ''
   /api/tasks/{task_id}/publish/:
     post:
@@ -3059,11 +5176,10 @@ paths:
   /api/tasks/{task_id}/start/:
     post:
       operationId: tasks_start_execution
-      description: Only the currently approved, active, assigned executor can start
-        an ASSIGNED task, after the internal finance adapter verifies a current HELD
-        escrow reservation. No escrow status is accepted from the client. Until the
-        finance adapter is implemented, this endpoint rejects attempts to start execution
-        with HTTP 409.
+      description: |-
+        Only the currently approved, active, assigned executor can start an ASSIGNED task, after the internal finance adapter verifies a current HELD escrow reservation. No escrow status is accepted from the client.
+
+        Request example: POST with the path UUID, JWT Bearer authentication, and Idempotency-Key when declared; send no request body.
       summary: Start execution of an assigned and funded task
       parameters:
       - in: path
@@ -3072,6 +5188,7 @@ paths:
           type: string
           format: uuid
         required: true
+        example: 00000000-0000-4000-8000-000000000001
       tags:
       - Execution
       security:
@@ -3083,17 +5200,209 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TaskStartResponse'
+              examples:
+                Example:
+                  value:
+                    task_id: 00000000-0000-4000-8000-000000000001
+                    status: IN_PROGRESS
+                    version: 4
           description: ''
         '400':
           description: Unexpected request payload
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: validation_error
+                      message: The submitted request is invalid.
+                      details: []
         '401':
           description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: not_authenticated
+                      message: Authentication is required.
+                      details: []
         '403':
           description: Not the eligible assigned executor
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: permission_denied
+                      message: You do not have permission to perform this action.
+                      details: []
         '404':
           description: Task not found
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: not_found
+                      message: The requested resource was not found.
+                      details: []
         '409':
           description: State invalid or escrow hold not verified
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - error
+                properties:
+                  error:
+                    type: object
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - field
+                          - message
+                          properties:
+                            field:
+                              type: string
+                            message:
+                              type: string
+              examples:
+                Example:
+                  value:
+                    error:
+                      code: conflict
+                      message: The requested operation conflicts with the current
+                        state.
+                      details: []
   /api/wallet/deposit/:
     post:
       operationId: wallet_deposit_create
@@ -4361,6 +6670,7 @@ components:
           allOf:
           - $ref: '#/components/schemas/DeliveryRead'
           readOnly: true
+          nullable: true
         purchase_receipt_claims:
           type: array
           items:
@@ -4410,6 +6720,7 @@ components:
           allOf:
           - $ref: '#/components/schemas/EscrowSettlementRead'
           readOnly: true
+          nullable: true
         created_at:
           type: string
           format: date-time

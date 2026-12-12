@@ -37,14 +37,24 @@ function disputeErrorText(error: unknown): string {
     response?: { status?: number };
     message?: string;
   };
+
   const message = errorText(error);
-  const status = candidate?.status ?? candidate?.statusCode ?? candidate?.response?.status;
-  if (status === 403 || /403|forbidden|permission|اجازه انجام|دسترسی ندارید/i.test(message)) {
+  const status =
+    candidate?.status ??
+    candidate?.statusCode ??
+    candidate?.response?.status;
+
+  if (
+    status === 403 ||
+    /403|forbidden|permission|اجازه انجام|دسترسی ندارید/i.test(message)
+  ) {
     return "حساب شما وارد پنل ادمین شده است، اما API داوری دسترسی جداگانه نقش داور (ARBITER) را بررسی می‌کند. برای رفع خطا باید نقش ARBITER به همین کاربر در بک‌اند اختصاص داده شود؛ ادمین بودن به‌تنهایی این مجوز را ایجاد نمی‌کند.";
   }
+
   if (status === 401) {
     return "نشست ورود معتبر نیست یا توکن منقضی شده است. یک‌بار خارج شوید و دوباره وارد شوید.";
   }
+
   return message;
 }
 
@@ -90,28 +100,42 @@ export default function DisputesPage() {
         }
       }
     },
-    [page, status, search, retry]
+    [page, status, search]
   );
 
   useEffect(() => {
     const controller = new AbortController();
 
-    loadData(controller.signal);
+    Promise.resolve().then(() => {
+      if (!controller.signal.aborted) {
+        void loadData(controller.signal);
+      }
+    });
 
     return () => controller.abort();
-  }, [loadData]);
+  }, [loadData, retry]);
 
   const summary = data?.summary;
-  const dateRangeLabel = `بازه زمانی: از ${dateFrom ? dateFrom.replaceAll("-", "/") : "..."} تا ${dateTo ? dateTo.replaceAll("-", "/") : "..."}`;
 
-  const totalPages = Math.max(1, Math.ceil((data?.count ?? 0) / 10));
+  const dateRangeLabel = `بازه زمانی: از ${
+    dateFrom ? dateFrom.replaceAll("-", "/") : "..."
+  } تا ${dateTo ? dateTo.replaceAll("-", "/") : "..."}`;
 
   const filteredResults = (data?.results ?? []).filter((item) => {
     if (!dateFrom && !dateTo) return true;
+
     const created = new Date(item.created_at);
+
     if (Number.isNaN(created.getTime())) return true;
-    if (dateFrom && created < new Date(`${dateFrom}T00:00:00`)) return false;
-    if (dateTo && created > new Date(`${dateTo}T23:59:59`)) return false;
+
+    if (dateFrom && created < new Date(`${dateFrom}T00:00:00`)) {
+      return false;
+    }
+
+    if (dateTo && created > new Date(`${dateTo}T23:59:59`)) {
+      return false;
+    }
+
     return true;
   });
 
@@ -147,21 +171,37 @@ export default function DisputesPage() {
               onChange={(e) => setSearchInput(e.target.value)}
               aria-label="جستجو بر اساس شناسه یا عنوان تسک"
             />
-            <button type="submit" aria-label="جستجو" title="جستجو">⌕</button>
+
+            <button type="submit" aria-label="جستجو" title="جستجو">
+              ⌕
+            </button>
           </form>
         </div>
 
         <div className={styles.controlsRow}>
-          <section className={styles.stats} aria-label="خلاصه وضعیت شکایت‌ها">
+          <section
+            className={styles.stats}
+            aria-label="خلاصه وضعیت شکایت‌ها"
+          >
             <div className={styles.statCard}>
-              <span className={styles.statIcon} aria-hidden="true">▤</span>
+              <span className={styles.statIcon} aria-hidden="true">
+                ▤
+              </span>
+
               <div className={styles.statText}>
                 <strong>{summary ? number(summary.total) : "—"}</strong>
                 <small>همه شکایت‌ها</small>
               </div>
             </div>
+
             <div className={styles.statCard}>
-              <span className={`${styles.statIcon} ${styles.waitingIcon}`} aria-hidden="true">◷</span>
+              <span
+                className={`${styles.statIcon} ${styles.waitingIcon}`}
+                aria-hidden="true"
+              >
+                ◷
+              </span>
+
               <div className={styles.statText}>
                 <strong>{summary ? number(summary.open) : "—"}</strong>
                 <small>در انتظار داوری</small>
@@ -171,20 +211,52 @@ export default function DisputesPage() {
 
           <div className={styles.filterPanel}>
             <div className={styles.dateRange}>
-              <span className={styles.calendarIcon} aria-hidden="true">▦</span>
-              <span className={styles.dateRangeText}>{dateRangeLabel}</span>
-              <label className={`${styles.dateInputHitArea} ${styles.dateFromHitArea}`}>
-                <span className={styles.srOnly}>انتخاب تاریخ شروع بازه</span>
-                <input type="date" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(1); }} />
+              <span className={styles.calendarIcon} aria-hidden="true">
+                ▦
+              </span>
+
+              <span className={styles.dateRangeText}>
+                {dateRangeLabel}
+              </span>
+
+              <label
+                className={`${styles.dateInputHitArea} ${styles.dateFromHitArea}`}
+              >
+                <span className={styles.srOnly}>
+                  انتخاب تاریخ شروع بازه
+                </span>
+
+                <input
+                  type="date"
+                  value={dateFrom}
+                  onChange={(e) => {
+                    setDateFrom(e.target.value);
+                    setPage(1);
+                  }}
+                />
               </label>
-              <label className={`${styles.dateInputHitArea} ${styles.dateToHitArea}`}>
-                <span className={styles.srOnly}>انتخاب تاریخ پایان بازه</span>
-                <input type="date" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(1); }} />
+
+              <label
+                className={`${styles.dateInputHitArea} ${styles.dateToHitArea}`}
+              >
+                <span className={styles.srOnly}>
+                  انتخاب تاریخ پایان بازه
+                </span>
+
+                <input
+                  type="date"
+                  value={dateTo}
+                  onChange={(e) => {
+                    setDateTo(e.target.value);
+                    setPage(1);
+                  }}
+                />
               </label>
             </div>
 
             <label className={styles.selectWrap}>
               <span className={styles.srOnly}>وضعیت شکایت</span>
+
               <select
                 value={status}
                 onChange={(e) => {
@@ -200,7 +272,11 @@ export default function DisputesPage() {
               </select>
             </label>
 
-            <button type="button" className={styles.clearButton} onClick={clearFilters}>
+            <button
+              type="button"
+              className={styles.clearButton}
+              onClick={clearFilters}
+            >
               ↻ <span>پاک کردن فیلترها</span>
             </button>
           </div>
@@ -215,6 +291,7 @@ export default function DisputesPage() {
           ) : error ? (
             <div className={styles.message} role="alert">
               <p>{error}</p>
+
               <button
                 className="vaka-primary-button"
                 onClick={() => {
@@ -230,7 +307,11 @@ export default function DisputesPage() {
               <span>▤</span>
               <h3>شکایتی یافت نشد</h3>
               <p>در حال حاضر پرونده‌ای با این مشخصات وجود ندارد.</p>
-              <button className="vaka-secondary-button" onClick={clearFilters}>
+
+              <button
+                className="vaka-secondary-button"
+                onClick={clearFilters}
+              >
                 حذف فیلترها
               </button>
             </div>
@@ -250,19 +331,41 @@ export default function DisputesPage() {
                       <th>عملیات</th>
                     </tr>
                   </thead>
+
                   <tbody>
                     {filteredResults.map((item: Dispute) => (
                       <tr key={item.dispute_id}>
-                        <td><strong dir="ltr" title={item.dispute_id}>{item.dispute_id.slice(0, 8)}…</strong></td>
+                        <td>
+                          <strong
+                            dir="ltr"
+                            title={item.dispute_id}
+                          >
+                            {item.dispute_id.slice(0, 8)}…
+                          </strong>
+                        </td>
+
                         <td>{item.task_title || "—"}</td>
                         <td>{item.employer_name || "—"}</td>
                         <td>{item.executor_name || "—"}</td>
                         <td>{date(item.created_at)}</td>
-                        <td><strong>{number(item.held_amount)} تومان</strong></td>
-                        <td><StatusBadge status={item.status} /></td>
+
                         <td>
-                          <Link className={styles.detailLink} href={`/admin/disputes/${item.dispute_id}`}>
-                            <span aria-hidden="true">◉</span> مشاهده جزئیات
+                          <strong>
+                            {number(item.held_amount)} تومان
+                          </strong>
+                        </td>
+
+                        <td>
+                          <StatusBadge status={item.status} />
+                        </td>
+
+                        <td>
+                          <Link
+                            className={styles.detailLink}
+                            href={`/admin/disputes/${item.dispute_id}`}
+                          >
+                            <span aria-hidden="true">◉</span>
+                            {" "}مشاهده جزئیات
                           </Link>
                         </td>
                       </tr>
@@ -270,12 +373,30 @@ export default function DisputesPage() {
                   </tbody>
                 </table>
               </div>
+
               <footer className={styles.pagination}>
-                <span>نمایش {number((page - 1) * 10 + 1)} تا {number(Math.min(page * 10, data?.count ?? 0))} از {number(data?.count ?? 0)} مورد</span>
+                <span>
+                  نمایش {number((page - 1) * 10 + 1)} تا{" "}
+                  {number(Math.min(page * 10, data?.count ?? 0))} از{" "}
+                  {number(data?.count ?? 0)} مورد
+                </span>
+
                 <div>
-                  <button disabled={!data?.previous || page === 1} onClick={() => setPage((p) => p - 1)}>‹</button>
+                  <button
+                    disabled={!data?.previous || page === 1}
+                    onClick={() => setPage((p) => p - 1)}
+                  >
+                    ‹
+                  </button>
+
                   <span>{number(page)}</span>
-                  <button disabled={!data?.next} onClick={() => setPage((p) => p + 1)}>›</button>
+
+                  <button
+                    disabled={!data?.next}
+                    onClick={() => setPage((p) => p + 1)}
+                  >
+                    ›
+                  </button>
                 </div>
               </footer>
             </>

@@ -67,6 +67,7 @@ function disputeErrorText(error: unknown): string {
   };
 
   const message = errorText(error);
+
   const status =
     candidate?.status ??
     candidate?.statusCode ??
@@ -128,6 +129,7 @@ export default function DisputeDetailPage() {
 
   const [decision, setDecision] =
     useState<DisputeDecision>("PARTIAL_SETTLEMENT");
+
   const [releaseAmount, setReleaseAmount] = useState("");
   const [refundAmount, setRefundAmount] = useState("");
   const [decisionReason, setDecisionReason] = useState("");
@@ -171,15 +173,20 @@ export default function DisputeDetailPage() {
         }
       }
     },
-    [disputeId, retry]
+    [disputeId]
   );
 
   useEffect(() => {
     const controller = new AbortController();
-    loadData(controller.signal);
+
+    Promise.resolve().then(() => {
+      if (!controller.signal.aborted) {
+        void loadData(controller.signal);
+      }
+    });
 
     return () => controller.abort();
-  }, [loadData]);
+  }, [loadData, retry]);
 
   async function refresh() {
     const result = await getDispute(disputeId);
@@ -195,6 +202,7 @@ export default function DisputeDetailPage() {
 
     try {
       const result = await startDisputeReview(disputeId);
+
       setData(result);
       setNotice("پرونده با موفقیت وارد مرحله بررسی شد.");
     } catch (e) {
@@ -205,14 +213,22 @@ export default function DisputeDetailPage() {
   }
 
   function getAmounts() {
-    if (!data) return { release: 0, refund: 0 };
+    if (!data) {
+      return { release: 0, refund: 0 };
+    }
 
     if (decision === "FULL_RELEASE") {
-      return { release: data.held_amount, refund: 0 };
+      return {
+        release: data.held_amount,
+        refund: 0,
+      };
     }
 
     if (decision === "FULL_REFUND") {
-      return { release: 0, refund: data.held_amount };
+      return {
+        release: 0,
+        refund: data.held_amount,
+      };
     }
 
     return {
@@ -267,7 +283,11 @@ export default function DisputeDetailPage() {
           : {}),
       };
 
-      const result = await submitDisputeDecision(disputeId, payload);
+      const result = await submitDisputeDecision(
+        disputeId,
+        payload
+      );
+
       await refresh();
 
       setNotice(
@@ -307,14 +327,18 @@ export default function DisputeDetailPage() {
             تلاش مجدد
           </button>
 
-          <Link href="/admin/disputes">بازگشت به فهرست</Link>
+          <Link href="/admin/disputes">
+            بازگشت به فهرست
+          </Link>
         </div>
       </main>
     );
   }
 
   const reportUrl =
-    data.delivery?.evidence_urls?.[0] ?? data.evidence?.[0]?.url ?? "";
+    data.delivery?.evidence_urls?.[0] ??
+    data.evidence?.[0]?.url ??
+    "";
 
   return (
     <main className={`${styles.page} ${styles.refereePage}`}>
@@ -353,7 +377,9 @@ export default function DisputeDetailPage() {
 
           <div className={styles.caseLayout}>
             <div className={styles.caseRight}>
-              <div className={`${styles.caseDescription} ${styles.caseReason}`}>
+              <div
+                className={`${styles.caseDescription} ${styles.caseReason}`}
+              >
                 <span>دلیل شکایت</span>
                 <strong>
                   {reasonLabels[data.reason_code] || data.reason_code}
@@ -392,7 +418,9 @@ export default function DisputeDetailPage() {
             </div>
 
             <div className={styles.reportPanel}>
-              <div className={styles.reportPanelTitle}>گزارش انجام کار</div>
+              <div className={styles.reportPanelTitle}>
+                گزارش انجام کار
+              </div>
 
               <a
                 className={styles.reportPreview}
@@ -402,6 +430,7 @@ export default function DisputeDetailPage() {
                 aria-label="مشاهده گزارش کار"
               >
                 <span aria-hidden="true">▧</span>
+
                 <small>
                   {reportUrl
                     ? "مشاهده پیش‌نمایش گزارش"
@@ -459,8 +488,13 @@ export default function DisputeDetailPage() {
 
               {(data.purchase_receipt_claims ?? []).map(
                 (claim: ExpenseClaim) => (
-                  <div key={claim.claim_id} className={styles.receiptItem}>
-                    <span>{claim.description || "درخواست هزینه"}</span>
+                  <div
+                    key={claim.claim_id}
+                    className={styles.receiptItem}
+                  >
+                    <span>
+                      {claim.description || "درخواست هزینه"}
+                    </span>
 
                     <strong>
                       {number(claim.amount_irr)} {claim.currency_code}
@@ -533,8 +567,12 @@ export default function DisputeDetailPage() {
                           ? releaseAmount
                           : String(amounts.release)
                       }
-                      onChange={(e) => setReleaseAmount(e.target.value)}
-                      disabled={decision !== "PARTIAL_SETTLEMENT" || busy}
+                      onChange={(e) =>
+                        setReleaseAmount(e.target.value)
+                      }
+                      disabled={
+                        decision !== "PARTIAL_SETTLEMENT" || busy
+                      }
                       required={decision === "PARTIAL_SETTLEMENT"}
                     />
 
@@ -559,8 +597,12 @@ export default function DisputeDetailPage() {
                           ? refundAmount
                           : String(amounts.refund)
                       }
-                      onChange={(e) => setRefundAmount(e.target.value)}
-                      disabled={decision !== "PARTIAL_SETTLEMENT" || busy}
+                      onChange={(e) =>
+                        setRefundAmount(e.target.value)
+                      }
+                      disabled={
+                        decision !== "PARTIAL_SETTLEMENT" || busy
+                      }
                       required={decision === "PARTIAL_SETTLEMENT"}
                     />
 
@@ -604,7 +646,11 @@ export default function DisputeDetailPage() {
               </div>
 
               {decision === "PARTIAL_SETTLEMENT" && (
-                <p className={validPartial ? styles.valid : styles.invalid}>
+                <p
+                  className={
+                    validPartial ? styles.valid : styles.invalid
+                  }
+                >
                   {validPartial
                     ? "مجموع مبالغ با مبلغ امانت برابر است."
                     : "مجموع مبالغ باید دقیقاً برابر مبلغ امانت باشد و هر دو مبلغ مثبت باشند."}
@@ -630,11 +676,15 @@ export default function DisputeDetailPage() {
                 </div>
 
                 <label className={styles.reasonField}>
-                  <span className={styles.srOnly}>دلیل تصمیم داور</span>
+                  <span className={styles.srOnly}>
+                    دلیل تصمیم داور
+                  </span>
 
                   <textarea
                     value={decisionReason}
-                    onChange={(e) => setDecisionReason(e.target.value)}
+                    onChange={(e) =>
+                      setDecisionReason(e.target.value)
+                    }
                     minLength={10}
                     maxLength={5000}
                     required

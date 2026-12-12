@@ -1,0 +1,3777 @@
+[
+  {
+    "worker_id": "W001",
+    "user_id": "U001",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "cold_start",
+    "preferred_category_ids": [
+      "b5a3de9b-b53d-4367-b90c-98efe9a9aa06",
+      "9481a0aa-31a6-4436-912c-bd239095de33"
+    ],
+    "work_interests": [
+      "آموزش ساخت جدول در Excel",
+      "تمرین مکالمه زبان انگلیسی",
+      "دسته‌بندی اسکن‌های کتاب مجاز",
+      "تایپ جزوه دست‌نویس تاریخ",
+      "فهرست منابع معتبر آموزش زبان",
+      "مرتب‌سازی اسلایدهای از قبل نوشته‌شده",
+      "غلط‌گیری متن معرفی محصول",
+      "ساخت قالب بصری ارائه با متن آماده"
+    ],
+    "bio": "علاقه به آموزش استفاده از نرم‌افزار، آموزش و رفع اشکال، اسکن و مرتب‌سازی منابع درسی. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 150 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "1548df39-18dd-4dea-8a35-d98e3b8c970f",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "36d7a61c-44c3-437d-b36c-f09110a0a582",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "194a44e2-54b5-489f-bed6-94143fc407f8",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "3e54eddf-1993-40fa-a4bf-12fc2fc97da4",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "d7db044f-12ef-4eb1-b08a-7b53c50a925a",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "2f9d8f44-1800-473a-b205-9b95ae6ebfb5",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "3d64a39a-3cc7-4ebf-add6-ab340f325509",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "bae8ccb6-6610-4454-a376-9a5f9cb01a5c",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      }
+    ],
+    "service_area": {
+      "city": "تهران",
+      "coordinates": [
+        35.712132,
+        51.398799
+      ],
+      "radius_km": 12,
+      "covers_entire_city": true
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 0,
+      "completed_tasks_count": 0,
+      "cancelled_tasks_count": 0,
+      "average_rating": null
+    }
+  },
+  {
+    "worker_id": "W002",
+    "user_id": "U002",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "low_experience",
+    "preferred_category_ids": [
+      "3f2a807e-776e-43ab-b0c2-ebb5d8028354",
+      "6aa4284f-b0e2-4b8d-80ad-d41fd0d4e858"
+    ],
+    "work_interests": [
+      "ایستادن در صف دریافت فرم عمومی",
+      "استعلام حضوری مدارک عمومی لازم",
+      "چاپ برگه اطلاع‌رسانی",
+      "دریافت فرم عمومی ثبت‌نام",
+      "گرفتن نوبت خدمات عمومی بدون داده حساس",
+      "دریافت بسته پستی با اجازه مالک",
+      "ارسال بسته پوشاک معمولی"
+    ],
+    "bio": "علاقه به ایستادن در صف، پیگیری امور عمومی، چاپ و کپی مدارک غیرحساس. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 150 دقیقه است.",
+    "skills": [],
+    "service_area": {
+      "city": "کرج",
+      "coordinates": [
+        35.851579,
+        50.97889
+      ],
+      "radius_km": 12,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 5,
+      "completed_tasks_count": 4,
+      "cancelled_tasks_count": 1,
+      "average_rating": 4.25
+    }
+  },
+  {
+    "worker_id": "W003",
+    "user_id": "U003",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "experienced",
+    "preferred_category_ids": [
+      "4730057b-d093-4ebf-8236-5b62b793fce8",
+      "25d85fd5-ae54-40f6-8e26-ac10f05a133c"
+    ],
+    "work_interests": [
+      "برچسب‌گذاری جعبه وسایل شخصی",
+      "انتقال چند کارتن سبک بین اتاق‌ها",
+      "انتقال بسته نوشت‌افزار",
+      "کمک به مرتب کردن کارتن‌های سبک در اتاق",
+      "بسته‌بندی سفارش‌های لوازم تزئینی",
+      "مرتب کردن میزهای سبک کارگاه"
+    ],
+    "bio": "علاقه به بسته‌بندی وسایل، جابه‌جایی وسایل کوچک، حمل کتاب و اقلام سبک. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 150 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "713bb241-4b61-46e3-af9c-d055ff27df41",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "9e250547-c9fa-407e-bbe3-7f183d939d87",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "d8baef3f-4eb4-4d5d-bbc0-a45baf5ee849",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      }
+    ],
+    "service_area": {
+      "city": "اصفهان",
+      "coordinates": [
+        32.651676,
+        51.659497
+      ],
+      "radius_km": 12,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 17,
+      "completed_tasks_count": 16,
+      "cancelled_tasks_count": 1,
+      "average_rating": 4.44
+    }
+  },
+  {
+    "worker_id": "W004",
+    "user_id": "U004",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "cold_start",
+    "preferred_category_ids": [
+      "59c8d28f-2b76-454b-b60f-806d182b1711",
+      "2df77109-6f1a-403e-8d8c-a6cf86243183"
+    ],
+    "work_interests": [
+      "غلط‌گیری متن معرفی محصول",
+      "ساخت قالب بصری ارائه با متن آماده",
+      "تایپ فهرست عمومی اقلام",
+      "تغییر اندازه تصاویر محصول",
+      "قالب‌بندی فهرست و شماره صفحات",
+      "انتقال یادداشت‌های فارسی به Word"
+    ],
+    "bio": "علاقه به تایپ و ویرایش متن، طراحی پاورپوینت، ورود اطلاعات. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 150 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "47ab00b7-c890-45e4-9593-cb0b26407476",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "194a44e2-54b5-489f-bed6-94143fc407f8",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "de69d05b-93aa-4df8-89a6-45057d0e976f",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "f9749b2a-f425-4993-816d-5e4c3bca6bb6",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "cb117c93-3e05-4792-95c8-2f1a51faffbc",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "1913573d-a952-4ecf-b662-66c96c388a68",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "c130e419-7a37-4d68-aaef-8ed079d5463c",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "3e54eddf-1993-40fa-a4bf-12fc2fc97da4",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "2ec4c38b-5b72-41d6-afd0-a137173d006f",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "5530d247-626f-4882-844d-4c4d0be44dec",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "d7f2ae7e-79d1-4b6c-ac4d-e8b937e5700d",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      }
+    ],
+    "service_area": {
+      "city": "تهران",
+      "coordinates": [
+        35.723205,
+        51.396394
+      ],
+      "radius_km": 12,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 0,
+      "completed_tasks_count": 0,
+      "cancelled_tasks_count": 0,
+      "average_rating": null
+    }
+  },
+  {
+    "worker_id": "W005",
+    "user_id": "U005",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "low_experience",
+    "preferred_category_ids": [
+      "f5b0b8d5-69bd-4b15-a162-2bde5bf70c1d",
+      "708524fc-39be-4fc5-941f-969f83686cd2"
+    ],
+    "work_interests": [
+      "خرید شال با رنگ مشخص",
+      "خرید میوه و نان طبق فهرست",
+      "تهیه دسته گل تولد",
+      "تهیه کتاب از کتاب‌فروشی",
+      "خرید شمع و اقلام تزئینی ساده",
+      "رساندن کادوی تولد به گیرنده",
+      "دریافت بسته آماده فروشگاه پوشاک"
+    ],
+    "bio": "علاقه به خرید پوشاک و لوازم شخصی، خرید روزانه و سوپرمارکتی، خرید گل و هدیه. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 150 دقیقه است.",
+    "skills": [],
+    "service_area": {
+      "city": "کرج",
+      "coordinates": [
+        35.828211,
+        50.969361
+      ],
+      "radius_km": 12,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 5,
+      "completed_tasks_count": 5,
+      "cancelled_tasks_count": 0,
+      "average_rating": 4.4
+    }
+  },
+  {
+    "worker_id": "W006",
+    "user_id": "U006",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "high_experience",
+    "preferred_category_ids": [
+      "ff1056a8-3d71-40af-80dd-2a35e887524e",
+      "a7bdad98-37b4-4150-8d1f-a1e72687d3d8"
+    ],
+    "work_interests": [
+      "تحویل کارتن کوچک غیرحساس",
+      "رساندن کادوی تولد به گیرنده",
+      "دریافت بسته آماده فروشگاه پوشاک",
+      "گرفتن بسته خرید اینترنتی مجاز",
+      "بازگرداندن کتاب امانی",
+      "تهیه شوینده و اقلام منزل",
+      "خرید گلدان هدیه برای دوست"
+    ],
+    "bio": "علاقه به ارسال بسته غیرحساس، تحویل هدیه، دریافت سفارش از فروشگاه. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 150 دقیقه است.",
+    "skills": [],
+    "service_area": {
+      "city": "اصفهان",
+      "coordinates": [
+        32.659716,
+        51.677718
+      ],
+      "radius_km": 12,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 39,
+      "completed_tasks_count": 31,
+      "cancelled_tasks_count": 8,
+      "average_rating": 4.58
+    }
+  },
+  {
+    "worker_id": "W007",
+    "user_id": "U007",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "cold_start",
+    "preferred_category_ids": [
+      "fa216f5b-b29c-48cf-9c6d-d5c84879044e",
+      "2b18e7db-145c-45b3-a9f7-ee1d5b4f2e88"
+    ],
+    "work_interests": [
+      "مرتب کردن مجموعه تمبر شخصی",
+      "مرتب کردن جعبه وسایل شخصی",
+      "آماده‌سازی بسته یادبود مهمانان"
+    ],
+    "bio": "علاقه به سایر خرده‌کارها. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 150 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "d309f48e-0834-4f4c-af5a-bd64e5cff518",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      }
+    ],
+    "service_area": {
+      "city": "تهران",
+      "coordinates": [
+        35.711983,
+        51.380823
+      ],
+      "radius_km": 12,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 0,
+      "completed_tasks_count": 0,
+      "cancelled_tasks_count": 0,
+      "average_rating": null
+    }
+  },
+  {
+    "worker_id": "W008",
+    "user_id": "U008",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "low_experience",
+    "preferred_category_ids": [
+      "cfbfbdae-3a29-47a6-8018-1d977a8f7326",
+      "c25204d6-f8d3-4101-ac93-c5426ac95b84"
+    ],
+    "work_interests": [
+      "بسته‌بندی محصولات شکستنی سبک",
+      "توزیع اطلاعیه عمومی در محل مجاز",
+      "ثبت مشخصات محصولات در کاتالوگ",
+      "مرتب کردن قفسه نوشت‌افزار",
+      "مرتب‌سازی موجودی اقلام تزئینی",
+      "عکس گرفتن از زیورآلات مجاز",
+      "ثبت داده غیرحساس در Google Sheets",
+      "برچسب‌گذاری جعبه وسایل شخصی"
+    ],
+    "bio": "علاقه به بسته‌بندی سفارش‌ها، پخش تراکت و تبلیغات محلی، ثبت اطلاعات محصولات. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 150 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "ccd2cd97-6689-4f0b-95a6-4579f2a34389",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "1913573d-a952-4ecf-b662-66c96c388a68",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "bc7a7e3f-2205-45a5-bbca-3aff61659efe",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "dce35f4a-93c7-4b4f-8121-0d41e6cf5918",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "9e250547-c9fa-407e-bbe3-7f183d939d87",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "a5ed3f76-fd03-4b12-bfce-38ca8efe91c9",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "f0c7d376-fcd7-4526-9643-f72d584cbaa5",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "c094c80b-9c6e-4ec4-a39f-a2d8cc8d1670",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      }
+    ],
+    "service_area": {
+      "city": "کرج",
+      "coordinates": [
+        35.845278,
+        50.980768
+      ],
+      "radius_km": 12,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 3,
+      "completed_tasks_count": 2,
+      "cancelled_tasks_count": 1,
+      "average_rating": 4.0
+    }
+  },
+  {
+    "worker_id": "W009",
+    "user_id": "U009",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "high_experience",
+    "preferred_category_ids": [
+      "853d8dd4-edfb-4cd3-b8fa-fea2eeee8e1a",
+      "ac391b1b-844f-48c9-93d2-1f7ca9ead3f1"
+    ],
+    "work_interests": [
+      "آماده‌سازی بسته یادبود مهمانان",
+      "مرتب کردن بسته‌های پذیرایی آماده",
+      "گل‌آرایی ساده میز جشن",
+      "چیدمان میز پذیرایی کوچک",
+      "آماده‌کردن میز ثبت‌نام جشن",
+      "تهیه ظروف پذیرایی بسته‌بندی",
+      "رساندن بسته هدیه به دفتر"
+    ],
+    "bio": "علاقه به آماده‌سازی هدایا، بسته‌بندی اقلام پذیرایی، تزئین ساده محیط. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 150 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "5b6f47bd-7810-431b-ba42-66362ade7fa2",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "71ae5fa5-34b2-47e7-81e5-f4ec985961f2",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "97045e60-007a-44a2-b777-4c68fb589d59",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "a4d3c739-907c-4175-a615-a847a2d7e8b6",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "92e9c5a5-e689-4dec-9a82-1091f2ece2fb",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "d309f48e-0834-4f4c-af5a-bd64e5cff518",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "5b6008f2-03fa-4eeb-bad6-5b45fcdc15e6",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "af677ceb-88c0-4a84-8cf0-c70752f97766",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      }
+    ],
+    "service_area": {
+      "city": "اصفهان",
+      "coordinates": [
+        32.654782,
+        51.670297
+      ],
+      "radius_km": 12,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 41,
+      "completed_tasks_count": 37,
+      "cancelled_tasks_count": 4,
+      "average_rating": 4.54
+    }
+  },
+  {
+    "worker_id": "W010",
+    "user_id": "U010",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "cold_start",
+    "preferred_category_ids": [
+      "c88c0c96-34ce-4c35-b922-a07af7886247",
+      "a7bdad98-37b4-4150-8d1f-a1e72687d3d8"
+    ],
+    "work_interests": [
+      "آب دادن به گلدان‌های آپارتمان",
+      "مرتب کردن گلدان‌های کوچک",
+      "تغذیه حیوان خانگی طبق برنامه مالک",
+      "قدم زدن با سگ آرام و قابل کنترل",
+      "مرتب کردن گلدان‌های حیاط",
+      "خرید میوه و نان طبق فهرست",
+      "تهیه دسته گل تولد"
+    ],
+    "bio": "علاقه به آبیاری گیاهان، رسیدگی سبک به گلدان‌ها، غذا دادن به حیوان خانگی. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 150 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "6540318c-61a0-4c15-bbd2-a8f56690c7ec",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "d239c1e5-2d28-4966-ae18-517e30b62fd4",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "60ffdadf-fb9b-4a73-9955-4c8701e4ec46",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "81b16c16-96f6-4ac2-ac54-79e3dfb1b04d",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "10c5aa8d-f776-4964-8064-abea192b9fa6",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "99e55870-fd17-4c12-af2f-8294ef1fbb02",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "0e4a5a16-95cf-4d9b-9a3e-76916a07b885",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "14b53fff-f7d1-4350-a4d0-2526a98f8213",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      }
+    ],
+    "service_area": {
+      "city": "تهران",
+      "coordinates": [
+        35.730972,
+        51.393158
+      ],
+      "radius_km": 12,
+      "covers_entire_city": true
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 0,
+      "completed_tasks_count": 0,
+      "cancelled_tasks_count": 0,
+      "average_rating": null
+    }
+  },
+  {
+    "worker_id": "W011",
+    "user_id": "U011",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "experienced",
+    "preferred_category_ids": [
+      "e8d4e267-284a-417c-a42b-837d1b9884f4",
+      "e916823f-6578-4e29-9e4e-385e800e6a7d"
+    ],
+    "work_interests": [
+      "مرتب کردن ظروف کابینت",
+      "تمیزکاری سطحی خودرو بدون رانندگی",
+      "دسته‌بندی لباس‌های کمد",
+      "نظم دادن به فضای نشیمن",
+      "نظافت سبک فضای کار مشترک",
+      "بسته‌بندی ظروف سبک و شکستنی",
+      "مرتب کردن قفسه نوشت‌افزار"
+    ],
+    "bio": "علاقه به شست‌وشو و مرتب‌سازی ظروف، شست‌وشوی خودرو در محل، مرتب‌سازی کمد و وسایل. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 150 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "9552adf9-ebd3-4bcc-a200-cb39fc348375",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "bd44bb47-2de6-44a5-9f4a-8e8dece8b346",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "e140e0da-736d-4ef5-ad43-053a0b6159a4",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "dce35f4a-93c7-4b4f-8121-0d41e6cf5918",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "676f547a-bf11-491c-a7e0-92ffe7a272fe",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "713bb241-4b61-46e3-af9c-d055ff27df41",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      }
+    ],
+    "service_area": {
+      "city": "کرج",
+      "coordinates": [
+        35.829218,
+        50.976273
+      ],
+      "radius_km": 12,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "19:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 15,
+      "completed_tasks_count": 14,
+      "cancelled_tasks_count": 1,
+      "average_rating": 4.36
+    }
+  },
+  {
+    "worker_id": "W012",
+    "user_id": "U012",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "high_experience",
+    "preferred_category_ids": [
+      "b5a3de9b-b53d-4367-b90c-98efe9a9aa06"
+    ],
+    "work_interests": [
+      "آموزش ساخت اسلاید در PowerPoint",
+      "توضیح مفهوم مشتق با مثال تمرینی",
+      "مرتب‌سازی فایل‌های PDF درسی",
+      "گردآوری لینک آموزش برنامه‌نویسی",
+      "تنظیم ظاهر گزارش آماده",
+      "ساخت قالب بصری ارائه با متن آماده",
+      "خرید مقوا و وسایل کاردستی"
+    ],
+    "bio": "علاقه به آموزش استفاده از نرم‌افزار، آموزش و رفع اشکال، اسکن و مرتب‌سازی منابع درسی. کار مستقل با دستور روشن را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "b62fe2b4-ea66-4dfb-8230-d27153d5f8f1",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "24b932b7-0e77-44d3-a9cd-bfaca66582de",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "e612b615-5d1c-461c-afb1-8d9775c84ab7",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "3d64a39a-3cc7-4ebf-add6-ab340f325509",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "7dcec92e-066e-4a49-ab01-2e38cbc573a2",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "375ad684-4b90-4392-ac66-d50e37237b63",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "d425c8d5-f32c-48fd-bc77-209b4f8c5e51",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "da3ff9f1-4b71-4207-99ab-a583aea0dc66",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "d7db044f-12ef-4eb1-b08a-7b53c50a925a",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      }
+    ],
+    "service_area": {
+      "city": "تهران",
+      "coordinates": [
+        35.713406,
+        51.401247
+      ],
+      "radius_km": 16,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "17:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "17:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 43,
+      "completed_tasks_count": 40,
+      "cancelled_tasks_count": 3,
+      "average_rating": 4.6
+    }
+  },
+  {
+    "worker_id": "W013",
+    "user_id": "U013",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "cold_start",
+    "preferred_category_ids": [
+      "3f2a807e-776e-43ab-b0c2-ebb5d8028354"
+    ],
+    "work_interests": [
+      "انتظار در صف خرید بلیت مجاز",
+      "پیگیری وضعیت درخواست عمومی غیرحساس",
+      "چاپ چند فرم عمومی",
+      "گرفتن نوبت مجاز مرکز فرهنگی",
+      "ارسال بسته پوشاک معمولی",
+      "بازگرداندن وسایل سبک امانی"
+    ],
+    "bio": "علاقه به ایستادن در صف، پیگیری امور عمومی، چاپ و کپی مدارک غیرحساس. کار مستقل با دستور روشن را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [],
+    "service_area": {
+      "city": "کرج",
+      "coordinates": [
+        35.843501,
+        50.975765
+      ],
+      "radius_km": 16,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "15:00",
+        "end_time": "20:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "15:00",
+        "end_time": "20:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 0,
+      "completed_tasks_count": 0,
+      "cancelled_tasks_count": 0,
+      "average_rating": null
+    }
+  },
+  {
+    "worker_id": "W014",
+    "user_id": "U014",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "experienced",
+    "preferred_category_ids": [
+      "4730057b-d093-4ebf-8236-5b62b793fce8"
+    ],
+    "work_interests": [
+      "قرار دادن کتاب‌ها در کارتن",
+      "انتقال جعبه لوازم تحریر",
+      "حمل چند کتاب به کتابخانه",
+      "مرتب کردن میزهای سبک کارگاه",
+      "نظم‌دهی قفسه وسایل سبک"
+    ],
+    "bio": "علاقه به بسته‌بندی وسایل، جابه‌جایی وسایل کوچک، حمل کتاب و اقلام سبک. کار مستقل با دستور روشن را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "713bb241-4b61-46e3-af9c-d055ff27df41",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "d8baef3f-4eb4-4d5d-bbc0-a45baf5ee849",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      }
+    ],
+    "service_area": {
+      "city": "اصفهان",
+      "coordinates": [
+        32.640474,
+        51.667775
+      ],
+      "radius_km": 16,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "17:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "17:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 13,
+      "completed_tasks_count": 12,
+      "cancelled_tasks_count": 1,
+      "average_rating": 4.75
+    }
+  },
+  {
+    "worker_id": "W015",
+    "user_id": "U015",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "high_experience",
+    "preferred_category_ids": [
+      "59c8d28f-2b76-454b-b60f-806d182b1711"
+    ],
+    "work_interests": [
+      "ویرایش نگارشی متن وبلاگ",
+      "طراحی ظاهر اسلایدهای کارگاه",
+      "ثبت داده غیرحساس در Google Sheets",
+      "انتقال یادداشت‌های فارسی به Word",
+      "ثبت مشخصات محصولات در کاتالوگ",
+      "عکاسی ساده از کتاب‌های فروشگاه"
+    ],
+    "bio": "علاقه به تایپ و ویرایش متن، طراحی پاورپوینت، ورود اطلاعات. کار مستقل با دستور روشن را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "c6bc0243-088b-43ee-a9bd-d4e3cbad0a1f",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "de69d05b-93aa-4df8-89a6-45057d0e976f",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "7a7c918d-1dc9-448f-8ee3-6c47710fce6d",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "d8523220-2f8a-4a2d-8ba2-3fd05c1a2939",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "47ab00b7-c890-45e4-9593-cb0b26407476",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "d7d2ecca-5a8b-46d2-b9df-c8fbef783768",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "7dcec92e-066e-4a49-ab01-2e38cbc573a2",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "0109cd14-4984-4be2-84e5-1836a84bca10",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "c094c80b-9c6e-4ec4-a39f-a2d8cc8d1670",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      }
+    ],
+    "service_area": {
+      "city": "تهران",
+      "coordinates": [
+        35.727555,
+        51.386851
+      ],
+      "radius_km": 16,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "17:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "17:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 37,
+      "completed_tasks_count": 35,
+      "cancelled_tasks_count": 2,
+      "average_rating": 4.6
+    }
+  },
+  {
+    "worker_id": "W016",
+    "user_id": "U016",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "cold_start",
+    "preferred_category_ids": [
+      "f5b0b8d5-69bd-4b15-a162-2bde5bf70c1d"
+    ],
+    "work_interests": [
+      "تهیه جوراب طبق فهرست",
+      "تهیه شوینده و اقلام منزل",
+      "خرید گلدان هدیه برای دوست",
+      "خرید بادکنک و روبان",
+      "دریافت بسته آماده فروشگاه پوشاک",
+      "آماده‌سازی بسته یادبود مهمانان"
+    ],
+    "bio": "علاقه به خرید پوشاک و لوازم شخصی، خرید روزانه و سوپرمارکتی، خرید گل و هدیه. کار مستقل با دستور روشن را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "d309f48e-0834-4f4c-af5a-bd64e5cff518",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      }
+    ],
+    "service_area": {
+      "city": "کرج",
+      "coordinates": [
+        35.841941,
+        50.96529
+      ],
+      "radius_km": 16,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "17:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "17:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 0,
+      "completed_tasks_count": 0,
+      "cancelled_tasks_count": 0,
+      "average_rating": null
+    }
+  },
+  {
+    "worker_id": "W017",
+    "user_id": "U017",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "experienced",
+    "preferred_category_ids": [
+      "ff1056a8-3d71-40af-80dd-2a35e887524e"
+    ],
+    "work_interests": [
+      "ارسال بسته پوشاک معمولی",
+      "رساندن بسته هدیه به دفتر",
+      "گرفتن سفارش آماده کتاب",
+      "تحویل گرفتن بازی رومیزی امانی",
+      "خرید گلدان هدیه برای دوست",
+      "حمل چند کتاب به کتابخانه"
+    ],
+    "bio": "علاقه به ارسال بسته غیرحساس، تحویل هدیه، دریافت سفارش از فروشگاه. کار مستقل با دستور روشن را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [],
+    "service_area": {
+      "city": "اصفهان",
+      "coordinates": [
+        32.649884,
+        51.672166
+      ],
+      "radius_km": 16,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "17:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "17:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 23,
+      "completed_tasks_count": 20,
+      "cancelled_tasks_count": 3,
+      "average_rating": 4.4
+    }
+  },
+  {
+    "worker_id": "W018",
+    "user_id": "U018",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "high_experience",
+    "preferred_category_ids": [
+      "fa216f5b-b29c-48cf-9c6d-d5c84879044e"
+    ],
+    "work_interests": [
+      "مرتب کردن مجموعه کارت‌پستال",
+      "کادو کردن چند هدیه تولد",
+      "مرتب‌سازی فایل‌های PDF درسی"
+    ],
+    "bio": "علاقه به سایر خرده‌کارها. کار مستقل با دستور روشن را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "255cab23-07e3-419f-a90f-8dca9541842e",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 5
+      },
+      {
+        "skill_id": "d309f48e-0834-4f4c-af5a-bd64e5cff518",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 5
+      }
+    ],
+    "service_area": {
+      "city": "تهران",
+      "coordinates": [
+        35.708986,
+        51.393596
+      ],
+      "radius_km": 16,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "17:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "17:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 54,
+      "completed_tasks_count": 52,
+      "cancelled_tasks_count": 2,
+      "average_rating": 4.56
+    }
+  },
+  {
+    "worker_id": "W019",
+    "user_id": "U019",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "cold_start",
+    "preferred_category_ids": [
+      "cfbfbdae-3a29-47a6-8018-1d977a8f7326"
+    ],
+    "work_interests": [
+      "بسته‌بندی سفارش‌های لوازم تزئینی",
+      "قرار دادن تراکت با اجازه فروشگاه",
+      "تکمیل فهرست رنگ و اندازه محصولات",
+      "شمارش دفترها و خودکارها",
+      "عکاسی ساده از کتاب‌های فروشگاه",
+      "برچسب‌گذاری جعبه وسایل شخصی",
+      "پاک کردن میزهای دفتر"
+    ],
+    "bio": "علاقه به بسته‌بندی سفارش‌ها، پخش تراکت و تبلیغات محلی، ثبت اطلاعات محصولات. کار مستقل با دستور روشن را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "9e250547-c9fa-407e-bbe3-7f183d939d87",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "f0c7d376-fcd7-4526-9643-f72d584cbaa5",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "e6ffd7e5-6b68-4cf4-af9d-0ee7e1b0676a",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "d7d2ecca-5a8b-46d2-b9df-c8fbef783768",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "bc7a7e3f-2205-45a5-bbca-3aff61659efe",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "d012a7c8-cf67-4539-a0a7-57083ba4aaf4",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "c56c3a77-b474-4c1e-8c12-4c263c15f09a",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "e140e0da-736d-4ef5-ad43-053a0b6159a4",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "10796089-2e45-4077-9139-f1696c143fdc",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      }
+    ],
+    "service_area": {
+      "city": "کرج",
+      "coordinates": [
+        35.850343,
+        50.966653
+      ],
+      "radius_km": 16,
+      "covers_entire_city": true
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "17:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "17:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 0,
+      "completed_tasks_count": 0,
+      "cancelled_tasks_count": 0,
+      "average_rating": null
+    }
+  },
+  {
+    "worker_id": "W020",
+    "user_id": "U020",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "experienced",
+    "preferred_category_ids": [
+      "853d8dd4-edfb-4cd3-b8fa-fea2eeee8e1a"
+    ],
+    "work_interests": [
+      "بستن روبان روی جعبه هدیه",
+      "آماده‌سازی بسته خوراکی پلمب‌شده",
+      "بادکنک‌آرایی روی میز",
+      "مرتب‌سازی اقلام یک دورهمی",
+      "رساندن بسته هدیه به دفتر",
+      "شستن چند ظرف پس از دورهمی"
+    ],
+    "bio": "علاقه به آماده‌سازی هدایا، بسته‌بندی اقلام پذیرایی، تزئین ساده محیط. کار مستقل با دستور روشن را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "92e9c5a5-e689-4dec-9a82-1091f2ece2fb",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "5b6008f2-03fa-4eeb-bad6-5b45fcdc15e6",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "71ae5fa5-34b2-47e7-81e5-f4ec985961f2",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "97045e60-007a-44a2-b777-4c68fb589d59",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "5b6f47bd-7810-431b-ba42-66362ade7fa2",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "a4d3c739-907c-4175-a615-a847a2d7e8b6",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "f2a54ce8-b3eb-4421-9533-7b40d06aee22",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "af677ceb-88c0-4a84-8cf0-c70752f97766",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "d309f48e-0834-4f4c-af5a-bd64e5cff518",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      }
+    ],
+    "service_area": {
+      "city": "اصفهان",
+      "coordinates": [
+        32.660661,
+        51.661754
+      ],
+      "radius_km": 16,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "17:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "17:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 24,
+      "completed_tasks_count": 23,
+      "cancelled_tasks_count": 1,
+      "average_rating": 4.7
+    }
+  },
+  {
+    "worker_id": "W021",
+    "user_id": "U021",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "high_experience",
+    "preferred_category_ids": [
+      "c88c0c96-34ce-4c35-b922-a07af7886247"
+    ],
+    "work_interests": [
+      "آبیاری گیاهان طبق برنامه مالک",
+      "پاک کردن برگ‌های گلدان",
+      "آماده کردن ظرف غذای سگ آرام",
+      "جمع‌آوری شاخه‌های کوچک بدون ابزار خطرناک",
+      "تهیه دسته گل تولد",
+      "نظم دادن به فضای نشیمن"
+    ],
+    "bio": "علاقه به آبیاری گیاهان، رسیدگی سبک به گلدان‌ها، غذا دادن به حیوان خانگی. کار مستقل با دستور روشن را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "14b53fff-f7d1-4350-a4d0-2526a98f8213",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "7b32c7f6-0f8e-44f6-ba0b-70185398056d",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "99e55870-fd17-4c12-af2f-8294ef1fbb02",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "0cc4ae00-a0c2-4f5b-81bf-a935e5246d91",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "114a04f3-43ac-4bba-9cd6-7d91fe302b9b",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "60ffdadf-fb9b-4a73-9955-4c8701e4ec46",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "10c5aa8d-f776-4964-8064-abea192b9fa6",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "81b16c16-96f6-4ac2-ac54-79e3dfb1b04d",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "d239c1e5-2d28-4966-ae18-517e30b62fd4",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      }
+    ],
+    "service_area": {
+      "city": "تهران",
+      "coordinates": [
+        35.723562,
+        51.387295
+      ],
+      "radius_km": 16,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "17:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "17:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 41,
+      "completed_tasks_count": 38,
+      "cancelled_tasks_count": 3,
+      "average_rating": 4.68
+    }
+  },
+  {
+    "worker_id": "W022",
+    "user_id": "U022",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "cold_start",
+    "preferred_category_ids": [
+      "e8d4e267-284a-417c-a42b-837d1b9884f4"
+    ],
+    "work_interests": [
+      "شستن چند ظرف پس از دورهمی",
+      "پاک کردن شیشه و بدنه خودرو",
+      "نظم‌دهی قفسه وسایل سبک",
+      "پاک کردن میزهای دفتر",
+      "مرتب کردن قفسه نوشت‌افزار",
+      "جمع‌آوری شاخه‌های کوچک بدون ابزار خطرناک"
+    ],
+    "bio": "علاقه به شست‌وشو و مرتب‌سازی ظروف، شست‌وشوی خودرو در محل، مرتب‌سازی کمد و وسایل. کار مستقل با دستور روشن را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "e140e0da-736d-4ef5-ad43-053a0b6159a4",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "dce35f4a-93c7-4b4f-8121-0d41e6cf5918",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "0e4a5a16-95cf-4d9b-9a3e-76916a07b885",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "9552adf9-ebd3-4bcc-a200-cb39fc348375",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "676f547a-bf11-491c-a7e0-92ffe7a272fe",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "81b16c16-96f6-4ac2-ac54-79e3dfb1b04d",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "bd44bb47-2de6-44a5-9f4a-8e8dece8b346",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      }
+    ],
+    "service_area": {
+      "city": "کرج",
+      "coordinates": [
+        35.841242,
+        50.975992
+      ],
+      "radius_km": 16,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "17:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "17:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 0,
+      "completed_tasks_count": 0,
+      "cancelled_tasks_count": 0,
+      "average_rating": null
+    }
+  },
+  {
+    "worker_id": "W023",
+    "user_id": "U023",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "experienced",
+    "preferred_category_ids": [
+      "b5a3de9b-b53d-4367-b90c-98efe9a9aa06",
+      "9481a0aa-31a6-4436-912c-bd239095de33"
+    ],
+    "work_interests": [
+      "آموزش تنظیم حاشیه صفحه در Word",
+      "رفع اشکال مفاهیم پایه پایتون",
+      "تایپ جزوه دست‌نویس تاریخ",
+      "فهرست منابع معتبر آموزش زبان",
+      "مرتب‌سازی اسلایدهای از قبل نوشته‌شده",
+      "غلط‌گیری متن معرفی محصول",
+      "ساخت قالب بصری ارائه با متن آماده"
+    ],
+    "bio": "علاقه به آموزش استفاده از نرم‌افزار، آموزش و رفع اشکال، تایپ جزوه. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 180 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "09356a43-ca73-45cd-b3cc-31292d3306db",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "6e765921-9a7b-4df1-b406-27fa4f30abd1",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "1548df39-18dd-4dea-8a35-d98e3b8c970f",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "194a44e2-54b5-489f-bed6-94143fc407f8",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "36d7a61c-44c3-437d-b36c-f09110a0a582",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "7a7c918d-1dc9-448f-8ee3-6c47710fce6d",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "b62fe2b4-ea66-4dfb-8230-d27153d5f8f1",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "d7db044f-12ef-4eb1-b08a-7b53c50a925a",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "3d64a39a-3cc7-4ebf-add6-ab340f325509",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "c966aa7d-733e-4a5a-95a1-d513c58e7927",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      }
+    ],
+    "service_area": {
+      "city": "تهران",
+      "coordinates": [
+        35.720161,
+        51.393181
+      ],
+      "radius_km": 10,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 12,
+      "completed_tasks_count": 11,
+      "cancelled_tasks_count": 1,
+      "average_rating": 4.55
+    }
+  },
+  {
+    "worker_id": "W024",
+    "user_id": "U024",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "high_experience",
+    "preferred_category_ids": [
+      "3f2a807e-776e-43ab-b0c2-ebb5d8028354",
+      "6aa4284f-b0e2-4b8d-80ad-d41fd0d4e858"
+    ],
+    "work_interests": [
+      "انتظار نوبت تحویل کالای عادی",
+      "پرس‌وجو درباره ساعت فعالیت مرکز عمومی",
+      "دریافت فرم عمومی ثبت‌نام",
+      "گرفتن نوبت خدمات عمومی بدون داده حساس",
+      "دریافت بسته پستی با اجازه مالک",
+      "ارسال بسته پوشاک معمولی"
+    ],
+    "bio": "علاقه به ایستادن در صف، پیگیری امور عمومی، دریافت فرم‌ها و بروشورها. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 180 دقیقه است.",
+    "skills": [],
+    "service_area": {
+      "city": "کرج",
+      "coordinates": [
+        35.839453,
+        50.977163
+      ],
+      "radius_km": 10,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 49,
+      "completed_tasks_count": 46,
+      "cancelled_tasks_count": 3,
+      "average_rating": 4.65
+    }
+  },
+  {
+    "worker_id": "W025",
+    "user_id": "U025",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "cold_start",
+    "preferred_category_ids": [
+      "4730057b-d093-4ebf-8236-5b62b793fce8",
+      "25d85fd5-ae54-40f6-8e26-ac10f05a133c"
+    ],
+    "work_interests": [
+      "بسته‌بندی ظروف سبک و شکستنی",
+      "جابه‌جایی صندلی سبک",
+      "کمک به مرتب کردن کارتن‌های سبک در اتاق",
+      "بسته‌بندی سفارش‌های لوازم تزئینی",
+      "مرتب کردن میزهای سبک کارگاه"
+    ],
+    "bio": "علاقه به بسته‌بندی وسایل، جابه‌جایی وسایل کوچک، کمک در جابه‌جایی سبک. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 180 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "713bb241-4b61-46e3-af9c-d055ff27df41",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "9e250547-c9fa-407e-bbe3-7f183d939d87",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      },
+      {
+        "skill_id": "d8baef3f-4eb4-4d5d-bbc0-a45baf5ee849",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 0
+      }
+    ],
+    "service_area": {
+      "city": "اصفهان",
+      "coordinates": [
+        32.651229,
+        51.660825
+      ],
+      "radius_km": 10,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 0,
+      "completed_tasks_count": 0,
+      "cancelled_tasks_count": 0,
+      "average_rating": null
+    }
+  },
+  {
+    "worker_id": "W026",
+    "user_id": "U026",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "experienced",
+    "preferred_category_ids": [
+      "59c8d28f-2b76-454b-b60f-806d182b1711",
+      "2df77109-6f1a-403e-8d8c-a6cf86243183"
+    ],
+    "work_interests": [
+      "تایپ نامه غیرحساس",
+      "بازطراحی اسلاید معرفی کسب‌وکار",
+      "تغییر اندازه تصاویر محصول",
+      "قالب‌بندی فهرست و شماره صفحات",
+      "انتقال یادداشت‌های فارسی به Word"
+    ],
+    "bio": "علاقه به تایپ و ویرایش متن، طراحی پاورپوینت، ویرایش تصاویر. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 180 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "e612b615-5d1c-461c-afb1-8d9775c84ab7",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "1548df39-18dd-4dea-8a35-d98e3b8c970f",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "47ab00b7-c890-45e4-9593-cb0b26407476",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "f9749b2a-f425-4993-816d-5e4c3bca6bb6",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "194a44e2-54b5-489f-bed6-94143fc407f8",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "5b523069-8960-4ec6-9324-ad3c9221df83",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "0109cd14-4984-4be2-84e5-1836a84bca10",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "7129c0d3-e1b6-4c76-b23a-4cbef9aa7227",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "7dcec92e-066e-4a49-ab01-2e38cbc573a2",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "a87dba56-9919-4024-a830-081252b1fdd7",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      }
+    ],
+    "service_area": {
+      "city": "تهران",
+      "coordinates": [
+        35.717169,
+        51.379023
+      ],
+      "radius_km": 10,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 12,
+      "completed_tasks_count": 11,
+      "cancelled_tasks_count": 1,
+      "average_rating": 4.36
+    }
+  },
+  {
+    "worker_id": "W027",
+    "user_id": "U027",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "high_experience",
+    "preferred_category_ids": [
+      "f5b0b8d5-69bd-4b15-a162-2bde5bf70c1d",
+      "708524fc-39be-4fc5-941f-969f83686cd2"
+    ],
+    "work_interests": [
+      "تهیه لوازم شخصی معمولی",
+      "خرید چند قلم خوراکی بسته‌بندی",
+      "تهیه کتاب از کتاب‌فروشی",
+      "خرید شمع و اقلام تزئینی ساده",
+      "رساندن کادوی تولد به گیرنده",
+      "دریافت بسته آماده فروشگاه پوشاک"
+    ],
+    "bio": "علاقه به خرید پوشاک و لوازم شخصی، خرید روزانه و سوپرمارکتی، خرید لوازم‌التحریر و کتاب. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 180 دقیقه است.",
+    "skills": [],
+    "service_area": {
+      "city": "کرج",
+      "coordinates": [
+        35.850422,
+        50.976708
+      ],
+      "radius_km": 10,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 59,
+      "completed_tasks_count": 50,
+      "cancelled_tasks_count": 9,
+      "average_rating": 4.5
+    }
+  },
+  {
+    "worker_id": "W028",
+    "user_id": "U028",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "cold_start",
+    "preferred_category_ids": [
+      "ff1056a8-3d71-40af-80dd-2a35e887524e",
+      "a7bdad98-37b4-4150-8d1f-a1e72687d3d8"
+    ],
+    "work_interests": [
+      "رساندن جعبه کتاب به مقصد",
+      "تحویل دسته گل آماده",
+      "گرفتن بسته خرید اینترنتی مجاز",
+      "بازگرداندن کتاب امانی",
+      "تهیه شوینده و اقلام منزل",
+      "خرید گلدان هدیه برای دوست"
+    ],
+    "bio": "علاقه به ارسال بسته غیرحساس، تحویل هدیه، دریافت مرسوله. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 180 دقیقه است.",
+    "skills": [],
+    "service_area": {
+      "city": "اصفهان",
+      "coordinates": [
+        32.656219,
+        51.662452
+      ],
+      "radius_km": 10,
+      "covers_entire_city": true
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 0,
+      "completed_tasks_count": 0,
+      "cancelled_tasks_count": 0,
+      "average_rating": null
+    }
+  },
+  {
+    "worker_id": "W029",
+    "user_id": "U029",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "experienced",
+    "preferred_category_ids": [
+      "fa216f5b-b29c-48cf-9c6d-d5c84879044e",
+      "2b18e7db-145c-45b3-a9f7-ee1d5b4f2e88"
+    ],
+    "work_interests": [
+      "دسته‌بندی کارت‌های بازی",
+      "نظم‌دهی قفسه وسایل سبک",
+      "کادو کردن چند هدیه تولد"
+    ],
+    "bio": "علاقه به سایر خرده‌کارها. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 180 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "d309f48e-0834-4f4c-af5a-bd64e5cff518",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      }
+    ],
+    "service_area": {
+      "city": "تهران",
+      "coordinates": [
+        35.713683,
+        51.394238
+      ],
+      "radius_km": 10,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 22,
+      "completed_tasks_count": 20,
+      "cancelled_tasks_count": 2,
+      "average_rating": 4.7
+    }
+  },
+  {
+    "worker_id": "W030",
+    "user_id": "U030",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "high_experience",
+    "preferred_category_ids": [
+      "cfbfbdae-3a29-47a6-8018-1d977a8f7326",
+      "c25204d6-f8d3-4101-ac93-c5426ac95b84"
+    ],
+    "work_interests": [
+      "آماده‌کردن جعبه سفارش کتاب",
+      "توزیع بروشور مجاز در محل رویداد",
+      "مرتب کردن قفسه نوشت‌افزار",
+      "مرتب‌سازی موجودی اقلام تزئینی",
+      "عکس گرفتن از زیورآلات مجاز",
+      "ثبت داده غیرحساس در Google Sheets",
+      "برچسب‌گذاری جعبه وسایل شخصی"
+    ],
+    "bio": "علاقه به بسته‌بندی سفارش‌ها، پخش تراکت و تبلیغات محلی، چیدمان محصولات. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 180 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "e6ffd7e5-6b68-4cf4-af9d-0ee7e1b0676a",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "dce35f4a-93c7-4b4f-8121-0d41e6cf5918",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "c56c3a77-b474-4c1e-8c12-4c263c15f09a",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "bc7a7e3f-2205-45a5-bbca-3aff61659efe",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "a5ed3f76-fd03-4b12-bfce-38ca8efe91c9",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "92316f9f-9099-4ce2-9812-1dc64b974892",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "c094c80b-9c6e-4ec4-a39f-a2d8cc8d1670",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "69e844bd-2eab-4685-a2a1-44d0d3e88a9d",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "9e250547-c9fa-407e-bbe3-7f183d939d87",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      },
+      {
+        "skill_id": "ccd2cd97-6689-4f0b-95a6-4579f2a34389",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 4
+      }
+    ],
+    "service_area": {
+      "city": "کرج",
+      "coordinates": [
+        35.841026,
+        50.96653
+      ],
+      "radius_km": 10,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 37,
+      "completed_tasks_count": 33,
+      "cancelled_tasks_count": 4,
+      "average_rating": 4.61
+    }
+  },
+  {
+    "worker_id": "W031",
+    "user_id": "U031",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "low_experience",
+    "preferred_category_ids": [
+      "853d8dd4-edfb-4cd3-b8fa-fea2eeee8e1a",
+      "ac391b1b-844f-48c9-93d2-1f7ca9ead3f1"
+    ],
+    "work_interests": [
+      "کادو کردن چند هدیه تولد",
+      "قرار دادن اقلام بسته‌بندی در سبد",
+      "چیدمان میز پذیرایی کوچک",
+      "آماده‌کردن میز ثبت‌نام جشن",
+      "تهیه ظروف پذیرایی بسته‌بندی",
+      "رساندن بسته هدیه به دفتر"
+    ],
+    "bio": "علاقه به آماده‌سازی هدایا، بسته‌بندی اقلام پذیرایی، چیدمان میز و صندلی. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 180 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "71ae5fa5-34b2-47e7-81e5-f4ec985961f2",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "405d6a5a-6dc3-4ba6-b367-21b44a80ed90",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "af677ceb-88c0-4a84-8cf0-c70752f97766",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "f2a54ce8-b3eb-4421-9533-7b40d06aee22",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "5b6008f2-03fa-4eeb-bad6-5b45fcdc15e6",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "a4d3c739-907c-4175-a615-a847a2d7e8b6",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "d309f48e-0834-4f4c-af5a-bd64e5cff518",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      }
+    ],
+    "service_area": {
+      "city": "اصفهان",
+      "coordinates": [
+        32.658539,
+        51.663613
+      ],
+      "radius_km": 10,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 2,
+      "completed_tasks_count": 2,
+      "cancelled_tasks_count": 0,
+      "average_rating": 4.5
+    }
+  },
+  {
+    "worker_id": "W032",
+    "user_id": "U032",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "experienced",
+    "preferred_category_ids": [
+      "c88c0c96-34ce-4c35-b922-a07af7886247",
+      "a7bdad98-37b4-4150-8d1f-a1e72687d3d8"
+    ],
+    "work_interests": [
+      "آبیاری گلدان‌های دفتر",
+      "تمیز کردن زیرگلدانی‌ها",
+      "قدم زدن با سگ آرام و قابل کنترل",
+      "مرتب کردن گلدان‌های حیاط",
+      "خرید میوه و نان طبق فهرست",
+      "تهیه دسته گل تولد"
+    ],
+    "bio": "علاقه به آبیاری گیاهان، رسیدگی سبک به گلدان‌ها، گرداندن حیوان خانگی. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 180 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "6540318c-61a0-4c15-bbd2-a8f56690c7ec",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "10c5aa8d-f776-4964-8064-abea192b9fa6",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "60ffdadf-fb9b-4a73-9955-4c8701e4ec46",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "14b53fff-f7d1-4350-a4d0-2526a98f8213",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "ad7a0930-992a-4cd8-9382-cf0e32c28696",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "81b16c16-96f6-4ac2-ac54-79e3dfb1b04d",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "891b088d-6f75-4063-a896-3f56d77f6bcc",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "99e55870-fd17-4c12-af2f-8294ef1fbb02",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "0cc4ae00-a0c2-4f5b-81bf-a935e5246d91",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "0e4a5a16-95cf-4d9b-9a3e-76916a07b885",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      }
+    ],
+    "service_area": {
+      "city": "تهران",
+      "coordinates": [
+        35.717422,
+        51.390771
+      ],
+      "radius_km": 10,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 24,
+      "completed_tasks_count": 21,
+      "cancelled_tasks_count": 3,
+      "average_rating": 4.38
+    }
+  },
+  {
+    "worker_id": "W033",
+    "user_id": "U033",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "high_experience",
+    "preferred_category_ids": [
+      "e8d4e267-284a-417c-a42b-837d1b9884f4",
+      "e916823f-6578-4e29-9e4e-385e800e6a7d"
+    ],
+    "work_interests": [
+      "شست‌وشوی ظروف سبک آشپزخانه",
+      "شست‌وشوی سطح بیرونی خودرو در محل",
+      "نظم دادن به فضای نشیمن",
+      "نظافت سبک فضای کار مشترک",
+      "بسته‌بندی ظروف سبک و شکستنی",
+      "مرتب کردن قفسه نوشت‌افزار"
+    ],
+    "bio": "علاقه به شست‌وشو و مرتب‌سازی ظروف، شست‌وشوی خودرو در محل، مرتب‌سازی منزل. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 180 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "e140e0da-736d-4ef5-ad43-053a0b6159a4",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 5
+      },
+      {
+        "skill_id": "dce35f4a-93c7-4b4f-8121-0d41e6cf5918",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 5
+      },
+      {
+        "skill_id": "9552adf9-ebd3-4bcc-a200-cb39fc348375",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 5
+      },
+      {
+        "skill_id": "713bb241-4b61-46e3-af9c-d055ff27df41",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 5
+      },
+      {
+        "skill_id": "676f547a-bf11-491c-a7e0-92ffe7a272fe",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 5
+      },
+      {
+        "skill_id": "bd44bb47-2de6-44a5-9f4a-8e8dece8b346",
+        "proficiency_level": "ADVANCED",
+        "experience_years": 5
+      }
+    ],
+    "service_area": {
+      "city": "کرج",
+      "coordinates": [
+        35.845717,
+        50.97961
+      ],
+      "radius_km": 10,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "10:00",
+        "end_time": "20:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 50,
+      "completed_tasks_count": 47,
+      "cancelled_tasks_count": 3,
+      "average_rating": 4.55
+    }
+  },
+  {
+    "worker_id": "W034",
+    "user_id": "U034",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "low_experience",
+    "preferred_category_ids": [
+      "f97ea241-93fb-4ccd-b9d7-e7a9234c7f6a",
+      "71f6ed7d-07d9-4a0e-a471-1770bf0c8f11"
+    ],
+    "work_interests": [
+      "آموزش ساخت جدول در Excel",
+      "تمرین مکالمه زبان انگلیسی",
+      "دسته‌بندی اسکن‌های کتاب مجاز",
+      "تایپ جزوه دست‌نویس تاریخ",
+      "فهرست منابع معتبر آموزش زبان",
+      "مرتب‌سازی اسلایدهای از قبل نوشته‌شده",
+      "طراحی ظاهر اسلایدهای کارگاه",
+      "تهیه کتاب از کتاب‌فروشی"
+    ],
+    "bio": "علاقه به آموزش استفاده از نرم‌افزار، آموزش و رفع اشکال، اسکن و مرتب‌سازی منابع درسی. کار همراه با هماهنگی را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "6e765921-9a7b-4df1-b406-27fa4f30abd1",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "455913a9-75b3-44ab-af25-fff4224d0091",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "36d7a61c-44c3-437d-b36c-f09110a0a582",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "2f9d8f44-1800-473a-b205-9b95ae6ebfb5",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "24b932b7-0e77-44d3-a9cd-bfaca66582de",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "7a7c918d-1dc9-448f-8ee3-6c47710fce6d",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "a3f2ac6b-5a24-49d9-9696-c2c85b24f24d",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "da3ff9f1-4b71-4207-99ab-a583aea0dc66",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "1548df39-18dd-4dea-8a35-d98e3b8c970f",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "a87dba56-9919-4024-a830-081252b1fdd7",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "375ad684-4b90-4392-ac66-d50e37237b63",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      }
+    ],
+    "service_area": {
+      "city": "تهران",
+      "coordinates": [
+        35.71943,
+        51.395096
+      ],
+      "radius_km": 14,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "09:00",
+        "end_time": "18:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "09:00",
+        "end_time": "18:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 5,
+      "completed_tasks_count": 4,
+      "cancelled_tasks_count": 1,
+      "average_rating": 5.0
+    }
+  },
+  {
+    "worker_id": "W035",
+    "user_id": "U035",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "experienced",
+    "preferred_category_ids": [
+      "86731a41-99a9-44a7-9e82-2eacb15eb2a4",
+      "7466c29e-6080-4370-b57c-6b32d0865745"
+    ],
+    "work_interests": [
+      "ایستادن در صف دریافت فرم عمومی",
+      "استعلام حضوری مدارک عمومی لازم",
+      "چاپ برگه اطلاع‌رسانی",
+      "دریافت فرم عمومی ثبت‌نام",
+      "گرفتن نوبت خدمات عمومی بدون داده حساس",
+      "رساندن جعبه کتاب به مقصد",
+      "تحویل گرفتن بازی رومیزی امانی"
+    ],
+    "bio": "علاقه به ایستادن در صف، پیگیری امور عمومی، چاپ و کپی مدارک غیرحساس. کار همراه با هماهنگی را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [],
+    "service_area": {
+      "city": "کرج",
+      "coordinates": [
+        35.849708,
+        50.978354
+      ],
+      "radius_km": 14,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "15:00",
+        "end_time": "20:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "15:00",
+        "end_time": "20:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 16,
+      "completed_tasks_count": 15,
+      "cancelled_tasks_count": 1,
+      "average_rating": 4.73
+    }
+  },
+  {
+    "worker_id": "W036",
+    "user_id": "U036",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "mixed_outcomes",
+    "preferred_category_ids": [
+      "e916823f-6578-4e29-9e4e-385e800e6a7d",
+      "c03cd6fd-de99-4ec6-b2ee-f6f73f903d60"
+    ],
+    "work_interests": [
+      "برچسب‌گذاری جعبه وسایل شخصی",
+      "انتقال چند کارتن سبک بین اتاق‌ها",
+      "انتقال بسته نوشت‌افزار",
+      "کمک به مرتب کردن کارتن‌های سبک در اتاق",
+      "چیدن صندلی‌های سبک جلسه",
+      "مرتب کردن جعبه وسایل شخصی"
+    ],
+    "bio": "علاقه به بسته‌بندی وسایل، جابه‌جایی وسایل کوچک، حمل کتاب و اقلام سبک. کار همراه با هماهنگی را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "713bb241-4b61-46e3-af9c-d055ff27df41",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "d8baef3f-4eb4-4d5d-bbc0-a45baf5ee849",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      }
+    ],
+    "service_area": {
+      "city": "اصفهان",
+      "coordinates": [
+        32.652786,
+        51.668104
+      ],
+      "radius_km": 14,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "09:00",
+        "end_time": "18:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "09:00",
+        "end_time": "18:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 15,
+      "completed_tasks_count": 10,
+      "cancelled_tasks_count": 5,
+      "average_rating": 3.3
+    }
+  },
+  {
+    "worker_id": "W037",
+    "user_id": "U037",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "low_experience",
+    "preferred_category_ids": [
+      "9481a0aa-31a6-4436-912c-bd239095de33",
+      "e6c0b50d-7ad9-43b1-9b03-fe9c1b4689e7"
+    ],
+    "work_interests": [
+      "غلط‌گیری متن معرفی محصول",
+      "ساخت قالب بصری ارائه با متن آماده",
+      "تایپ فهرست عمومی اقلام",
+      "تغییر اندازه تصاویر محصول",
+      "تایپ متن یادداشت کلاس",
+      "تکمیل فهرست رنگ و اندازه محصولات",
+      "عکس گرفتن از زیورآلات مجاز"
+    ],
+    "bio": "علاقه به تایپ و ویرایش متن، طراحی پاورپوینت، ورود اطلاعات. کار همراه با هماهنگی را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "a87dba56-9919-4024-a830-081252b1fdd7",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "7129c0d3-e1b6-4c76-b23a-4cbef9aa7227",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "c094c80b-9c6e-4ec4-a39f-a2d8cc8d1670",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "c130e419-7a37-4d68-aaef-8ed079d5463c",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "cfbf3293-04af-4805-b874-71b4c96c7adf",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "1913573d-a952-4ecf-b662-66c96c388a68",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "69e844bd-2eab-4685-a2a1-44d0d3e88a9d",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "cb117c93-3e05-4792-95c8-2f1a51faffbc",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "455913a9-75b3-44ab-af25-fff4224d0091",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "f9749b2a-f425-4993-816d-5e4c3bca6bb6",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "d8523220-2f8a-4a2d-8ba2-3fd05c1a2939",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      }
+    ],
+    "service_area": {
+      "city": "تهران",
+      "coordinates": [
+        35.715655,
+        51.394015
+      ],
+      "radius_km": 14,
+      "covers_entire_city": true
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "09:00",
+        "end_time": "18:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "09:00",
+        "end_time": "18:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 2,
+      "completed_tasks_count": 2,
+      "cancelled_tasks_count": 0,
+      "average_rating": 5.0
+    }
+  },
+  {
+    "worker_id": "W038",
+    "user_id": "U038",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "experienced",
+    "preferred_category_ids": [
+      "f90dc830-cd87-47ad-8761-b72f417ff5f3",
+      "a7bdad98-37b4-4150-8d1f-a1e72687d3d8"
+    ],
+    "work_interests": [
+      "خرید شال با رنگ مشخص",
+      "خرید میوه و نان طبق فهرست",
+      "تهیه دسته گل تولد",
+      "تهیه کتاب از کتاب‌فروشی",
+      "خرید شمع و اقلام تزئینی ساده",
+      "گرفتن سفارش آماده کتاب",
+      "بستن روبان روی جعبه هدیه"
+    ],
+    "bio": "علاقه به خرید پوشاک و لوازم شخصی، خرید روزانه و سوپرمارکتی، خرید گل و هدیه. کار همراه با هماهنگی را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "d309f48e-0834-4f4c-af5a-bd64e5cff518",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      }
+    ],
+    "service_area": {
+      "city": "کرج",
+      "coordinates": [
+        35.840326,
+        50.968319
+      ],
+      "radius_km": 14,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "09:00",
+        "end_time": "18:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "09:00",
+        "end_time": "18:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 17,
+      "completed_tasks_count": 17,
+      "cancelled_tasks_count": 0,
+      "average_rating": 4.59
+    }
+  },
+  {
+    "worker_id": "W039",
+    "user_id": "U039",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "mixed_outcomes",
+    "preferred_category_ids": [
+      "b1e8bef3-eebe-478c-9ab7-80e9d9d206fb",
+      "708524fc-39be-4fc5-941f-969f83686cd2"
+    ],
+    "work_interests": [
+      "تحویل کارتن کوچک غیرحساس",
+      "رساندن کادوی تولد به گیرنده",
+      "دریافت بسته آماده فروشگاه پوشاک",
+      "گرفتن بسته خرید اینترنتی مجاز",
+      "بازگرداندن کتاب امانی",
+      "انتخاب هدیه کوچک طبق بودجه",
+      "حمل چند دفتر و پوشه سبک"
+    ],
+    "bio": "علاقه به ارسال بسته غیرحساس، تحویل هدیه، دریافت سفارش از فروشگاه. کار همراه با هماهنگی را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [],
+    "service_area": {
+      "city": "اصفهان",
+      "coordinates": [
+        32.659577,
+        51.677344
+      ],
+      "radius_km": 14,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "09:00",
+        "end_time": "18:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "09:00",
+        "end_time": "18:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 25,
+      "completed_tasks_count": 14,
+      "cancelled_tasks_count": 11,
+      "average_rating": 3.5
+    }
+  },
+  {
+    "worker_id": "W040",
+    "user_id": "U040",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "low_experience",
+    "preferred_category_ids": [
+      "fa216f5b-b29c-48cf-9c6d-d5c84879044e"
+    ],
+    "work_interests": [
+      "آماده کردن پاکت‌های دعوت ساده",
+      "بستن روبان روی جعبه هدیه",
+      "دسته‌بندی اسکن‌های کتاب مجاز"
+    ],
+    "bio": "علاقه به سایر خرده‌کارها. کار همراه با هماهنگی را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "255cab23-07e3-419f-a90f-8dca9541842e",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "d309f48e-0834-4f4c-af5a-bd64e5cff518",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      }
+    ],
+    "service_area": {
+      "city": "تهران",
+      "coordinates": [
+        35.714916,
+        51.379992
+      ],
+      "radius_km": 14,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "09:00",
+        "end_time": "18:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "09:00",
+        "end_time": "18:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 6,
+      "completed_tasks_count": 4,
+      "cancelled_tasks_count": 2,
+      "average_rating": 4.5
+    }
+  },
+  {
+    "worker_id": "W041",
+    "user_id": "U041",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "experienced",
+    "preferred_category_ids": [
+      "25d85fd5-ae54-40f6-8e26-ac10f05a133c",
+      "af2edc3e-ed88-4281-bfc7-e6e8e698a3cc"
+    ],
+    "work_interests": [
+      "بسته‌بندی محصولات شکستنی سبک",
+      "توزیع اطلاعیه عمومی در محل مجاز",
+      "ثبت مشخصات محصولات در کاتالوگ",
+      "مرتب کردن قفسه نوشت‌افزار",
+      "مرتب‌سازی موجودی اقلام تزئینی",
+      "عکس گرفتن از زیورآلات مجاز",
+      "قرار دادن کتاب‌ها در کارتن",
+      "نظافت سبک فضای کار مشترک"
+    ],
+    "bio": "علاقه به بسته‌بندی سفارش‌ها، پخش تراکت و تبلیغات محلی، ثبت اطلاعات محصولات. کار همراه با هماهنگی را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "9e250547-c9fa-407e-bbe3-7f183d939d87",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "dce35f4a-93c7-4b4f-8121-0d41e6cf5918",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "d012a7c8-cf67-4539-a0a7-57083ba4aaf4",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "f0c7d376-fcd7-4526-9643-f72d584cbaa5",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "713bb241-4b61-46e3-af9c-d055ff27df41",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "cfbf3293-04af-4805-b874-71b4c96c7adf",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "10796089-2e45-4077-9139-f1696c143fdc",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "c094c80b-9c6e-4ec4-a39f-a2d8cc8d1670",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "d7d2ecca-5a8b-46d2-b9df-c8fbef783768",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "bc7a7e3f-2205-45a5-bbca-3aff61659efe",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "a5ed3f76-fd03-4b12-bfce-38ca8efe91c9",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      }
+    ],
+    "service_area": {
+      "city": "کرج",
+      "coordinates": [
+        35.846303,
+        50.975049
+      ],
+      "radius_km": 14,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "09:00",
+        "end_time": "18:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "09:00",
+        "end_time": "18:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 19,
+      "completed_tasks_count": 18,
+      "cancelled_tasks_count": 1,
+      "average_rating": 4.78
+    }
+  },
+  {
+    "worker_id": "W042",
+    "user_id": "U042",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "mixed_outcomes",
+    "preferred_category_ids": [
+      "d764ac44-601f-4096-b655-abeadadbc88c",
+      "348ded76-2445-424b-a297-dd46359c559e"
+    ],
+    "work_interests": [
+      "آماده‌سازی بسته یادبود مهمانان",
+      "مرتب کردن بسته‌های پذیرایی آماده",
+      "گل‌آرایی ساده میز جشن",
+      "چیدمان میز پذیرایی کوچک",
+      "آماده‌کردن میز ثبت‌نام جشن",
+      "تحویل دسته گل آماده",
+      "شست‌وشوی ظروف سبک آشپزخانه"
+    ],
+    "bio": "علاقه به آماده‌سازی هدایا، بسته‌بندی اقلام پذیرایی، تزئین ساده محیط. کار همراه با هماهنگی را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "71ae5fa5-34b2-47e7-81e5-f4ec985961f2",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "a4d3c739-907c-4175-a615-a847a2d7e8b6",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "d309f48e-0834-4f4c-af5a-bd64e5cff518",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "af677ceb-88c0-4a84-8cf0-c70752f97766",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "f2a54ce8-b3eb-4421-9533-7b40d06aee22",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "92e9c5a5-e689-4dec-9a82-1091f2ece2fb",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "5b6f47bd-7810-431b-ba42-66362ade7fa2",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "97045e60-007a-44a2-b777-4c68fb589d59",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "405d6a5a-6dc3-4ba6-b367-21b44a80ed90",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "5b6008f2-03fa-4eeb-bad6-5b45fcdc15e6",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      }
+    ],
+    "service_area": {
+      "city": "اصفهان",
+      "coordinates": [
+        32.644108,
+        51.659953
+      ],
+      "radius_km": 14,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "09:00",
+        "end_time": "18:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "09:00",
+        "end_time": "18:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 23,
+      "completed_tasks_count": 18,
+      "cancelled_tasks_count": 5,
+      "average_rating": 3.67
+    }
+  },
+  {
+    "worker_id": "W043",
+    "user_id": "U043",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "low_experience",
+    "preferred_category_ids": [
+      "bb5619e9-4f14-40af-9ef8-d56a0b3c1458",
+      "2fb4e26c-d0d4-4176-8e19-d588f8cd51e7"
+    ],
+    "work_interests": [
+      "آب دادن به گلدان‌های آپارتمان",
+      "مرتب کردن گلدان‌های کوچک",
+      "تغذیه حیوان خانگی طبق برنامه مالک",
+      "قدم زدن با سگ آرام و قابل کنترل",
+      "مرتب کردن گلدان‌های حیاط",
+      "خرید گلدان هدیه برای دوست",
+      "مرتب کردن کتاب‌ها و وسایل اتاق"
+    ],
+    "bio": "علاقه به آبیاری گیاهان، رسیدگی سبک به گلدان‌ها، غذا دادن به حیوان خانگی. کار همراه با هماهنگی را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "81b16c16-96f6-4ac2-ac54-79e3dfb1b04d",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "60ffdadf-fb9b-4a73-9955-4c8701e4ec46",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "99e55870-fd17-4c12-af2f-8294ef1fbb02",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "10c5aa8d-f776-4964-8064-abea192b9fa6",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "891b088d-6f75-4063-a896-3f56d77f6bcc",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "ad7a0930-992a-4cd8-9382-cf0e32c28696",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "6540318c-61a0-4c15-bbd2-a8f56690c7ec",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "114a04f3-43ac-4bba-9cd6-7d91fe302b9b",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "7b32c7f6-0f8e-44f6-ba0b-70185398056d",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "0cc4ae00-a0c2-4f5b-81bf-a935e5246d91",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      },
+      {
+        "skill_id": "0e4a5a16-95cf-4d9b-9a3e-76916a07b885",
+        "proficiency_level": "BEGINNER",
+        "experience_years": 1
+      }
+    ],
+    "service_area": {
+      "city": "تهران",
+      "coordinates": [
+        35.712926,
+        51.384826
+      ],
+      "radius_km": 14,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "09:00",
+        "end_time": "18:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "09:00",
+        "end_time": "18:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 3,
+      "completed_tasks_count": 3,
+      "cancelled_tasks_count": 0,
+      "average_rating": 5.0
+    }
+  },
+  {
+    "worker_id": "W044",
+    "user_id": "U044",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "experienced",
+    "preferred_category_ids": [
+      "99e96854-46c5-4b12-95b4-f041e0680e10",
+      "683b77fd-819f-4fbf-8ddc-bf110d773ebf"
+    ],
+    "work_interests": [
+      "مرتب کردن ظروف کابینت",
+      "تمیزکاری سطحی خودرو بدون رانندگی",
+      "دسته‌بندی لباس‌های کمد",
+      "نظم دادن به فضای نشیمن",
+      "نظافت سبک فضای کار مشترک",
+      "چیدن محصولات سبک روی قفسه",
+      "مرتب کردن گلدان‌های حیاط"
+    ],
+    "bio": "علاقه به شست‌وشو و مرتب‌سازی ظروف، شست‌وشوی خودرو در محل، مرتب‌سازی کمد و وسایل. کار همراه با هماهنگی را ترجیح می‌دهم. ترجیح من کارهای حداکثر 120 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "dce35f4a-93c7-4b4f-8121-0d41e6cf5918",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "81b16c16-96f6-4ac2-ac54-79e3dfb1b04d",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "0e4a5a16-95cf-4d9b-9a3e-76916a07b885",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "9552adf9-ebd3-4bcc-a200-cb39fc348375",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "676f547a-bf11-491c-a7e0-92ffe7a272fe",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "e140e0da-736d-4ef5-ad43-053a0b6159a4",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "bd44bb47-2de6-44a5-9f4a-8e8dece8b346",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      }
+    ],
+    "service_area": {
+      "city": "کرج",
+      "coordinates": [
+        35.849341,
+        50.975732
+      ],
+      "radius_km": 14,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "09:00",
+        "end_time": "18:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "09:00",
+        "end_time": "18:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 15,
+      "completed_tasks_count": 14,
+      "cancelled_tasks_count": 1,
+      "average_rating": 4.5
+    }
+  },
+  {
+    "worker_id": "W045",
+    "user_id": "U045",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "mixed_outcomes",
+    "preferred_category_ids": [
+      "b5a3de9b-b53d-4367-b90c-98efe9a9aa06",
+      "9481a0aa-31a6-4436-912c-bd239095de33"
+    ],
+    "work_interests": [
+      "رفع اشکال مفاهیم پایه پایتون",
+      "اسکن صفحات جزوه شخصی",
+      "تایپ متن یادداشت کلاس",
+      "مرتب‌سازی اسلایدهای از قبل نوشته‌شده",
+      "غلط‌گیری متن معرفی محصول",
+      "ساخت قالب بصری ارائه با متن آماده"
+    ],
+    "bio": "علاقه به آموزش و رفع اشکال، اسکن و مرتب‌سازی منابع درسی، تایپ جزوه. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 180 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "455913a9-75b3-44ab-af25-fff4224d0091",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "c966aa7d-733e-4a5a-95a1-d513c58e7927",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "d425c8d5-f32c-48fd-bc77-209b4f8c5e51",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "36d7a61c-44c3-437d-b36c-f09110a0a582",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "a87dba56-9919-4024-a830-081252b1fdd7",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "c130e419-7a37-4d68-aaef-8ed079d5463c",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "3e54eddf-1993-40fa-a4bf-12fc2fc97da4",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "d8523220-2f8a-4a2d-8ba2-3fd05c1a2939",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "31b0e54e-df4b-4576-87cb-0e27662fdb8b",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "a3f2ac6b-5a24-49d9-9696-c2c85b24f24d",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "7a7c918d-1dc9-448f-8ee3-6c47710fce6d",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      },
+      {
+        "skill_id": "375ad684-4b90-4392-ac66-d50e37237b63",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 3
+      }
+    ],
+    "service_area": {
+      "city": "تهران",
+      "coordinates": [
+        35.716679,
+        51.395335
+      ],
+      "radius_km": 18,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "20:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "20:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 25,
+      "completed_tasks_count": 15,
+      "cancelled_tasks_count": 10,
+      "average_rating": 3.53
+    }
+  },
+  {
+    "worker_id": "W046",
+    "user_id": "U046",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "low_experience",
+    "preferred_category_ids": [
+      "3f2a807e-776e-43ab-b0c2-ebb5d8028354",
+      "6aa4284f-b0e2-4b8d-80ad-d41fd0d4e858"
+    ],
+    "work_interests": [
+      "پرس‌وجو درباره ساعت فعالیت مرکز عمومی",
+      "کپی جزوه با اجازه صاحب آن",
+      "جمع‌آوری نقشه و راهنمای مرکز فرهنگی",
+      "دریافت بسته پستی با اجازه مالک",
+      "ارسال بسته پوشاک معمولی"
+    ],
+    "bio": "علاقه به پیگیری امور عمومی، چاپ و کپی مدارک غیرحساس، دریافت فرم‌ها و بروشورها. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 180 دقیقه است.",
+    "skills": [],
+    "service_area": {
+      "city": "کرج",
+      "coordinates": [
+        35.836058,
+        50.981899
+      ],
+      "radius_km": 18,
+      "covers_entire_city": true
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "20:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "20:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 2,
+      "completed_tasks_count": 2,
+      "cancelled_tasks_count": 0,
+      "average_rating": 4.5
+    }
+  },
+  {
+    "worker_id": "W047",
+    "user_id": "U047",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "experienced",
+    "preferred_category_ids": [
+      "4730057b-d093-4ebf-8236-5b62b793fce8",
+      "25d85fd5-ae54-40f6-8e26-ac10f05a133c"
+    ],
+    "work_interests": [
+      "جابه‌جایی صندلی سبک",
+      "حمل چند دفتر و پوشه سبک",
+      "کمک به انتقال چند جعبه سبک",
+      "بسته‌بندی محصولات شکستنی سبک",
+      "چیدمان میز پذیرایی کوچک"
+    ],
+    "bio": "علاقه به جابه‌جایی وسایل کوچک، حمل کتاب و اقلام سبک، کمک در جابه‌جایی سبک. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 180 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "d8baef3f-4eb4-4d5d-bbc0-a45baf5ee849",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "9e250547-c9fa-407e-bbe3-7f183d939d87",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      }
+    ],
+    "service_area": {
+      "city": "اصفهان",
+      "coordinates": [
+        32.649217,
+        51.675828
+      ],
+      "radius_km": 18,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "20:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "20:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 13,
+      "completed_tasks_count": 13,
+      "cancelled_tasks_count": 0,
+      "average_rating": 4.54
+    }
+  },
+  {
+    "worker_id": "W048",
+    "user_id": "U048",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "mixed_outcomes",
+    "preferred_category_ids": [
+      "59c8d28f-2b76-454b-b60f-806d182b1711",
+      "2df77109-6f1a-403e-8d8c-a6cf86243183"
+    ],
+    "work_interests": [
+      "بازطراحی اسلاید معرفی کسب‌وکار",
+      "انتقال فهرست کالا به Excel",
+      "برش عکس مجاز برای بروشور",
+      "مرتب‌سازی اسلایدهای از قبل نوشته‌شده",
+      "تایپ جزوه دست‌نویس تاریخ"
+    ],
+    "bio": "علاقه به طراحی پاورپوینت، ورود اطلاعات، ویرایش تصاویر. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 180 دقیقه است.",
+    "skills": [
+      {
+        "skill_id": "a87dba56-9919-4024-a830-081252b1fdd7",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "5b523069-8960-4ec6-9324-ad3c9221df83",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "7129c0d3-e1b6-4c76-b23a-4cbef9aa7227",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "f9749b2a-f425-4993-816d-5e4c3bca6bb6",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "7dcec92e-066e-4a49-ab01-2e38cbc573a2",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "c6bc0243-088b-43ee-a9bd-d4e3cbad0a1f",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "92316f9f-9099-4ce2-9812-1dc64b974892",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "3e54eddf-1993-40fa-a4bf-12fc2fc97da4",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "1548df39-18dd-4dea-8a35-d98e3b8c970f",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "de69d05b-93aa-4df8-89a6-45057d0e976f",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "69e844bd-2eab-4685-a2a1-44d0d3e88a9d",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      },
+      {
+        "skill_id": "455913a9-75b3-44ab-af25-fff4224d0091",
+        "proficiency_level": "INTERMEDIATE",
+        "experience_years": 2
+      }
+    ],
+    "service_area": {
+      "city": "تهران",
+      "coordinates": [
+        35.73059,
+        51.397911
+      ],
+      "radius_km": 18,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "20:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "20:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 15,
+      "completed_tasks_count": 9,
+      "cancelled_tasks_count": 6,
+      "average_rating": 3.67
+    }
+  },
+  {
+    "worker_id": "W049",
+    "user_id": "U049",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "low_experience",
+    "preferred_category_ids": [
+      "f5b0b8d5-69bd-4b15-a162-2bde5bf70c1d",
+      "708524fc-39be-4fc5-941f-969f83686cd2"
+    ],
+    "work_interests": [
+      "خرید چند قلم خوراکی بسته‌بندی",
+      "انتخاب هدیه کوچک طبق بودجه",
+      "خرید مقوا و وسایل کاردستی",
+      "رساندن کادوی تولد به گیرنده",
+      "دریافت بسته آماده فروشگاه پوشاک"
+    ],
+    "bio": "علاقه به خرید روزانه و سوپرمارکتی، خرید گل و هدیه، خرید لوازم‌التحریر و کتاب. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 180 دقیقه است.",
+    "skills": [],
+    "service_area": {
+      "city": "کرج",
+      "coordinates": [
+        35.851198,
+        50.966854
+      ],
+      "radius_km": 18,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "20:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "20:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 4,
+      "completed_tasks_count": 4,
+      "cancelled_tasks_count": 0,
+      "average_rating": 5.0
+    }
+  },
+  {
+    "worker_id": "W050",
+    "user_id": "U050",
+    "verification_status": "APPROVED",
+    "profile_status": "ACTIVE",
+    "experience_group": "experienced",
+    "preferred_category_ids": [
+      "ff1056a8-3d71-40af-80dd-2a35e887524e",
+      "a7bdad98-37b4-4150-8d1f-a1e72687d3d8"
+    ],
+    "work_interests": [
+      "تحویل دسته گل آماده",
+      "گرفتن کالای آماده و تحویل آن",
+      "دریافت بسته پستی با اجازه مالک",
+      "تهیه شوینده و اقلام منزل",
+      "خرید گلدان هدیه برای دوست"
+    ],
+    "bio": "علاقه به تحویل هدیه، دریافت سفارش از فروشگاه، دریافت مرسوله. در هر دو شیوه همکاری انعطاف دارم. ترجیح من کارهای حداکثر 180 دقیقه است.",
+    "skills": [],
+    "service_area": {
+      "city": "اصفهان",
+      "coordinates": [
+        32.651152,
+        51.671648
+      ],
+      "radius_km": 18,
+      "covers_entire_city": false
+    },
+    "availability_timezone": "Asia/Tehran",
+    "availability": [
+      {
+        "weekday": 2,
+        "start_time": "08:00",
+        "end_time": "20:00"
+      },
+      {
+        "weekday": 3,
+        "start_time": "08:00",
+        "end_time": "20:00"
+      }
+    ],
+    "history_summary": {
+      "total_tasks": 23,
+      "completed_tasks_count": 22,
+      "cancelled_tasks_count": 1,
+      "average_rating": 4.82
+    }
+  }
+]

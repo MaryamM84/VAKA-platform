@@ -1,0 +1,113 @@
+{
+  "dataset_id": "vaka-m8-synthetic-v2",
+  "seed": 406,
+  "as_of": "2026-12-14T07:00:00+03:30",
+  "currency_code": "IRR",
+  "timezone": "Asia/Tehran",
+  "coordinate_order": [
+    "latitude",
+    "longitude"
+  ],
+  "catalog_sources": {
+    "categories": "/api/task-categories/",
+    "skills": "/api/skills/"
+  },
+  "catalog_sha256": {
+    "categories.json": "1d33394857a5348b2328adf6c196683bd54f09884f76cc7653834361ede49cd7",
+    "skills.json": "de3055940fd9b464c91b625e469ddff89f208fea40d974fc7c0e7cb55ac61107"
+  },
+  "synthetic": true,
+  "label_method": "authored persona/scenario rubric applied deterministically; not human-reviewed or independent real-world ground truth",
+  "split": {
+    "development_worker_ids": [
+      "W001",
+      "W006",
+      "W011",
+      "W016",
+      "W021",
+      "W026",
+      "W031",
+      "W036",
+      "W041",
+      "W046"
+    ],
+    "evaluation_worker_ids": [
+      "W002",
+      "W003",
+      "W004",
+      "W005",
+      "W007",
+      "W008",
+      "W009",
+      "W010",
+      "W012",
+      "W013",
+      "W014",
+      "W015",
+      "W017",
+      "W018",
+      "W019",
+      "W020",
+      "W022",
+      "W023",
+      "W024",
+      "W025",
+      "W027",
+      "W028",
+      "W029",
+      "W030",
+      "W032",
+      "W033",
+      "W034",
+      "W035",
+      "W037",
+      "W038",
+      "W039",
+      "W040",
+      "W042",
+      "W043",
+      "W044",
+      "W045",
+      "W047",
+      "W048",
+      "W049",
+      "W050"
+    ]
+  },
+  "counts": {
+    "workers": 50,
+    "tasks": 330,
+    "history_records": 855,
+    "completed_history": 754,
+    "cancelled_history": 101,
+    "pairs": 16500,
+    "relevant": 455,
+    "eligible_non_relevant": 4651,
+    "ineligible": 11394,
+    "workers_with_at_least_5_relevant": 43,
+    "workers_with_zero_relevant": 0,
+    "experience_groups": {
+      "cold_start": 10,
+      "low_experience": 10,
+      "experienced": 15,
+      "high_experience": 10,
+      "mixed_outcomes": 5
+    },
+    "task_category_coverage": 51,
+    "worker_skill_id_coverage": 82,
+    "tasks_with_required_skills": 142,
+    "task_status_counts": {
+      "OPEN": 326,
+      "ASSIGNED": 2,
+      "CANCELLED": 2
+    },
+    "exclusion_reasons": {
+      "out_of_area": 10672,
+      "not_open": 300,
+      "expired_proposal": 100,
+      "missing_location": 100,
+      "own_task": 2,
+      "unavailable": 220
+    }
+  }
+}

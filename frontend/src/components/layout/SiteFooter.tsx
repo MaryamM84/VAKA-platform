@@ -81,7 +81,6 @@ export default function SiteFooter() {
           </nav>
         </div>
       </div>
-      <div className={styles.reflection} aria-hidden="true" />
     </footer>
   );
 }

@@ -255,10 +255,6 @@
   outline-offset: 3px;
 }
 
-.reflection {
-  display: none;
-}
-
 @keyframes vaka-footer-rise-in {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
@@ -453,12 +449,6 @@
   .links .unavailable::before {
     margin-inline-start: -.12em;
     border-width: 0 0 max(1px, .125cqw) max(1px, .125cqw);
-  }
-
-  .reflection {
-    display: block;
-    aspect-ratio: 2134 / 91;
-    background: url("/images/site-footer/reflection-wide.webp") no-repeat center / 100% 100%;
   }
 }
 

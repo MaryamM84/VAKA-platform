@@ -2,7 +2,7 @@
 
 VAKA is a two-sided services platform where employers create tasks and executors discover tasks and submit bids. This directory documents **what exists in the application** separately from features that appear only in the proposed database diagrams.
 
-> **Documentation baseline:** Backend snapshot and generated OpenAPI schema supplied in November 2026, plus the team's architecture and implementation notes. Verify the current branch before treating a feature as deployed. These documents are intended for review in a dedicated documentation PR.
+> **Documentation baseline:** Sprint 4 source on `main` at `e5c4b58` (10 December 2026), including PR #97, plus earlier documented design notes. Verify the final branch and environment before treating a feature as deployed.
 
 ## Documentation index
 
@@ -13,7 +13,12 @@ VAKA is a two-sided services platform where employers create tasks and executors
 | [DATABASE.md](DATABASE.md) | Implemented models, relationships, migrations, location storage, and ERD status |
 | [BUSINESS_RULES.md](BUSINESS_RULES.md) | Current authorization and task/bid rules; proposed rules kept separate |
 | [TESTING.md](TESTING.md) | Local checks, test commands, test data, and PR verification |
-| [AI_USAGE.md](AI_USAGE.md) | AI-assistance disclosure template, review responsibilities, and safeguards |
+| [strategy-pattern.md](strategy-pattern.md) | Escrow arbitration strategy design |
+| [dispute-settlement-api.md](dispute-settlement-api.md) | Delivery, receipts and disputes API |
+| [staging-deployment.md](staging-deployment.md) | CI and staging verification status |
+| [Sprint 4 technical evidence](evidence/sprint-4/README.md) | Test report, API export and evidence index |
+
+The earlier `AI_USAGE.md` index entry pointed to a file not present in the reviewed baseline; restore the link if that document is added.
 
 ## Repository layout
 
@@ -64,7 +69,7 @@ Do not commit `.env`, `.env.local`, passwords, access tokens, private verificati
 3. A permitted viewer retrieves eligible tasks with `GET /api/discovery/tasks/`.
 4. An approved executor can submit a bid via `POST /api/offers/bids/`.
 
-**Important:** Publishing is currently performed by the employer, not an admin reviewer. Discovery excludes the caller's own tasks and tasks that fail visibility/expiry conditions. Publication is a state change in the main database, not a transfer to a separate discovery database.
+**Important:** Publishing is currently performed by the employer, not an admin reviewer. Public discovery filters by task visibility/expiry conditions; it does not identify the caller or exclude their own tasks. Bid submission remains separately authorized. Publication is a state change in the main database, not a transfer to a separate discovery database.
 
 ## Development workflow
 
@@ -75,3 +80,7 @@ Do not commit `.env`, `.env.local`, passwords, access tokens, private verificati
 - Keep descriptions in this folder aligned with **the latest source code and generated OpenAPI schema**.
 
 Existing source notes in the supplied archive — `architecture/Technology-Stack.md`, `architecture/erd/`, `setup/backend-setup.md`, `frontend/task-creation-wizard.md`, and `strategy.md` — remain useful supporting documents and should not be deleted without review. Some describe intended future architecture rather than the present implementation.
+
+## Sprint 4 workflow
+
+After verified assignment/funding, the executor starts the task, reports progress and submits delivery. The employer can approve and settle it or an eligible task party can open a dispute. The ARBITER reviews and rules using one of three settlement strategies, then closes the case. See [API.md](API.md), [BUSINESS_RULES.md](BUSINESS_RULES.md) and [Sprint 4 evidence](evidence/sprint-4/README.md).

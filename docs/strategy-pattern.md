@@ -72,3 +72,24 @@ Financial services lock rows in a consistent order:
 5. Wallet rows ordered by wallet ID
 
 Wallet and ledger writes, settlement record creation, state transitions and idempotency response completion occur in one database transaction. Any failure rolls the entire operation back.
+
+## Sprint 4 — Strategy selection and verification
+
+`SettlementStrategy` defines the common `calculate` contract. `get_settlement_strategy(code)` selects the concrete class from `STRATEGIES`. Each returns a frozen `SettlementAllocation`; its post-init validation rejects nonpositive held totals, negative allocations or sums that do not reconcile. Partial strategy additionally rejects missing, noninteger, boolean or nonpositive split amounts. Full strategies reject client amounts. The context converts strategy errors into financial conflicts; the allocation itself does not mutate models.
+
+```mermaid
+classDiagram
+    class SettlementStrategy {
+        +calculate(held_amount, release_amount, refund_amount)
+    }
+    class FullReleaseStrategy
+    class FullRefundStrategy
+    class PartialSettlementStrategy
+    class SettlementAllocation
+    SettlementStrategy <|-- FullReleaseStrategy
+    SettlementStrategy <|-- FullRefundStrategy
+    SettlementStrategy <|-- PartialSettlementStrategy
+    SettlementStrategy ..> SettlementAllocation : returns
+```
+
+Example: 50,000,000 IRR remains after prior approved claims. Full release is 50,000,000/0, full refund is 0/50,000,000, partial is 30,000,000/20,000,000. These are mutually exclusive outcomes on separate cases. A decision is accepted only from an active ARBITER in `UNDER_REVIEW`, using an idempotency key. Verify strategy selection, allocation, immutable settlement, paired ledger movement, recorded history and final states in `backend/tests/test_dispute_settlement.py`. See [Sprint 4 test report](evidence/sprint-4/test-report.md) for historical CI evidence.

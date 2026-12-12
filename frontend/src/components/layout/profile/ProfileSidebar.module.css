@@ -16,6 +16,14 @@
   box-shadow: 0 4px 18px rgb(24 37 34 / 3%);
 }
 
+.disputeCard {
+  border-color: #e3efea;
+  background: radial-gradient(ellipse at 100% 0%, #e1f7f3, transparent 53%), linear-gradient(145deg, #fff 65%, #fff8f0);
+  box-shadow: none;
+}
+
+.disputeCard .navigation { margin-top: 40px; }
+
 
 /* Profile image */
 

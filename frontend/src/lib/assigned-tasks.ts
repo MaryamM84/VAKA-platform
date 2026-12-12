@@ -13,6 +13,7 @@ interface ExecutorTaskCard {
 
 interface ExecutorTaskDetail extends ExecutorTaskCard {
   delivery_criteria: string;
+  item_cost_cap_amount?: number | null;
   required_skills?: { skill_id: string; skill_name: string }[];
   employer: { user_id: string; full_name: string; avatar_type: string | null; avatar_id: string | null; avatar_url: string | null; completed_tasks_count: number; average_rating: number | null };
   locations: TaskArea[];
@@ -37,6 +38,7 @@ interface StartResponse { task_id: string; status: string; version: number }
 export interface AssignedTask {
   task_id: string; title: string; description: string; delivery_criteria: string;
   category: string; status: string; wage: number; currency: string;
+  purchase_budget?: number | null;
   duration_minutes: number; deadline_at: string | null; started_at: string | null;
   assigned_at: string | null; secured_amount: number | null; net_worker_amount: number | null;
   requirements: { title: string; description: string }[];
@@ -65,6 +67,7 @@ function mapTask(task: ExecutorTaskCard, detail?: ExecutorTaskDetail): AssignedT
     task_id: task.task_id, title: task.title, description: task.description,
     delivery_criteria: detail?.delivery_criteria ?? "", category: task.category_name,
     status: task.status, wage: task.agreed_wage_amount, currency: task.currency_code,
+    purchase_budget: detail?.item_cost_cap_amount,
     duration_minutes: task.proposed_duration_minutes, deadline_at: task.due_at ?? task.execution_window_end_at ?? null,
     assigned_at: task.assigned_at ?? null, secured_amount: task.secured_amount ?? null,
     net_worker_amount: task.net_worker_amount ?? null,

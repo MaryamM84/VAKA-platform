@@ -12,6 +12,7 @@ const { buildTaskCreatePayload } = exports;
 
 const form = {
   categoryId: "category",
+  requiredSkills: [],
   title: "Repair",
   description: "Repair the tap",
   deliveryCriteria: "The tap no longer leaks",
@@ -20,9 +21,9 @@ const form = {
   goodsPurchaseRequired: "true",
   itemCostCapAmount: "١٠٠٬٠٠٠",
   invoiceRequired: "true",
-  executionStartTime: "2026-12-10T12:00:00Z",
-  executionWindowEndAt: "2026-12-10T13:00:00Z",
-  proposalDeadlineAt: "2026-12-10T11:00:00Z",
+  executionStartTime: "2026-12-10T12:00",
+  executionWindowEndAt: "2026-12-10T13:00",
+  proposalDeadlineAt: "2026-12-10T11:00",
 };
 
 test("sends the wage and purchase cap in rials while leaving duration in minutes", () => {

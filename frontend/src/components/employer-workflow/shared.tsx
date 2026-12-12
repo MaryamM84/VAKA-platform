@@ -76,7 +76,7 @@ export function Worker({id, name, avatarId, avatarUrl, bio, verified, rating, co
   return <><div className={styles.person}>{avatar}<div><h3>{name || "مجری"}</h3>{verified && <span className={styles.badge}>احراز هویت شده</span>}</div></div><p className={styles.muted}>{ratingText ?? "امتیاز ثبت نشده"}{completed != null && ` | ${number(Number(completed))} کار تکمیل شده`}</p>{bio && <p className={styles.muted}>{bio}</p>}<Link className="vaka-secondary-button" href={profileLink}>مشاهده پروفایل مجری</Link></>;
 }
 
-export function WorkflowIcon({name}: {name: "timer" | "check" | "play" | "report" | "wallet" | "phone" | "lock" | "receipt" | "user"}) {
+export function WorkflowIcon({name}: {name: "timer" | "check" | "play" | "report" | "wallet" | "phone" | "lock" | "receipt" | "user" | "image" | "upload" | "arrow" | "chat" | "close" | "shield" | "clip"}) {
   const paths: Record<typeof name, ReactNode> = {
     timer: <><circle cx="12" cy="14" r="8"/><path d="M9 2h6M12 6V2m0 8v4m6-7 2-2"/></>,
     check: <path d="m5 12 4 4L19 6"/>, play: <path d="m9 5 11 7-11 7Z"/>,
@@ -86,6 +86,13 @@ export function WorkflowIcon({name}: {name: "timer" | "check" | "play" | "report
     lock: <><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></>,
     receipt: <><path d="M5 3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2-3 2zM8 9h8m-8 4h8m-8 4h5"/></>,
     user: <><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2z"/></>,
+    image: <><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></>,
+    upload: <><path d="M8 17H6a4 4 0 1 1 1-7.9 5 5 0 0 1 9.5 0A4 4 0 1 1 18 17h-2M12 12v8m-3-5 3-3 3 3"/></>,
+    arrow: <path d="M20 12H4m6-6-6 6 6 6"/>,
+    chat: <><path d="M4 5h16v11H9l-5 4zM8 9h8m-8 3h6"/></>,
+    close: <path d="m6 6 12 12M18 6 6 18"/>,
+    shield: <><path d="M12 3 4 6v5c0 5 3.2 8.3 8 10 4.8-1.7 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></>,
+    clip: <path d="M8 12v5a4 4 0 0 0 8 0V6a3 3 0 0 0-6 0v10a1 1 0 0 0 2 0V8"/>,
   };
   return <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }

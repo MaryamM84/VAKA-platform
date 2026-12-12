@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, use, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import ProfileSidebar from "@/components/layout/profile/ProfileSidebar";
 import { addPrivateDetails, getAssignedTask, getPrivateDetails, reportProgress, startTask, type AssignedTask } from "@/lib/assigned-tasks";
 import TaskLocations from "../TaskMap";
@@ -113,6 +114,10 @@ function TaskDetails({ taskId }: { taskId: string }) {
                   <TaskLocations locations={task.locations}/>
                 </section>}
                 <ExpenseRequestCard taskId={task.task_id} canRequest={task.escrow_status === "FUNDED" && task.currency === "IRR"}/>
+                {["IN_PROGRESS", "SUBMITTED", "APPROVED", "DISPUTED", "COMPLETED"].includes(task.status) && <section className={styles.card}>
+                  <div className={styles.sectionTitle}><TaskIcon name="checklist"/><h2>گزارش پایان کار</h2></div>
+                  <Link className="vaka-primary-button" href={`/user/tasks/${encodeURIComponent(taskId)}/completion`}>{active ? "ثبت نتیجه و تحویل نهایی" : "مشاهده نتیجه تحویل"}</Link>
+                </section>}
                 <section className={`${styles.card} ${styles.requirements}`}>
                   <div className={styles.sectionTitle}><TaskIcon name={active ? "checklist" : "list"}/><h2>توضیحات و الزامات {active ? "تحویل کار" : "کار"}</h2>{active && task.requirements.length > 0 && <small>{taskNumber(task.requirements.length)} گام کلیدی تعریف شده</small>}</div>
                   <p className={styles.description}>{task.description}</p>

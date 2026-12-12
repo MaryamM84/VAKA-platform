@@ -21,10 +21,10 @@
 
 .scene {
   --art-height: 66.6cqw;
+  --art-bleed: 2cqw;
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-radius: clamp(18px, 2cqw, 42px);
   background: radial-gradient(ellipse at 32% 24%, #fffaf4, transparent 70%), var(--cream);
 }
 
@@ -37,15 +37,15 @@
 }
 
 .scene::before {
-  inset: 0 0 auto;
-  block-size: var(--art-height);
+  inset: calc(-1 * var(--art-bleed)) calc(-1 * var(--art-bleed)) auto;
+  block-size: calc(var(--art-height) + var(--art-bleed));
   background: url("/images/site-footer/scene-mobile.webp") no-repeat center top / cover;
   mask-image: linear-gradient(#000 77%, transparent);
 }
 
 .scene::after {
-  inset: auto 0 0;
-  block-size: clamp(62px, 11cqw, 118px);
+  inset: auto calc(-1 * var(--art-bleed)) calc(-1 * var(--art-bleed));
+  block-size: calc(clamp(62px, 11cqw, 118px) + var(--art-bleed));
   background: url("/images/site-footer/reflection-mobile.webp") no-repeat center bottom / cover;
   mask-image: linear-gradient(transparent, #000 60%);
 }
@@ -326,8 +326,8 @@
   }
 
   .scene::before {
-    inset-inline: auto 0;
-    inline-size: min(63cqw, 662px);
+    inset-inline: auto calc(-1 * var(--art-bleed));
+    inline-size: calc(min(63cqw, 662px) + var(--art-bleed));
     background-position: left top;
     mask-image: linear-gradient(to right, #000 83%, transparent),
       linear-gradient(#000 82%, transparent);
@@ -354,7 +354,8 @@
 @container vaka-site-footer (min-width: 70rem) {
   .scene {
     aspect-ratio: 2134 / 646;
-    background: var(--cream) url("/images/site-footer/scene-wide.webp") no-repeat center / 100% 100%;
+    /* Crop the rounded corners embedded in the artwork. */
+    background: var(--cream) url("/images/site-footer/scene-wide.webp") no-repeat center / 102% 106%;
   }
 
   .scene::before,

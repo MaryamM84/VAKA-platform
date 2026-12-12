@@ -14,6 +14,8 @@ export interface MyProfile {
   avatar_url?: string | null;
   bio: string | null;
   verification_status: string;
+  average_rating?: number | null;
+  completed_tasks_count?: number | null;
   created_at: string;
   updated_at: string;
 }

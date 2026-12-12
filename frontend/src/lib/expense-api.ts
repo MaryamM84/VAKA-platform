@@ -1,4 +1,4 @@
-import { apiBlob, apiRequest } from "@/lib/task-api";
+import { apiBlob, apiRequest, readAllPages } from "@/lib/task-api";
 
 export interface ExpenseClaim {
   claim_id: string;
@@ -22,23 +22,11 @@ export interface ExpenseClaim {
 const base = (taskId: string) =>
   `/api/tasks/${encodeURIComponent(taskId)}/expense-claims/`;
 
-export async function getExpenseClaims(
+export function getExpenseClaims(
   taskId: string,
   signal?: AbortSignal
 ): Promise<ExpenseClaim[]> {
-  const response = await apiRequest<
-    ExpenseClaim[] | {
-      count: number;
-      next: string | null;
-      previous: string | null;
-      results: ExpenseClaim[];
-    }
-  >(base(taskId), { signal });
-
-  if (Array.isArray(response)) return response;
-  if (Array.isArray(response?.results)) return response.results;
-
-  throw new Error("ساختار پاسخ درخواست‌های هزینه معتبر نیست.");
+  return readAllPages<ExpenseClaim>(base(taskId), signal);
 }
 
 export function createExpenseClaim(
@@ -70,7 +58,7 @@ export function decideExpenseClaim(
       method: "POST",
       ...(decision === "reject"
         ? { body: JSON.stringify({ reason }) }
-        : {}),
+        : { headers: { "Idempotency-Key": `expense-approval-${claimId}` } }),
     }
   );
 }
@@ -85,4 +73,21 @@ export function getExpenseReceipt(
     `${base(taskId)}${encodeURIComponent(claimId)}/receipts/${encodeURIComponent(receiptId)}/`,
     { signal }
   );
+}
+
+export async function assertNewExpenseReceipts(taskId: string, files: File[]) {
+  const claims = await getExpenseClaims(taskId);
+  const uploads = await Promise.all(files.map(async file => new Uint8Array(await file.arrayBuffer())));
+  for (const claim of claims) {
+    if (claim.status === "REJECTED") continue;
+    for (const receipt of claim.receipts) {
+      const candidates = uploads.filter(upload => upload.byteLength === receipt.size_bytes);
+      if (!candidates.length) continue;
+      const blob = await getExpenseReceipt(taskId, claim.claim_id, receipt.receipt_id);
+      const previous = new Uint8Array(await blob.arrayBuffer());
+      if (candidates.some(upload => upload.length === previous.length && upload.every((byte, index) => byte === previous[index]))) {
+        throw new Error(claim.status === "APPROVED" ? "این فاکتور قبلاً بازپرداخت شده است." : "این فاکتور قبلاً برای بررسی ثبت شده است.");
+      }
+    }
+  }
 }

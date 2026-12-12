@@ -101,9 +101,9 @@ function isCurrentMenuItem(pathname: string, href: string) {
   return pathname === href || (href !== "/profile" && pathname.startsWith(`${href}/`));
 }
 
-function MenuGroup({ label, icon, items, pathname }: { label: string; icon: string; items: MenuItem[]; pathname: string }) {
+function MenuGroup({ label, icon, items, pathname, initiallyExpanded = false }: { label: string; icon: string; items: MenuItem[]; pathname: string; initiallyExpanded?: boolean }) {
   const submenuId = useId();
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(initiallyExpanded);
   const active = items.some(({ href }) => isCurrentMenuItem(pathname, href));
 
   return (
@@ -167,7 +167,7 @@ function isVerified(status?: string) {
   );
 }
 
-function ProfileSidebarContent() {
+function ProfileSidebarContent({ dispute }: { dispute: boolean }) {
   const pathname = usePathname();
 
   const [profile, setProfile] = useState<MyProfile | null>(null);
@@ -288,7 +288,7 @@ function ProfileSidebarContent() {
 
   return (
     <aside className={styles.sidebar}>
-      <div className={styles.profileCard}>
+      <div className={`${styles.profileCard} ${dispute ? styles.disputeCard : ""}`}>
         {/* Profile Avatar */}
         <button
           type="button"
@@ -297,6 +297,8 @@ function ProfileSidebarContent() {
           aria-label="تغییر تصویر پروفایل"
           title="تغییر تصویر پروفایل"
         >
+          {/* Uploaded avatars use a backend-provided URL. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={currentAvatar} alt="تصویر پروفایل" width={112} height={112} className={styles.avatar} />
 
           <span className={styles.avatarBadge} aria-hidden="true">
@@ -325,6 +327,7 @@ function ProfileSidebarContent() {
         {/* وضعیت احراز هویت */}
         {!profileLoading && (
           <div className={styles.roleBadges}>
+            {dispute && isApprovedExecutor && <span className={styles.primaryBadge}>مجری فعال</span>}
             <span
               className={
                 verified
@@ -336,6 +339,11 @@ function ProfileSidebarContent() {
             </span>
           </div>
         )}
+        {dispute && !profileLoading && verified && <div className={styles.stats}>
+          <div className={styles.stat}><strong className={styles.rating}>{profile?.average_rating != null ? `★ ${profile.average_rating.toLocaleString("fa-IR")}` : "—"}</strong><span>امتیاز کاربران</span></div>
+          <span className={styles.statDivider} aria-hidden="true"/>
+          <div className={styles.stat}><strong>{profile?.completed_tasks_count != null ? `${profile.completed_tasks_count.toLocaleString("fa-IR")} تسک` : "—"}</strong><span>انجام موفق</span></div>
+        </div>}
 
         {/* Navigation */}
         <nav
@@ -362,7 +370,11 @@ function ProfileSidebarContent() {
               </Link>
             );
           })}
-          <MenuGroup label="مدیریت کارها" icon="clipboard-list" items={taskMenuItems} pathname={pathname} />
+          <MenuGroup label="مدیریت کارها" icon="clipboard-list" items={dispute ? [
+            taskMenuItems[0],
+            { label: "شکایت‌ها", href: pathname, icon: "clipboard-check" },
+            taskMenuItems[1],
+          ] : taskMenuItems} pathname={pathname} initiallyExpanded={dispute} />
           <MenuGroup label="مدیریت پیشنهادها" icon="messages-square" items={offerMenuItems} pathname={pathname} />
         </nav>
       </div>
@@ -471,10 +483,10 @@ function ProfileSidebarContent() {
   );
 }
 
-export default function ProfileSidebar() {
+export default function ProfileSidebar({ dispute = false }: { dispute?: boolean }) {
   return (
     <Suspense fallback={null}>
-      <ProfileSidebarContent />
+      <ProfileSidebarContent dispute={dispute}/>
     </Suspense>
   );
 }

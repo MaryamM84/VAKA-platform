@@ -58,6 +58,14 @@ class AvalAIAdapter(AIAdapter):
             max_retries=0,
         )
 
+    def analyze_price(self, task):
+        from .price_analysis import request_price_analysis
+
+        try:
+            return request_price_analysis(self.client, self.model, task)
+        except OpenAIError:
+            raise AIAdapterError("AvalAI price analysis is unavailable.") from None
+
     def analyze_task(
         self,
         task: TaskAnalysisInput,

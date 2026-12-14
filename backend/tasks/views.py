@@ -48,7 +48,12 @@ from .task_management import (
 )
 from .services import publish_task
 
+from ai.services.task_consistency import TaskConsistencyService
 
+from .ai_serializers import (
+    TaskCreateResponseSerializer,
+    TaskPublishResponseSerializer,
+)
 # ============================================================
 # 1. TASK LIST AND CREATE
 # ============================================================
@@ -67,18 +72,21 @@ from .services import publish_task
     post=extend_schema(
         operation_id="tasks_create",
         tags=["Tasks"],
-        summary="Create and publish a task",
+        summary="Create a task draft with AI consistency analysis",
         description=(
-            "Creates a task and immediately publishes it in OPEN status. "
-            "The employer and initial status are assigned by the server "
-            "and cannot be supplied by the client."
+            "Creates an employer-owned task in DRAFT status. "
+            "Returns advisory AI consistency analysis of the "
+            "title, description, and estimated duration. "
+            "AI service failure does not prevent task creation."
         ),
         request=TaskCreateSerializer,
         responses={
-            201: TaskCreateSerializer,
+            201: TaskCreateResponseSerializer,
         },
     ),
 )
+
+
 class TaskListCreateView(ListCreateAPIView):
     """
     GET: List tasks belonging to the current employer.
@@ -114,6 +122,42 @@ class TaskListCreateView(ListCreateAPIView):
     def perform_create(self, serializer):
         serializer.save(
             employer_user=self.request.user
+        )
+    
+    def create(self, request, *args, **kwargs):
+        """Create a task draft and attach advisory AI analysis."""
+
+        serializer = self.get_serializer(data=request.data)
+
+        serializer.is_valid(raise_exception=True)
+
+        self.perform_create(serializer)
+
+        task = serializer.instance
+
+        outcome = TaskConsistencyService().analyze(
+            title=task.title,
+            description=task.description,
+            estimated_duration_minutes=(
+                task.estimated_duration_minutes
+            ),
+        )
+
+        response_serializer = TaskCreateResponseSerializer(
+            task,
+            context={
+                **self.get_serializer_context(),
+                "ai_consistency": outcome.to_dict(),
+            },
+        )
+
+        data = response_serializer.data
+        headers = self.get_success_headers(data)
+
+        return Response(
+            data,
+            status=status.HTTP_201_CREATED,
+            headers=headers,
         )
 
 
@@ -170,10 +214,8 @@ class TaskPublishView(GenericAPIView):
             .prefetch_related("required_skills__skill", "locations")
         )
 
+    
     def post(self, request, *args, **kwargs):
-
-        # Retrieve the task using an owner-restricted queryset.
-        # Another employer's task returns 404.
         task = self.get_object()
 
         try:
@@ -183,18 +225,29 @@ class TaskPublishView(GenericAPIView):
             )
 
         except Task.DoesNotExist:
-            # Handles a possible concurrent deletion.
             raise NotFound("Task not found.")
 
-        # Return the complete updated task.
-        serializer = self.get_serializer(
-            published_task
+        outcome = TaskConsistencyService().analyze(
+            title=published_task.title,
+            description=published_task.description,
+            estimated_duration_minutes=(
+                published_task.estimated_duration_minutes
+            ),
+        )
+
+        serializer = TaskPublishResponseSerializer(
+            published_task,
+            context={
+                **self.get_serializer_context(),
+                "ai_consistency": outcome.to_dict(),
+            },
         )
 
         return Response(
             serializer.data,
             status=status.HTTP_200_OK,
         )
+
 
 
 # ============================================================

@@ -6,11 +6,14 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   devIndicators: { position: "bottom-right" },
   redirects() {
-    return ["%20", "%C2%A0"].map((space) => ({
-      source: `/profile/skills${space}`,
-      destination: "/profile/skills",
-      permanent: false,
-    }));
+    return [
+      { source: "/signup", destination: "/register", permanent: false },
+      ...["%20", "%C2%A0"].map((space) => ({
+        source: `/profile/skills${space}`,
+        destination: "/profile/skills",
+        permanent: false,
+      })),
+    ];
   },
   turbopack: {
     rules: {

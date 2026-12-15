@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import "./globals.css";
 import { AdminAccessProvider } from "@/components/admin/AdminAccess";
+import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeaderGate from "@/components/layout/SiteHeaderGate";
 
 export const metadata: Metadata = {
@@ -22,6 +23,9 @@ export default function RootLayout({
             <SiteHeaderGate />
           </Suspense>
           {children}
+          <Suspense fallback={null}>
+            <SiteFooter />
+          </Suspense>
         </AdminAccessProvider>
       </body>
     </html>

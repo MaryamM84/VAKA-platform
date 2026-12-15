@@ -294,3 +294,34 @@ LOGGING = {
     },
 }
 
+
+# ============================================================
+# AI CONFIGURATION
+# ============================================================
+
+VAKA_AI_PROVIDER = os.getenv(
+    "VAKA_AI_PROVIDER", "disabled"
+).strip().lower()
+
+AVALAI_API_KEY = os.getenv(
+    "AVALAI_API_KEY", ""
+)
+
+AVALAI_BASE_URL = os.getenv(
+    "AVALAI_BASE_URL",
+    "https://api.avalai.ir/v1"
+)
+
+AVALAI_MODEL = os.getenv(
+    "AVALAI_MODEL", "gpt-5.4-mini"
+)
+
+AVALAI_EMBEDDING_MODEL = os.getenv(
+    "AVALAI_EMBEDDING_MODEL",
+    "text-embedding-3-small"
+)
+
+AVALAI_TIMEOUT_SECONDS = os.getenv(
+    "AVALAI_TIMEOUT_SECONDS", "8"
+)
+

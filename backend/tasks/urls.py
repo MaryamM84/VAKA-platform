@@ -2,6 +2,8 @@
 
 from django.urls import path
 
+from .ai_preview import TaskConsistencyPreviewView
+
 from .category_management import CategoryManageListCreateView, CategoryManageDetailView
 from execution.views import TaskExecutionStartView
 
@@ -34,6 +36,12 @@ urlpatterns = [
          ExpenseClaimRejectView.as_view(), name="expense-claim-reject"),
     path("tasks/<uuid:task_id>/expense-claims/<uuid:claim_id>/receipts/<uuid:receipt_id>/",
          ExpenseReceiptDownloadView.as_view(), name="expense-claim-receipt"),
+    # Advisory AI preview; does not create or update tasks.
+    path(
+        "tasks/ai-consistency/",
+        TaskConsistencyPreviewView.as_view(),
+        name="task-ai-consistency-preview",
+    ),
     # Existing employer endpoints: preserve their behavior and names.
     path("tasks/", TaskListCreateView.as_view(), name="task-list-create"),
     path(

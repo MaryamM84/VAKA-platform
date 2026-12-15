@@ -888,47 +888,47 @@ class AuthenticationAPITests(APITestCase):
             status.HTTP_401_UNAUTHORIZED,
         )
 
-def test_openapi_schema_contains_authentication_endpoints(self):
-    response = self.client.get(
-        "/api/schema/",
-        HTTP_ACCEPT="application/vnd.oai.openapi+json",
-    )
+    def test_openapi_schema_contains_authentication_endpoints(self):
+        response = self.client.get(
+            "/api/schema/",
+            HTTP_ACCEPT="application/vnd.oai.openapi+json",
+        )
 
-    self.assertEqual(
-        response.status_code,
-        status.HTTP_200_OK,
-        response.content[:500],
-    )
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+            response.content[:500],
+        )
 
-    schema = response.data
+        schema = response.data
 
-    self.assertIsInstance(schema, dict)
-    self.assertIn("paths", schema)
+        self.assertIsInstance(schema, dict)
+        self.assertIn("paths", schema)
 
-    schema_paths = schema["paths"]
+        schema_paths = schema["paths"]
 
-    expected_paths = (
-        "/api/auth/register/",
-        "/api/auth/register/verify-otp/",
-        "/api/auth/login/password/",
-        "/api/auth/login/otp/send/",
-        "/api/auth/login/otp/verify/",
-        "/api/auth/otp/resend/",
-        "/api/auth/token/refresh/",
-        "/api/auth/token/verify/",
-    )
+        expected_paths = (
+            "/api/auth/register/",
+            "/api/auth/register/verify-otp/",
+            "/api/auth/login/password/",
+            "/api/auth/login/otp/send/",
+            "/api/auth/login/otp/verify/",
+            "/api/auth/otp/resend/",
+            "/api/auth/token/refresh/",
+            "/api/auth/token/verify/",
+        )
 
-    for path in expected_paths:
-        with self.subTest(path=path):
-            self.assertIn(path, schema_paths)
+        for path in expected_paths:
+            with self.subTest(path=path):
+                self.assertIn(path, schema_paths)
 
 
 THROTTLED_RATES = {
-    "register": "1/hour",
-    "otp_send": "1/hour",
-    "otp_verify": "1/hour",
-    "login_password": "1/hour",
-}
+        "register": "1/hour",
+        "otp_send": "1/hour",
+        "otp_verify": "1/hour",
+        "login_password": "1/hour",
+    }
 
 
 @patch.object(ScopedRateThrottle, "THROTTLE_RATES", THROTTLED_RATES)

@@ -303,6 +303,30 @@ VAKA_AI_PROVIDER = os.getenv(
     "VAKA_AI_PROVIDER", "disabled"
 ).strip().lower()
 
+# M8 recommendations: separate source and explicit live-text opt-in.
+VAKA_RECOMMENDER_DATA_SOURCE = os.getenv(
+    "VAKA_RECOMMENDER_DATA_SOURCE", "disabled"
+).strip().lower()
+VAKA_RECOMMENDER_ALLOW_LIVE_AI = os.getenv(
+    "VAKA_RECOMMENDER_ALLOW_LIVE_AI", "false"
+).strip().lower() == "true"
+
+# Dedicated PostgreSQL-backed synthetic embedding cache; existing default
+# cache/throttles are unchanged. Provision explicitly with createcachetable.
+VAKA_RECOMMENDER_PERSIST_CACHE = os.getenv(
+    "VAKA_RECOMMENDER_PERSIST_CACHE", "false"
+).strip().lower() == "true"
+if VAKA_RECOMMENDER_PERSIST_CACHE:
+    CACHES = dict(globals().get("CACHES", {
+        "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"},
+    }))
+    CACHES["m8_embeddings"] = {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "m8_embedding_cache",
+        "TIMEOUT": 86400,
+        "OPTIONS": {"MAX_ENTRIES": 4096, "CULL_FREQUENCY": 3},
+    }
+
 AVALAI_API_KEY = os.getenv(
     "AVALAI_API_KEY", ""
 )

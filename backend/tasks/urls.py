@@ -3,6 +3,7 @@
 from django.urls import path
 
 from .ai_preview import TaskConsistencyPreviewView
+from .ai_recommendations import TaskRecommendationView
 from .ai_pricing import PriceSuggestionView
 
 from .category_management import CategoryManageListCreateView, CategoryManageDetailView
@@ -28,6 +29,7 @@ from payments.expense_views import (
 
 
 urlpatterns = [
+    path("discovery/recommendations/", TaskRecommendationView.as_view(), name="task-recommendations"),
     # Expense claims: employer and accepted executor share a task-scoped resource.
     path("tasks/<uuid:task_id>/expense-claims/",
          ExpenseClaimListCreateView.as_view(), name="expense-claim-list-create"),

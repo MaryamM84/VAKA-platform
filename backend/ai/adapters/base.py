@@ -1,6 +1,10 @@
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .price_analysis import PriceAnalysisInput, PriceAnalysisResult
 
 
 class AIAdapterError(Exception):
@@ -43,3 +47,7 @@ class AIAdapter(ABC):
     ) -> TaskAnalysisResult:
         """Analyze task title, description, and duration."""
         raise NotImplementedError
+
+    def analyze_price(self, task: "PriceAnalysisInput") -> "PriceAnalysisResult":
+        """Optional price capability; unsupported providers fail safely."""
+        raise AIAdapterError("AI price analysis is unavailable.")

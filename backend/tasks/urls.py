@@ -4,6 +4,7 @@ from django.urls import path
 
 from .ai_preview import TaskConsistencyPreviewView
 from .ai_recommendations import TaskRecommendationView
+from .ai_pricing import PriceSuggestionView
 
 from .category_management import CategoryManageListCreateView, CategoryManageDetailView
 from execution.views import TaskExecutionStartView
@@ -43,6 +44,11 @@ urlpatterns = [
         "tasks/ai-consistency/",
         TaskConsistencyPreviewView.as_view(),
         name="task-ai-consistency-preview",
+    ),
+    path(
+        "tasks/price-suggestion/",
+        PriceSuggestionView.as_view(),
+        name="task-price-suggestion",
     ),
     # Existing employer endpoints: preserve their behavior and names.
     path("tasks/", TaskListCreateView.as_view(), name="task-list-create"),

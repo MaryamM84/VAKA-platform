@@ -19,6 +19,14 @@ class MockAIAdapter(AIAdapter):
         self.result = result
         self.should_fail = should_fail
 
+    def analyze_price(self, task):
+        from .price_analysis import PriceAnalysisResult
+
+        if self.should_fail:
+            raise AIAdapterError("Simulated AI price analysis failure.")
+        # Mock never represents live AI. The service uses the baseline fallback.
+        return PriceAnalysisResult(None, None, None, "Mock price analysis.")
+
     def analyze_task(
         self,
         task: TaskAnalysisInput,

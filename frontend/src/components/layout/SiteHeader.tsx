@@ -190,7 +190,7 @@ export default function SiteHeader() {
           </span>
         </Link>
 
-        <Image src="/images/header-illustration.png" alt="" width={220} height={176}
+        <Image src="/images/header-mascot.webp" alt="" width={220} height={176}
           className={styles.illustration} priority aria-hidden="true" />
 
         <button

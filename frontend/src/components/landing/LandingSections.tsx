@@ -1230,6 +1230,8 @@ export function Footer() {
             </div>
             <div className="footer-v11-col">
               <h4>ارتباط با ما</h4>
+              <span>دربارهٔ ما</span>
+              <span>تماس با ما</span>
               <a href="#faq">سوالات متداول</a>
             </div>
           </nav>

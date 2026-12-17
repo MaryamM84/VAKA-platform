@@ -4787,7 +4787,7 @@ html.vaka-landing-active,
   color: #fff;
   font-weight: 900;
 }
-:where(.vaka-landing) .footer-v11-col a {
+:where(.vaka-landing) .footer-v11-col > :is(a, span) {
   display: block;
   margin: 12px 0;
   color: rgba(244, 247, 246, 0.68);
@@ -5060,7 +5060,7 @@ html.vaka-landing-active,
     font-size: 12px;
     margin-bottom: 12px;
   }
-  :where(.vaka-landing) .footer-v11-col a {
+  :where(.vaka-landing) .footer-v11-col > :is(a, span) {
     font-size: 11px;
     margin: 9px 0;
   }

@@ -29,6 +29,8 @@ const footerGroups: {
   {
     heading: "ارتباط با ما",
     items: [
+      { label: "دربارهٔ ما" },
+      { label: "تماس با ما" },
       { label: "سوالات متداول", href: "/#faq" },
     ],
   },

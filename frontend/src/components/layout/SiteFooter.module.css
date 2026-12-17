@@ -4,7 +4,7 @@
   --hover-ink: #a34513;
   --orange: #f47b32;
   --link-shift: -4px;
-  --cream: #faf4ec;
+  --footer-background: #f2f8f6;
   container: vaka-site-footer / inline-size;
   max-inline-size: 2134px;
   margin-inline: auto;
@@ -25,7 +25,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: radial-gradient(ellipse at 32% 24%, #fffaf4, transparent 70%), var(--cream);
+  background: var(--footer-background);
 }
 
 .scene::before,
@@ -128,8 +128,8 @@
   min-inline-size: 0;
   padding: 15px 18px 13px;
   border-radius: 19px;
-  background: linear-gradient(156deg, #fffdfa9e, #f0e5d8ca);
-  box-shadow: 0 4px 11px #654c3010;
+  background: linear-gradient(156deg, #fbfdfc9e, #e1ece8ca);
+  box-shadow: 0 4px 11px #304c4610;
   animation: vaka-footer-rise-in .85s .15s both;
 }
 
@@ -355,7 +355,7 @@
   .scene {
     aspect-ratio: 2134 / 646;
     /* Crop the rounded corners embedded in the artwork. */
-    background: var(--cream) url("/images/site-footer/scene-wide.webp") no-repeat center / 102% 106%;
+    background: var(--footer-background) url("/images/site-footer/scene-wide.webp") no-repeat center / 102% 106%;
   }
 
   .scene::before,

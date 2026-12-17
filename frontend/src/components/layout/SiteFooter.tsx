@@ -23,16 +23,13 @@ const footerGroups: {
     items: [
       { label: "عضویت در واکا", href: "/register" },
       { label: "پیشنهاد هوشمند", href: "/#match" },
-      { label: "سوالات متداول", href: "/#faq" },
       { label: "همراهان و شرکا" },
     ],
   },
   {
     heading: "ارتباط با ما",
     items: [
-      { label: "تماس با ما" },
-      { label: "همکاری با واکا", href: "/#how" },
-      { label: "قوانین و حریم خصوصی" },
+      { label: "سوالات متداول", href: "/#faq" },
     ],
   },
 ];

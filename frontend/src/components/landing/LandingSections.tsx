@@ -1226,14 +1226,13 @@ export function Footer() {
             <div className="footer-v11-col">
               <h4>همراهی با واکا</h4>
               <a href="#match">پیشنهاد هوشمند</a>
-              <a href="#faq">سوالات متداول</a>
               <Link href="/register">عضویت در واکا</Link>
             </div>
             <div className="footer-v11-col">
               <h4>ارتباط با ما</h4>
-              <a href="#faq">تماس با ما</a>
-              <a href="#how">همکاری با واکا</a>
-              <a href="#faq">قوانین و حریم خصوصی</a>
+              <span>دربارهٔ ما</span>
+              <span>تماس با ما</span>
+              <a href="#faq">سوالات متداول</a>
             </div>
           </nav>
           <div className="footer-v11-visual">

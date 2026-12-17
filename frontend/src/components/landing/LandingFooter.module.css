@@ -1,0 +1,223 @@
+.root {
+  background: linear-gradient(108deg, #c8eee3, #e9f6f2 42%, #f2faf7);
+  color: #134940;
+  font-size: clamp(15px, 1.14vw, 18px);
+}
+
+.content {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 29.333% 41% 1fr;
+  min-height: clamp(348px, 29.4vw, 530px);
+  padding-block: 36px;
+  align-items: center;
+}
+
+.brand {
+  width: 65%;
+  margin-inline-start: 13.64%;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  font-size: 2.45em;
+  font-weight: 950;
+  line-height: 1.55;
+}
+
+.logo img {
+  width: 1.45em;
+  height: auto;
+}
+
+.brand p {
+  margin: 12px 0 22px;
+  line-height: 2;
+  color: #41675f;
+}
+
+.socials {
+  display: flex;
+  gap: 18px;
+}
+
+.root svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.links {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-self: start;
+  margin-top: max(0px, min(7.73vw, 140px) - 36px);
+  color: #41675f;
+}
+
+.links h3 {
+  margin: 0 0 15px;
+  color: #134940;
+  font-size: 1.23em;
+  font-weight: 850;
+}
+
+.links h3::before {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 4px;
+  border-radius: 4px;
+  background: #f59459;
+  margin-bottom: 15px;
+}
+
+.links :is(a, span) {
+  display: block;
+  width: fit-content;
+  line-height: 2.24;
+}
+
+.root a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.scene {
+  position: absolute;
+  z-index: -1;
+  bottom: 0;
+  left: 0;
+  width: min(62.54vw, 1128px);
+  aspect-ratio: 938 / 441;
+  background: url("/images/landing/tehran.svg") no-repeat left bottom / contain;
+}
+
+.scene img {
+  position: absolute;
+  left: 6.77%;
+  top: 6.8%;
+  height: 86.62%;
+  width: auto;
+  filter: drop-shadow(0 16px 12px #163c3622);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 69px;
+  padding: 12px 4% 12px max(6%, 96px);
+  background: #165e55;
+  color: white;
+  font-size: 15px;
+}
+
+.bar b {
+  color: #f68a46;
+}
+
+.bar a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+}
+
+.bar svg {
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+  border-radius: 50%;
+  border: 1px solid #78a99d88;
+}
+
+@media (max-width: 1023px) {
+  .content {
+    grid-template-columns: 56% 1fr;
+    row-gap: 32px;
+    padding-bottom: 90px;
+  }
+
+  .brand,
+  .links {
+    grid-column: 1;
+    width: auto;
+    margin: 0 6% 0 0;
+  }
+
+  .brand p {
+    margin: 6px 0 12px;
+  }
+
+  .scene {
+    width: 78%;
+  }
+}
+
+@media (max-width: 760px) {
+  .content {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+  }
+
+  .brand {
+    max-width: 360px;
+    margin: 0 6%;
+    text-align: center;
+  }
+
+  .socials {
+    justify-content: center;
+  }
+
+  .links {
+    width: 94%;
+    max-width: 520px;
+    margin: 0 auto;
+    font-size: clamp(13px, 3.25vw, 15px);
+    text-align: center;
+  }
+
+  .links h3 {
+    font-size: 1.1em;
+    margin-bottom: 8px;
+  }
+
+  .links h3::before {
+    margin: 0 auto 10px;
+  }
+
+  .links :is(a, span) {
+    margin: auto;
+    padding-block: 5px;
+    line-height: 1.7;
+  }
+
+  .scene {
+    position: relative;
+    align-self: end;
+    width: min(185%, 810px);
+  }
+
+  .bar {
+    flex-direction: column;
+    gap: 5px;
+    padding: 14px 12px 20px max(12px, 160px - 36vw);
+    font-size: 13px;
+  }
+
+  .bar a {
+    order: -1;
+    margin-bottom: 6px;
+  }
+}

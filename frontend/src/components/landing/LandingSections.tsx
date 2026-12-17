@@ -16,6 +16,7 @@ import {
   formatNumber,
   type Audience,
 } from "./landing-data";
+import footer from "./LandingFooter.module.css";
 
 type HeroProps = {
   audience: Audience;
@@ -1192,95 +1193,66 @@ export function Faq() {
 
 export function Footer() {
   return (
-    <footer className="footer cinematic-frame">
-      <div className="container">
-        <div className="footer-v11-shell">
-          <div className="footer-v11-brand">
-            <a className="brand" href="#home">
-              <span className="brand-mark">
-                <i></i>
-                <i></i>
-                <i></i>
-                <i></i>
-              </span>
-              واکا
-            </a>
-            <p>
-              واکا پلی میان مهارت‌ها و فرصت‌هاست؛ برای ساختن ارتباط‌های حرفه‌ای
-              و شروع مسیرهای تازه.
-            </p>
-            <div className="footer-v11-socials">
-              <a aria-label="Instagram" aria-disabled="true">
-                ◎
-              </a>
-              <a aria-label="LinkedIn" aria-disabled="true">
-                in
-              </a>
-              <a aria-label="More" aria-disabled="true">
-                ✦
-              </a>
-            </div>
-          </div>
-          <nav className="footer-v11-links" aria-label="پیوندهای پایین صفحه">
-            <div className="footer-v11-col">
-              <h4>دسترسی سریع</h4>
-              <a href="#categories">دسته‌بندی‌ها</a>
-              <Link href="/marketplace">فرصت‌های شغلی</Link>
-              <a href="#how">چطور کار می‌کند؟</a>
-            </div>
-            <div className="footer-v11-col">
-              <h4>همراهی با واکا</h4>
-              <a href="#match">پیشنهاد هوشمند</a>
-              <Link href="/register">عضویت در واکا</Link>
-            </div>
-            <div className="footer-v11-col">
-              <h4>ارتباط با ما</h4>
-              <span>دربارهٔ ما</span>
-              <span>تماس با ما</span>
-              <a href="#faq">سوالات متداول</a>
-            </div>
-          </nav>
-          <div className="footer-v11-visual">
-            <div className="footer-v11-ring"></div>
-            <div className="footer-v11-tag top">
-              <span>
-                <small>یک اعلان تازه</small>
-                <strong>فرصت جدید پیدا شد!</strong>
-              </span>
-              <b className="ok">✓</b>
-            </div>
-            <div className="footer-v11-tag bottom">
-              <span className="typing">
-                <i></i>
-                <i></i>
-                <i></i>
-              </span>
-              <small>در حال ساختن آینده...</small>
-            </div>
-            <span className="footer-v11-spark one">✦</span>
-            <span className="footer-v11-spark two">✧</span>
-            <Artwork
-              alt="کاراکتر واکا در حال کار با لپ‌تاپ"
-              className="footer-v11-mascot"
-              loading="lazy"
-              src="/images/landing/footer-mascot.gif"
-            />
-          </div>
-          <div className="footer-v11-bottom">
-            <a
-              className="footer-v11-top"
-              aria-label="بازگشت به بالای صفحه"
-              href="#home"
-            >
-              ↑
-            </a>
-            <p>© تمامی حقوق این طرح برای واکا محفوظ است.</p>
-            <p>
-              طراحی‌شده با <span style={{ color: "var(--peach)" }}>♥</span> برای
-              مسیرهای تازه
-            </p>
+    <footer className={footer.root} aria-label="پاورقی واکا">
+      <div className={footer.content}>
+        <div className={footer.brand}>
+          <a className={footer.logo} href="#home">
+            <Artwork alt="" src="/images/site-footer/logo.png" width={61} height={60} />
+            واکا
+          </a>
+          <p>واکا، پلی میان مهارت‌ها و فرصت‌ها برای ساختن ارتباط‌های حرفه‌ای و شروع مسیرهای تازه.</p>
+          <div className={footer.socials}>
+            <svg role="img" aria-label="Instagram" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17" cy="7" r=".4" />
+            </svg>
+            <svg role="img" aria-label="LinkedIn" viewBox="0 0 24 24">
+              <path d="M3 9H6V21H3ZM3 4a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0M10 9H13V11C16 7 21 8 21 14V21H18V14C18 10 13 11 13 15V21H10Z" />
+            </svg>
+            <svg role="img" aria-label="Telegram" viewBox="0 0 24 24">
+              <path d="M2 11L22 3L18 21L11 16L9 19L8 14Z M8 14L17 8L11 16" />
+            </svg>
           </div>
         </div>
+        <nav className={footer.links} aria-label="پیوندهای پایین صفحه">
+          <div>
+            <h3>دسترسی سریع</h3>
+            <a href="#categories">دسته‌بندی‌ها</a>
+            <Link href="/marketplace">فرصت‌های شغلی</Link>
+            <a href="#how">چطور کار می‌کند؟</a>
+          </div>
+          <div>
+            <h3>همراهی با واکا</h3>
+            <a href="#match">پیشنهاد هوشمند</a>
+            <Link href="/register">عضویت در واکا</Link>
+          </div>
+          <div>
+            <h3>ارتباط با ما</h3>
+            <span>دربارهٔ ما</span>
+            <span>تماس با ما</span>
+            <a href="#faq">سوالات متداول</a>
+          </div>
+        </nav>
+        <div className={footer.scene}>
+          <Artwork
+            alt="کاراکتر واکا در حال کار با لپ‌تاپ"
+            loading="lazy"
+            width={340}
+            height={390}
+            src="/images/landing/footer-mascot.gif"
+          />
+        </div>
+      </div>
+      <div className={footer.bar}>
+        <span>© تمامی حقوق برای واکا محفوظ است.</span>
+        <span>ساخته شده با <b>♥</b> برای مسیرهای تازه</span>
+        <a href="#home">
+          بازگشت به بالا
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 20V4M5 11L12 4L19 11" />
+          </svg>
+        </a>
       </div>
     </footer>
   );

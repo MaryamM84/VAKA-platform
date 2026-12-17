@@ -85,10 +85,7 @@ CORS_ALLOWED_ORIGINS = [
     if origin.strip()
 ]
 
-CORS_EXPOSE_HEADERS = ["Retry-After"]
-
 CORS_ALLOW_HEADERS = (
-    "x-captcha-token",
     *default_headers,
     "idempotency-key",
 )

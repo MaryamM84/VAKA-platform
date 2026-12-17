@@ -8,8 +8,6 @@ from django.core.cache import cache
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
-
-from tests.captcha_client import VerifiedClient
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
@@ -30,7 +28,6 @@ TEST_THROTTLE_RATES = {
 @patch.object(ScopedRateThrottle, "THROTTLE_RATES", TEST_THROTTLE_RATES)
 class AuthenticationAPITests(APITestCase):
     """End-to-end tests for the public authentication endpoints."""
-    client_class = VerifiedClient
 
     @classmethod
     def setUpTestData(cls):
@@ -937,7 +934,6 @@ THROTTLED_RATES = {
 @patch.object(ScopedRateThrottle, "THROTTLE_RATES", THROTTLED_RATES)
 class AuthenticationThrottleTests(APITestCase):
     """Verify configured rate limits for registration and OTP scopes."""
-    client_class = VerifiedClient
 
     @classmethod
     def setUpTestData(cls):

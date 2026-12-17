@@ -6,8 +6,6 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from tests.captcha_client import VerifiedClient
-
 from accounts.models import ExecutorProfile, Role, User, UserRole
 from offers.models import Bid, BidStatus, BidStatusHistory
 from offers.services import submit_bid
@@ -21,7 +19,6 @@ BIGINT_MAX = (2 ** 63) - 1
 
 class BidAPITestBase(APITestCase):
     """Shared factories and authentication helpers."""
-    client_class = VerifiedClient
 
     password = "Test-Password-123!"
 

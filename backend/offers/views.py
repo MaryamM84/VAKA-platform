@@ -1,5 +1,4 @@
 
-from accounts.captcha import CAPTCHA_HEADER, require_captcha
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -45,7 +44,6 @@ class BidSubmissionView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
-        parameters=[CAPTCHA_HEADER],
         tags=["Bidding"],
         operation_id="submit_bid",
         summary="Submit a bid",
@@ -59,7 +57,6 @@ class BidSubmissionView(APIView):
         },
     )
     def post(self, request):
-        require_captcha(request, "bid")
 
         serializer = BidSubmissionSerializer(
             data=request.data,

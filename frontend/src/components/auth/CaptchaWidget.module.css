@@ -35,8 +35,7 @@
   stroke-linejoin: round;
   flex: none;
 }
-.modal button:focus-visible,
-.modal input:focus-visible {
+.modal button:focus-visible {
   outline: 3px solid #ffa754;
   outline-offset: 1px;
 }
@@ -180,7 +179,7 @@
   transition: background 0.16s;
 }
 .circle:hover,
-.circle[aria-pressed="true"] {
+.circle[aria-expanded="true"] {
   background: #d3eee2;
   color: #09513d;
 }
@@ -240,31 +239,6 @@
   background: #fff3e5;
   margin: 0 0 12px;
 }
-.sound {
-  margin-top: 12px;
-  background: #eff8f4;
-  border-radius: 20px;
-  padding: 30px 12px;
-  display: grid;
-  justify-items: center;
-  gap: 18px;
-}
-.sound label {
-  font-size: 14px;
-  text-align: center;
-}
-.sound input {
-  display: block;
-  width: 124px;
-  margin: 10px auto 0;
-  border-radius: 16px;
-  background: #fff;
-  padding: 8px 12px;
-  text-align: center;
-  font-weight: 800;
-  font-size: 22px;
-  border: 1px solid #b5d7ca;
-}
 @media (max-width: 410px), (max-height: 615px) {
   .modal {
     padding: 10px;
@@ -314,10 +288,6 @@
 }
 .modal button:disabled {
   cursor: not-allowed;
-}
-.sound audio {
-  max-width: 100%;
-  width: 100%;
 }
 .modal {
   font-family: var(--vaka-font);

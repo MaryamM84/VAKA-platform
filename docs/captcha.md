@@ -7,12 +7,12 @@ endpoints below are available. For cross-origin requests, allow the
 
 ## Protocol
 
-1. POST `/api/auth/captcha/` with JSON `{"action":"register","audio":false}`.
-   The response contains an opaque `challenge`, a `kind` (light, bike or audio)
+1. POST `/api/auth/captcha/` with JSON `{"action":"register"}`.
+   The response contains an opaque `challenge`, a `kind` (light or bike)
    and a data URL in `media`.
-2. POST `/api/auth/captcha/verify/` with `challenge` and `answer`. For images,
-   submit sorted, comma-separated cell indexes (0–15, row-major from the top
-   left). For audio, submit the four group counts as ASCII digits.
+2. POST `/api/auth/captcha/verify/` with `challenge` and `answer`. Submit
+   sorted, comma-separated cell indexes (0–15, row-major from the top
+   left).
 3. Send the returned `token` in the `X-Captcha-Token` header for the matching
    POST operation within `expires_in` seconds. Keep tokens out of logs and
    persistent browser storage.

@@ -1,5 +1,5 @@
 
-import { apiRequest } from "@/lib/task-api";
+import { apiBlob, apiRequest } from "@/lib/task-api";
 
 export type DisputeStatus =
   | "OPEN"
@@ -153,6 +153,35 @@ export interface DisputeDecisionResponse {
   settlement_id: string;
   decision_reason: string;
   decided_at: string;
+}
+
+
+/**
+ * Fetches a private dispute/delivery file through the authenticated API client.
+ * Only URLs belonging to the configured API origin are accepted, so the JWT is
+ * never forwarded to an unrelated host.
+ */
+export async function getDisputeFile(url: string): Promise<Blob> {
+  const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
+  if (!apiBase) {
+    throw new Error("آدرس API تنظیم نشده است.");
+  }
+
+  let apiOrigin: string;
+  let fileUrl: URL;
+
+  try {
+    apiOrigin = new URL(apiBase).origin;
+    fileUrl = new URL(url, apiBase);
+  } catch {
+    throw new Error("آدرس فایل معتبر نیست.");
+  }
+
+  if (fileUrl.origin !== apiOrigin) {
+    throw new Error("برای حفظ امنیت، فقط فایل‌های میزبانی‌شده روی سرور واکا قابل دریافت هستند.");
+  }
+
+  return apiBlob(`${fileUrl.pathname}${fileUrl.search}`);
 }
 
 const BASE = "/api/arbiter/disputes/";

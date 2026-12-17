@@ -9,6 +9,7 @@ import {
   getDispute,
   startDisputeReview,
   submitDisputeDecision,
+  getDisputeFile,
   type Dispute,
   type DisputeDecision,
   type DisputeEvidence,
@@ -23,12 +24,10 @@ const statusLabels: Record<string, string> = {
   UNDER_REVIEW: "در حال بررسی",
   DECIDED: "تصمیم‌گیری شده",
   CLOSED: "بسته شده",
-
   IN_PROGRESS: "در حال انجام",
   SUBMITTED: "تحویل داده شده",
   COMPLETED: "تکمیل شده",
   CANCELLED: "لغو شده",
-
   RESERVED: "رزرو شده",
   DISPUTED: "دارای شکایت",
   RELEASED: "آزاد شده",
@@ -84,6 +83,14 @@ function disputeErrorText(error: unknown): string {
     return "نشست ورود معتبر نیست یا توکن منقضی شده است. دوباره وارد حساب شوید.";
   }
 
+  if (/task must remain in disputed state/i.test(message)) {
+    return "وضعیت تسک باید «دارای شکایت» باشد. وضعیت فعلی تسک با شرایط ثبت تصمیم داوری سازگار نیست.";
+  }
+
+  if (/task and escrow must remain dispute-locked/i.test(message)) {
+    return "تسک و مبلغ امانت باید تا پایان داوری در وضعیت قفل‌شده باقی بمانند. وضعیت آن‌ها باید در بک‌اند بررسی شود.";
+  }
+
   return message;
 }
 
@@ -102,17 +109,25 @@ function Info({
   );
 }
 
-function FileLink({ name, url }: { name: string; url: string }) {
+function FileLink({
+  name,
+  onOpen,
+  loading = false,
+}: {
+  name: string;
+  onOpen: () => void;
+  loading?: boolean;
+}) {
   return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noopener noreferrer"
+    <button
+      type="button"
+      onClick={onOpen}
+      disabled={loading}
       className={styles.fileLink}
     >
       <span>{name}</span>
-      <span>مشاهده فایل</span>
-    </a>
+      <span>{loading ? "در حال دریافت فایل…" : "مشاهده فایل"}</span>
+    </button>
   );
 }
 
@@ -126,6 +141,7 @@ export default function DisputeDetailPage() {
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const [decision, setDecision] =
     useState<DisputeDecision>("PARTIAL_SETTLEMENT");
@@ -136,6 +152,17 @@ export default function DisputeDetailPage() {
 
   const [notice, setNotice] = useState("");
   const [actionError, setActionError] = useState("");
+  const [fileError, setFileError] = useState("");
+  const [openingFileId, setOpeningFileId] = useState<string | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewName, setPreviewName] = useState("فایل پیوست");
+  const [previewType, setPreviewType] = useState("");
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
   const loadData = useCallback(
     async (signal: AbortSignal) => {
@@ -187,6 +214,50 @@ export default function DisputeDetailPage() {
 
     return () => controller.abort();
   }, [loadData, retry]);
+
+  async function openAuthenticatedFile(
+    fileId: string,
+    url: string,
+    fileName = "فایل پیوست"
+  ) {
+    if (openingFileId) return;
+
+    setOpeningFileId(fileId);
+    setFileError("");
+
+    try {
+      const blob = await getDisputeFile(url);
+
+      if (!blob || blob.size === 0) {
+        throw new Error(
+          "فایل دریافتی خالی است یا سرور محتوایی برنگردانده است."
+        );
+      }
+
+      const nextUrl = URL.createObjectURL(blob);
+
+      setPreviewUrl((previous) => {
+        if (previous) URL.revokeObjectURL(previous);
+        return nextUrl;
+      });
+
+      setPreviewName(fileName);
+      setPreviewType(blob.type || "application/octet-stream");
+    } catch (e) {
+      setFileError(
+        errorText(e) || "دریافت فایل ناموفق بود. دوباره تلاش کنید."
+      );
+    } finally {
+      setOpeningFileId(null);
+    }
+  }
+
+  function closeFilePreview() {
+    setPreviewUrl((previous) => {
+      if (previous) URL.revokeObjectURL(previous);
+      return null;
+    });
+  }
 
   async function refresh() {
     const result = await getDispute(disputeId);
@@ -250,22 +321,26 @@ export default function DisputeDetailPage() {
     decisionReason.trim().length >= 10 &&
     decisionReason.trim().length <= 5000;
 
+  const taskAndEscrowLocked =
+    data?.task_status === "DISPUTED" &&
+    data?.escrow_status === "DISPUTED";
+
   const canSubmit =
     Boolean(data) &&
     data?.status === "UNDER_REVIEW" &&
+    taskAndEscrowLocked &&
     validReason &&
     (decision !== "PARTIAL_SETTLEMENT" || validPartial);
 
-  async function handleDecision(e: React.FormEvent) {
+  function handleDecision(e: React.FormEvent) {
     e.preventDefault();
 
     if (!data || busy || !canSubmit) return;
+    setConfirmOpen(true);
+  }
 
-    const confirmed = window.confirm(
-      `آیا از ثبت تصمیم «${decisionLabels[decision]}» مطمئن هستید؟ این عملیات مالی نهایی است.`
-    );
-
-    if (!confirmed) return;
+  async function confirmDecision() {
+    if (!data || busy || !canSubmit) return;
 
     setBusy(true);
     setActionError("");
@@ -289,6 +364,7 @@ export default function DisputeDetailPage() {
       );
 
       await refresh();
+      setConfirmOpen(false);
 
       setNotice(
         `تصمیم با موفقیت ثبت شد. مبلغ آزادسازی: ${number(
@@ -299,6 +375,7 @@ export default function DisputeDetailPage() {
       );
     } catch (e) {
       setActionError(disputeErrorText(e));
+      setConfirmOpen(false);
     } finally {
       setBusy(false);
     }
@@ -335,10 +412,7 @@ export default function DisputeDetailPage() {
     );
   }
 
-  const reportUrl =
-    data.delivery?.evidence_urls?.[0] ??
-    data.evidence?.[0]?.url ??
-    "";
+  const deliveryEvidenceUrls = data.delivery?.evidence_urls ?? [];
 
   return (
     <main className={`${styles.page} ${styles.refereePage}`}>
@@ -402,6 +476,13 @@ export default function DisputeDetailPage() {
 
               <div className={styles.casePair}>
                 <Info
+                  label="وضعیت تسک"
+                  value={
+                    statusLabels[data.task_status] || data.task_status
+                  }
+                />
+
+                <Info
                   label="وضعیت امانت"
                   value={
                     escrowStatusLabels[data.escrow_status] ||
@@ -422,37 +503,62 @@ export default function DisputeDetailPage() {
                 گزارش انجام کار
               </div>
 
-              <a
+              <div
                 className={styles.reportPreview}
-                href={reportUrl || undefined}
-                target={reportUrl ? "_blank" : undefined}
-                rel={reportUrl ? "noopener noreferrer" : undefined}
-                aria-label="مشاهده گزارش کار"
+                aria-label="گزارش انجام کار"
               >
                 <span aria-hidden="true">▧</span>
 
                 <small>
-                  {reportUrl
-                    ? "مشاهده پیش‌نمایش گزارش"
-                    : "گزارشی بارگذاری نشده است"}
+                  {deliveryEvidenceUrls.length > 0
+                    ? "فایل گزارش آماده مشاهده است"
+                    : data.delivery?.summary
+                      ? "خلاصه گزارش ثبت شده؛ فایل پیوست ندارد"
+                      : "گزارشی بارگذاری نشده است"}
                 </small>
-              </a>
+              </div>
 
-              {reportUrl ? (
-                <a
-                  className={styles.reportButton}
-                  href={reportUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  مشاهده گزارش کار
-                </a>
+              {deliveryEvidenceUrls.length > 0 ? (
+                <div className={styles.fileList}>
+                  {deliveryEvidenceUrls.map((url, index) => {
+                    const fileId = `delivery-report-${index}`;
+                    return (
+                      <button
+                        key={`${fileId}-${url}`}
+                        type="button"
+                        className={styles.reportButton}
+                        onClick={() =>
+                          void openAuthenticatedFile(
+                            fileId,
+                            url,
+                            `گزارش انجام کار ${index + 1}`
+                          )
+                        }
+                        disabled={openingFileId === fileId}
+                      >
+                        {openingFileId === fileId
+                          ? "در حال دریافت فایل…"
+                          : `مشاهده فایل گزارش ${
+                              deliveryEvidenceUrls.length > 1
+                                ? number(index + 1)
+                                : ""
+                            }`}
+                      </button>
+                    );
+                  })}
+                </div>
               ) : (
                 <span
                   className={`${styles.reportButton} ${styles.reportButtonDisabled}`}
                 >
                   گزارشی ثبت نشده است
                 </span>
+              )}
+
+              {fileError && (
+                <p role="alert" className={styles.error}>
+                  {fileError}
+                </p>
               )}
             </div>
           </div>
@@ -468,13 +574,26 @@ export default function DisputeDetailPage() {
             <div className={styles.evidenceArea}>
               <strong>مدارک پیوست شکایت</strong>
 
+              {fileError && (
+                <p role="alert" className={styles.error}>
+                  {fileError}
+                </p>
+              )}
+
               <div className={styles.fileList}>
                 {(data.evidence ?? []).map(
                   (item: DisputeEvidence) => (
                     <FileLink
                       key={item.evidence_id}
                       name={item.file_name}
-                      url={item.url}
+                      loading={openingFileId === item.evidence_id}
+                      onOpen={() =>
+                        void openAuthenticatedFile(
+                          item.evidence_id,
+                          item.url,
+                          item.file_name
+                        )
+                      }
                     />
                   )
                 )}
@@ -504,8 +623,15 @@ export default function DisputeDetailPage() {
                       receipt.url ? (
                         <FileLink
                           key={receipt.receipt_id}
-                          name={`رسید ${receipt.receipt_id.slice(0, 8)}`}
-                          url={receipt.url}
+                          name="رسید خرید"
+                          loading={openingFileId === receipt.receipt_id}
+                          onOpen={() =>
+                            void openAuthenticatedFile(
+                              receipt.receipt_id,
+                              receipt.url!,
+                              "رسید خرید"
+                            )
+                          }
                         />
                       ) : null
                     )}
@@ -518,6 +644,20 @@ export default function DisputeDetailPage() {
 
         {data.status === "OPEN" && (
           <div className={styles.reviewNotice}>
+            {!taskAndEscrowLocked && (
+              <div className={styles.stateWarning} role="alert">
+                <strong>این پرونده هنوز شرایط شروع بررسی را ندارد.</strong>
+                <p>
+                  وضعیت تسک: {statusLabels[data.task_status] || data.task_status}؛
+                  وضعیت امانت:{" "}
+                  {escrowStatusLabels[data.escrow_status] ||
+                    statusLabels[data.escrow_status] ||
+                    data.escrow_status}.
+                  برای شروع داوری، هر دو باید در وضعیت «دارای شکایت» باشند.
+                </p>
+              </div>
+            )}
+
             <p>
               این پرونده هنوز وارد مرحله بررسی نشده است. برای فعال شدن فرم
               تصمیم‌گیری، ابتدا بررسی پرونده را آغاز کنید.
@@ -525,7 +665,7 @@ export default function DisputeDetailPage() {
 
             <button
               className="vaka-primary-button"
-              disabled={busy}
+              disabled={busy || !taskAndEscrowLocked}
               onClick={handleStartReview}
             >
               {busy ? "در حال ثبت..." : "شروع بررسی پرونده"}
@@ -541,6 +681,23 @@ export default function DisputeDetailPage() {
 
         {data.status === "UNDER_REVIEW" ? (
           <form onSubmit={handleDecision} className={styles.decisionForm}>
+            {!taskAndEscrowLocked && (
+              <div className={styles.stateWarning} role="alert">
+                <strong>امکان ثبت تصمیم در وضعیت فعلی وجود ندارد.</strong>
+                <p>
+                  برای ثبت تصمیم داوری، وضعیت تسک و امانت باید هر دو «دارای شکایت»
+                  باشند. وضعیت فعلی تسک:{" "}
+                  {statusLabels[data.task_status] || data.task_status}؛ وضعیت امانت:{" "}
+                  {escrowStatusLabels[data.escrow_status] ||
+                    statusLabels[data.escrow_status] ||
+                    data.escrow_status}.
+                </p>
+                <span>
+                  این وضعیت باید در بک‌اند اصلاح شود؛ از ثبت دستی یا دور زدن وضعیت مالی خودداری کنید.
+                </span>
+              </div>
+            )}
+
             <section
               className={`vaka-card ${styles.refereeCard} ${styles.settlementCard}`}
             >
@@ -779,6 +936,128 @@ export default function DisputeDetailPage() {
               </p>
             )}
           </section>
+        )}
+
+        {previewUrl && (
+          <div
+            className={styles.filePreviewOverlay}
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) {
+                closeFilePreview();
+              }
+            }}
+          >
+            <section
+              className={styles.filePreviewModal}
+              role="dialog"
+              aria-modal="true"
+              aria-label="پیش‌نمایش فایل"
+            >
+              <header className={styles.filePreviewHeader}>
+                <strong>{previewName}</strong>
+
+                <div className={styles.filePreviewActions}>
+                  <a href={previewUrl} download={previewName}>
+                    دانلود فایل
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={closeFilePreview}
+                    aria-label="بستن پیش‌نمایش"
+                  >
+                    بستن ✕
+                  </button>
+                </div>
+              </header>
+
+              {previewType.startsWith("image/") ? (
+                <div className={styles.filePreviewBody}>
+                  <img src={previewUrl} alt={previewName} />
+                </div>
+              ) : previewType === "application/pdf" ||
+                previewType.startsWith("text/") ? (
+                <iframe
+                  className={styles.filePreviewFrame}
+                  src={previewUrl}
+                  title={previewName}
+                />
+              ) : (
+                <div className={styles.filePreviewUnsupported}>
+                  پیش‌نمایش این نوع فایل در مرورگر پشتیبانی نمی‌شود. از گزینه
+                  «دانلود فایل» استفاده کنید.
+                </div>
+              )}
+            </section>
+          </div>
+        )}
+
+        {confirmOpen && (
+          <div
+            className={styles.confirmOverlay}
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget && !busy) {
+                setConfirmOpen(false);
+              }
+            }}
+          >
+            <section
+              className={styles.confirmModal}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="decision-confirm-title"
+              aria-describedby="decision-confirm-description"
+            >
+              <div className={styles.confirmIcon} aria-hidden="true">
+                !
+              </div>
+
+              <h2 id="decision-confirm-title">
+                تأیید ثبت تصمیم نهایی
+              </h2>
+
+              <p id="decision-confirm-description">
+                آیا از ثبت تصمیم «{decisionLabels[decision]}» اطمینان دارید؟
+                این عملیات مالی نهایی است و پس از ثبت، امکان تغییر آن وجود ندارد.
+              </p>
+
+              <div className={styles.confirmSummary}>
+                <div>
+                  <span>مبلغ آزادسازی برای مجری</span>
+                  <strong>
+                    {number(amounts.release)} {data.currency_code}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>مبلغ بازگشت به کارفرما</span>
+                  <strong>
+                    {number(amounts.refund)} {data.currency_code}
+                  </strong>
+                </div>
+              </div>
+
+              <div className={styles.confirmActions}>
+                <button
+                  type="button"
+                  className="vaka-secondary-button"
+                  onClick={() => setConfirmOpen(false)}
+                  disabled={busy}
+                >
+                  انصراف
+                </button>
+
+                <button
+                  type="button"
+                  className="vaka-primary-button"
+                  onClick={confirmDecision}
+                  disabled={busy}
+                >
+                  {busy ? "در حال ثبت..." : "تأیید نهایی"}
+                </button>
+              </div>
+            </section>
+          </div>
         )}
       </div>
     </main>

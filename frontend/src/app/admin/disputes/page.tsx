@@ -166,10 +166,10 @@ export default function DisputesPage() {
           <form className={styles.searchForm} onSubmit={handleSearch}>
             <input
               type="search"
-              placeholder="جستجو بر اساس شناسه یا عنوان تسک..."
+              placeholder="جستجو بر اساس موضوع شکایت یا عنوان کار..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              aria-label="جستجو بر اساس شناسه یا عنوان تسک"
+              aria-label="جستجو بر اساس موضوع شکایت یا عنوان کار"
             />
 
             <button type="submit" aria-label="جستجو" title="جستجو">
@@ -321,8 +321,8 @@ export default function DisputesPage() {
                 <table>
                   <thead>
                     <tr>
-                      <th>شناسه</th>
-                      <th>عنوان تسک</th>
+                      <th>موضوع شکایت</th>
+                      <th>عنوان کار</th>
                       <th>کارفرما</th>
                       <th>مجری</th>
                       <th>تاریخ ثبت</th>
@@ -336,12 +336,7 @@ export default function DisputesPage() {
                     {filteredResults.map((item: Dispute) => (
                       <tr key={item.dispute_id}>
                         <td>
-                          <strong
-                            dir="ltr"
-                            title={item.dispute_id}
-                          >
-                            {item.dispute_id.slice(0, 8)}…
-                          </strong>
+                          <strong>{item.subject || "بدون عنوان"}</strong>
                         </td>
 
                         <td>{item.task_title || "—"}</td>

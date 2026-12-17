@@ -489,6 +489,10 @@
 }
 
 .fileLink {
+  width: 100%;
+  cursor: pointer;
+  text-align: right;
+  font: inherit;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -746,6 +750,9 @@
 }
 
 .reportButton {
+  width: 100%;
+  cursor: pointer;
+  font-family: inherit;
   min-height: 38px;
   display: flex;
   align-items: center;
@@ -763,6 +770,11 @@
 
 .reportButton:hover {
   background: #eef7f2;
+}
+
+.reportButton:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
 
 .reportButtonDisabled {
@@ -1376,4 +1388,203 @@
     flex-direction: column;
     padding: 14px;
   }
+}
+
+
+/* Dispute decision confirmation modal and state validation */
+.stateWarning {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  border: 1px solid #e8c98a;
+  border-radius: 14px;
+  background: #fff8e9;
+  color: #76531b;
+  line-height: 1.9;
+}
+
+.stateWarning strong {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.stateWarning p,
+.stateWarning span {
+  margin: 0;
+  font-size: 0.86rem;
+}
+
+.confirmOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(13 35 31 / 48%);
+  backdrop-filter: blur(3px);
+}
+
+.confirmModal {
+  width: min(100%, 480px);
+  padding: 28px;
+  border: 1px solid var(--border-color, #e1e9e5);
+  border-radius: 22px;
+  background: var(--card-background, #fff);
+  color: var(--text-color, #173b35);
+  box-shadow: 0 24px 80px rgb(15 45 38 / 22%);
+  text-align: right;
+  direction: rtl;
+  animation: disputeModalIn 160ms ease-out;
+}
+
+.confirmIcon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+  place-items: center;
+  border-radius: 14px;
+  background: #fff4df;
+  color: #a56a13;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.confirmModal h2 {
+  margin: 0 0 10px;
+  color: var(--heading-color, #173b35);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.confirmModal > p {
+  margin: 0;
+  color: var(--muted-color, #64756f);
+  font-size: 0.92rem;
+  line-height: 2;
+}
+
+.confirmSummary {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 15px;
+  border: 1px solid var(--border-color, #e1e9e5);
+  border-radius: 14px;
+  background: var(--surface-secondary, #f5f8f6);
+}
+
+.confirmSummary > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.confirmSummary span {
+  color: var(--muted-color, #64756f);
+  font-size: 0.84rem;
+}
+
+.confirmSummary strong {
+  color: var(--heading-color, #173b35);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.confirmActions {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.confirmActions button {
+  min-width: 112px;
+}
+
+.confirmActions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+@keyframes disputeModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 560px) {
+  .confirmModal {
+    padding: 22px 18px;
+    border-radius: 18px;
+  }
+
+  .confirmActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .confirmActions button {
+    min-width: 0;
+  }
+
+  .confirmSummary > div {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+
+/* Authenticated evidence preview modal */
+.filePreviewOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(10, 24, 21, .72);
+}
+.filePreviewModal {
+  width: min(100%, 1000px);
+  height: min(88vh, 820px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--vaka-card, #fff);
+  box-shadow: 0 24px 80px rgba(0,0,0,.28);
+}
+.filePreviewHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--vaka-border, #dce7e3);
+}
+.filePreviewActions { display: flex; align-items: center; gap: 12px; }
+.filePreviewActions a, .filePreviewActions button {
+  border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer;
+  color: var(--vaka-primary, #006557); background: var(--vaka-bg, #f3f7f5);
+  font: inherit; text-decoration: none;
+}
+.filePreviewFrame { flex: 1; width: 100%; min-height: 0; border: 0; background: #f5f5f5; }
+.filePreviewBody { flex: 1; min-height: 0; overflow: auto; display: grid; place-items: center; padding: 16px; }
+.filePreviewBody img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.filePreviewUnsupported { padding: 32px; text-align: center; }
+@media (max-width: 640px) {
+  .filePreviewOverlay { padding: 8px; }
+  .filePreviewModal { height: 94vh; }
+  .filePreviewHeader { align-items: flex-start; flex-direction: column; }
 }

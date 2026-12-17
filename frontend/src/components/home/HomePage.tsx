@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import { createPortal } from "react-dom";
 import TaskDetail from "@/components/TaskDetail/TaskDetail";
 import type { Task } from "@/components/TaskDetail/types";
@@ -392,12 +393,12 @@ function Icon({ name, size = 20 }: { name: string; size?: number }) {
 }
 
 export default function HomePage() {
+  const activeCategory = useSearchParams().get("category_id") || "all";
   const [tasks, setTasks] = useState<Task[]>([]);
   const [categories, setCategories] = useState<TaskCategory[]>([]);
-
-  const [activeCategory, setActiveCategory] = useState("all");
-
-  const [expandedCategory, setExpandedCategory] = useState("");
+  const [collapsedCategory, setCollapsedCategory] = useState("");
+  const activeParent = categories.find((category) => category.category_id === activeCategory)
+    ?.parent_category_id ?? activeCategory;
 
   const [view, setView] = useState<"list" | "grid">("list");
 
@@ -411,8 +412,9 @@ export default function HomePage() {
 
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
-  const [loading, setLoading] = useState(true);
+  const [resolvedRequest, setResolvedRequest] = useState<{ query: Query; reload: number } | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
+  const paginationRequest = useRef<AbortController | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
@@ -428,6 +430,16 @@ export default function HomePage() {
   const [reload, setReload] = useState(0);
 
   const [currentTime, setCurrentTime] = useState<number | null>(null);
+
+  function selectCategory(categoryId: string) {
+    if (categoryId === activeCategory) return;
+
+    const url = new URL(window.location.href);
+    if (categoryId === "all") url.searchParams.delete("category_id");
+    else url.searchParams.set("category_id", categoryId);
+    setCollapsedCategory("");
+    window.history.pushState(null, "", url);
+  }
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -510,9 +522,7 @@ export default function HomePage() {
 
     if (activeCategory !== "all") {
       result.category_id = activeCategory;
-      result.include_subcategories = categories.some(
-        (category) => category.parent_category_id === activeCategory,
-      );
+      result.include_subcategories = true;
     }
 
     return result;
@@ -523,8 +533,8 @@ export default function HomePage() {
     filters.city,
     filters.region,
     activeCategory,
-    categories,
   ]);
+  const loading = resolvedRequest?.query !== query || resolvedRequest.reload !== reload;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -537,7 +547,7 @@ export default function HomePage() {
         setTotalCount(page.count);
         setNextPage(page.next ? 2 : null);
         setError(null);
-        setLoading(false);
+        setResolvedRequest({ query, reload });
       })
       .catch((reason: unknown) => {
         if (controller.signal.aborted) return;
@@ -548,10 +558,13 @@ export default function HomePage() {
             : "دریافت کارها با خطا مواجه شد.",
         );
 
-        setLoading(false);
+        setResolvedRequest({ query, reload });
       });
 
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      paginationRequest.current?.abort();
+    };
   }, [query, reload]);
 
   async function loadMore() {
@@ -560,26 +573,30 @@ export default function HomePage() {
     }
 
     const currentPage = nextPage;
+    const controller = new AbortController();
+    paginationRequest.current = controller;
 
     setLoadingMore(true);
 
     try {
-      const page = await fetchTasks({
-        ...query,
-        page: currentPage,
-      });
+      const page = await fetchTasks({ ...query, page: currentPage }, controller.signal);
+      if (controller.signal.aborted) return;
 
       setTasks((previous) => [...previous, ...page.results.map(adaptTask)]);
 
       setNextPage(page.next ? currentPage + 1 : null);
     } catch (reason) {
+      if (controller.signal.aborted) return;
       setError(
         reason instanceof Error
           ? reason.message
           : "دریافت صفحه بعد با خطا مواجه شد.",
       );
     } finally {
-      setLoadingMore(false);
+      if (paginationRequest.current === controller) {
+        paginationRequest.current = null;
+        setLoadingMore(false);
+      }
     }
   }
 
@@ -963,7 +980,8 @@ export default function HomePage() {
                 className={`${styles.allCategory} ${
                   activeCategory === "all" ? styles.categoryActive : ""
                 }`}
-                onClick={() => setActiveCategory("all")}
+                aria-pressed={activeCategory === "all"}
+                onClick={() => selectCategory("all")}
               >
                 همه کارها
                 <Icon name="chevron" size={16} />
@@ -977,7 +995,7 @@ export default function HomePage() {
 
               <nav className={styles.categoryNav}>
                 {topCategories.map((category) => {
-                  const expanded = expandedCategory === category.category_id;
+                  const expanded = activeParent === category.category_id && collapsedCategory !== category.category_id;
 
                   return (
                     <div
@@ -992,12 +1010,13 @@ export default function HomePage() {
                             : ""
                         }`}
                         aria-expanded={expanded}
+                        aria-pressed={activeCategory === category.category_id}
                         onClick={() => {
-                          setExpandedCategory(
-                            expanded ? "" : category.category_id,
-                          );
-
-                          setActiveCategory(category.category_id);
+                          if (category.category_id === activeCategory) {
+                            setCollapsedCategory(expanded ? category.category_id : "");
+                          } else {
+                            selectCategory(category.category_id);
+                          }
                         }}
                       >
                         {category.name}
@@ -1017,8 +1036,9 @@ export default function HomePage() {
                                 type="button"
                                 key={child.category_id}
                                 className={styles.subCategory}
+                                aria-pressed={activeCategory === child.category_id}
                                 onClick={() =>
-                                  setActiveCategory(child.category_id)
+                                  selectCategory(child.category_id)
                                 }
                               >
                                 <span className={styles.subDot} />
@@ -1242,7 +1262,7 @@ export default function HomePage() {
                     <button
                       type="button"
                       onClick={() => {
-                        setActiveCategory("all");
+                        selectCategory("all");
                         setFilters({
                           ...initialFilters,
                         });

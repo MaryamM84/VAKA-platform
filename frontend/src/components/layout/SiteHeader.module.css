@@ -200,6 +200,14 @@
   backdrop-filter: blur(8px);
 }
 .dropdownTitle { margin: 0 0 8px; font-size: 14px; font-weight: 800; color: #1f6f62; }
+@media (min-width: 1281px) {
+  .dropdown::before {
+    position: absolute;
+    inset: -15px 0 auto;
+    height: 15px;
+    content: "";
+  }
+}
 .dropdownLink { display: block; padding: 8px 10px; border-radius: 8px; color: #334155; text-decoration: none; }
 .dropdownLink:hover { background: #e3f0eb; }
 .dropdownNote { margin: 4px 0 0; font-size: 12px; line-height: 1.9; color: #64748b; }
@@ -457,6 +465,7 @@
 
 @media (max-width: 790px) {
   .header { height: 174px; }
+  .landingHeader { height: var(--landing-header-height, 144px); }
   .shell {
     top: 18px;
     width: calc(100% - 28px);
@@ -493,6 +502,12 @@
   .notificationWrap .roundButton[aria-expanded="true"] { background: #e7f2ee; }
   .mobileNav { top: 95px; right: 14px; }
   .decorDot { top: 154px; }
+  .landingHeader .decorDot {
+    top: auto;
+    bottom: 2px;
+    width: 8px;
+    height: 8px;
+  }
 }
 @media (max-width: 480px) {
   .shell { padding: 0 11px; }

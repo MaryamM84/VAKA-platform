@@ -198,6 +198,7 @@ function setupPointerMotion(root: HTMLElement, signal: AbortSignal) {
 
   const cursor = root.querySelector<HTMLElement>("[data-vaka-cursor]");
   let frame = 0;
+  let lastFrameTime = 0;
   let targetX = innerWidth / 2;
   let targetY = innerHeight / 2;
   let cursorX = targetX;
@@ -237,10 +238,13 @@ function setupPointerMotion(root: HTMLElement, signal: AbortSignal) {
     options,
   );
 
-  function moveCursor() {
+  function moveCursor(timestamp: number) {
     if (!cursor) return;
-    cursorX += (targetX - cursorX) * 0.38;
-    cursorY += (targetY - cursorY) * 0.38;
+    const elapsed = Math.max(0, timestamp - lastFrameTime);
+    const follow = 1 - Math.exp(-elapsed / 24);
+    lastFrameTime = timestamp;
+    cursorX += (targetX - cursorX) * follow;
+    cursorY += (targetY - cursorY) * follow;
     cursor.style.transform = `translate3d(${cursorX - 4}px, ${cursorY - 5}px, 0)`;
     frame =
       Math.abs(targetX - cursorX) + Math.abs(targetY - cursorY) > 0.12
@@ -250,20 +254,30 @@ function setupPointerMotion(root: HTMLElement, signal: AbortSignal) {
   window.addEventListener(
     "pointermove",
     (event) => {
-      if (event.pointerType !== "mouse") return;
+      if (event.pointerType !== "mouse" || !cursor) return;
       targetX = event.clientX;
       targetY = event.clientY;
-      root.classList.add("has-vaka-cursor");
-      cursor?.classList.add("is-visible");
-      cursor?.classList.toggle(
+      if (!cursor.classList.contains("is-visible")) {
+        cursorX = targetX;
+        cursorY = targetY;
+        cursor.style.transform = `translate3d(${cursorX - 4}px, ${cursorY - 5}px, 0)`;
+        root.classList.add("has-vaka-cursor");
+        cursor.classList.add("is-visible");
+      }
+      cursor.classList.toggle(
         "is-link",
         event.target instanceof Element && !!event.target.closest(interactive),
       );
-      if (!frame) frame = requestAnimationFrame(moveCursor);
+      if (!frame) {
+        lastFrameTime = performance.now();
+        frame = requestAnimationFrame(moveCursor);
+      }
     },
     options,
   );
   const hideCursor = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
     root.classList.remove("has-vaka-cursor");
     cursor?.classList.remove("is-visible", "is-link", "is-pressed");
   };
@@ -284,8 +298,5 @@ function setupPointerMotion(root: HTMLElement, signal: AbortSignal) {
     options,
   );
   window.addEventListener("pointercancel", hideCursor, options);
-  return () => {
-    cancelAnimationFrame(frame);
-    hideCursor();
-  };
+  return hideCursor;
 }

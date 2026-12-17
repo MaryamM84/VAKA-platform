@@ -1,5 +1,6 @@
 from drf_spectacular.utils import extend_schema, OpenApiResponse
 
+from accounts.captcha import CAPTCHA_HEADER, require_captcha
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -78,12 +79,14 @@ class RegisterView(APIView):
     throttle_scope = "register"
 
     @extend_schema(
+        parameters=[CAPTCHA_HEADER],
         tags=["Authentication"],
         summary="Register and request phone verification OTP",
         request=RegisterSerializer,
         responses={201: OTPPendingResponseSerializer},
     )
     def post(self, request):
+        require_captcha(request, "register")
         serializer = RegisterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -164,6 +167,7 @@ class PasswordLoginView(APIView):
     throttle_scope = "login_password"
 
     @extend_schema(
+        parameters=[CAPTCHA_HEADER],
         tags=["Authentication"],
         summary="Login with phone and password",
         request=PasswordLoginSerializer,
@@ -175,6 +179,7 @@ class PasswordLoginView(APIView):
         },
     )
     def post(self, request):
+        require_captcha(request, "password")
 
         serializer = PasswordLoginSerializer(
             data=request.data,
@@ -239,11 +244,13 @@ class OTPLoginSendView(APIView):
     serializer_class = OTPPhoneSerializer
 
     @extend_schema(
+        parameters=[CAPTCHA_HEADER],
         tags=["Authentication"],
         summary="Request login OTP",
         request=OTPPhoneSerializer,
     )
     def post(self, request):
+        require_captcha(request, "otp")
         serializer = OTPPhoneSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -319,11 +326,13 @@ class OTPResendView(APIView):
     serializer_class = OTPResendSerializer
 
     @extend_schema(
+        parameters=[CAPTCHA_HEADER],
         tags=["Authentication"],
         summary="Resend OTP",
         request=OTPResendSerializer,
     )
     def post(self, request):
+        require_captcha(request, "resend")
         serializer = OTPResendSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 

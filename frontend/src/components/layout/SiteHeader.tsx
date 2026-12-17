@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps } from "react";
 import styles from "./SiteHeader.module.css";
 
 type IconName = "chevron" | "search" | "bell" | "plus" | "menu" | "close" | "user" | "logout";
@@ -97,15 +97,64 @@ function SearchBox({ mobile = false, isHome }: { mobile?: boolean; isHome: boole
   );
 }
 
+const DESKTOP_DROPDOWNS = "vaka-desktop-dropdowns";
+
+function isDesktopMouse(pointerType: string) {
+  return pointerType === "mouse" && window.matchMedia("(min-width: 1281px)").matches;
+}
+
+const dropdownEvents: Pick<ComponentProps<"details">, "onPointerEnter" | "onPointerLeave" | "onClick" | "onBlur"> = {
+  onPointerEnter(event) {
+    if (isDesktopMouse(event.pointerType)) event.currentTarget.open = true;
+  },
+  onPointerLeave(event) {
+    if (isDesktopMouse(event.pointerType)) event.currentTarget.open = false;
+  },
+  onClick(event) {
+    if (!(event.target instanceof Element)) return;
+    if (event.target.closest("a[href], button")) {
+      event.currentTarget.open = false;
+    } else if (
+      event.target.closest("summary") &&
+      event.nativeEvent instanceof PointerEvent &&
+      isDesktopMouse(event.nativeEvent.pointerType)
+    ) {
+      event.preventDefault();
+      event.currentTarget.open = true;
+    }
+  },
+  onBlur(event) {
+    if (!event.currentTarget.contains(event.relatedTarget) && !event.currentTarget.matches(":hover")) {
+      event.currentTarget.open = false;
+    }
+  },
+};
+
 export default function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const isHome = pathname === "/";
   const user = useCurrentUser();
+  const header = useRef<HTMLElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const displayName = user?.full_name.trim() || user?.phone || "حساب من";
   const avatarInitial = user?.full_name.trim().charAt(0).toUpperCase() || "م";
+
+  useEffect(() => {
+    const dismissDropdown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      const dropdown = header.current?.querySelector<HTMLDetailsElement>(
+        `details[name="${DESKTOP_DROPDOWNS}"][open]`,
+      );
+      if (!dropdown) return;
+      const hadFocus = dropdown.contains(document.activeElement);
+      dropdown.open = false;
+      if (hadFocus) dropdown.querySelector("summary")?.focus();
+    };
+    window.addEventListener("keydown", dismissDropdown);
+    return () => window.removeEventListener("keydown", dismissDropdown);
+  }, []);
 
   function logout() {
     try {
@@ -118,6 +167,7 @@ export default function SiteHeader() {
 
   return (
     <header
+      ref={header}
       className={isHome ? `${styles.header} ${styles.landingHeader}` : styles.header}
       data-landing-header={isHome ? "" : undefined}
     >
@@ -162,7 +212,7 @@ export default function SiteHeader() {
           >
            خانه
           </Link>
-          <details className={styles.navDetails}>
+          <details key={`services-${pathname}`} name={DESKTOP_DROPDOWNS} className={styles.navDetails} {...dropdownEvents}>
             <summary className={styles.navSummary}>
               خدمات و دسته‌بندی‌ها <Icon name="chevron" size={18} />
             </summary>
@@ -173,7 +223,7 @@ export default function SiteHeader() {
               <Link href="/marketplace" className={styles.dropdownLink}>مرور سفارش‌ها</Link>
             </div>
           </details>
-          <details className={styles.navDetails}>
+          <details key={`support-${pathname}`} name={DESKTOP_DROPDOWNS} className={styles.navDetails} {...dropdownEvents}>
             <summary className={styles.navSummary}>
               ارتباط و پشتیبانی <Icon name="chevron" size={18} />
             </summary>
@@ -215,7 +265,7 @@ export default function SiteHeader() {
               >
                 <span className={styles.avatar}>{avatarInitial}</span>
               </Link>
-              <details className={styles.profileMenu}>
+              <details key={pathname} name={DESKTOP_DROPDOWNS} className={styles.profileMenu} {...dropdownEvents}>
                 <summary className={styles.profileMenuToggle} aria-label="باز کردن منوی حساب کاربری">
                   <Icon name="chevron" size={14} />
                 </summary>

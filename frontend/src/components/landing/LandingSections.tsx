@@ -23,9 +23,7 @@ type HeroProps = {
 };
 type CategoryProps = {
   categories: TaskCategory[];
-  activeCategory: string | null;
   categoryStatus: string;
-  onCategorySelect: (categoryId: string) => void;
 };
 type OrderProps = {
   audience: Audience;
@@ -258,38 +256,38 @@ export function Ticker() {
 
 const categoryCards = [
   {
-    aliases: ["خرید", "خرید و امور بیرون"],
+    aliases: ["خرید", "خرید و امور بیرون", "خرید و تهیه اقلام"],
     image: "category-shopping",
     title: "خرید و امور بیرون",
     description:
       "سوپرمارکت، داروخانه، خرید فوری و انجام کارهای روزانه خارج از خانه",
   },
   {
-    aliases: ["نظافت", "رسیدگی و نظافت سبک"],
+    aliases: ["نظافت", "رسیدگی و نظافت سبک", "نظافت و مرتب‌سازی"],
     image: "category-cleaning",
     title: "رسیدگی و نظافت سبک",
     description: "شستن ماشین، مرتب‌سازی، نظافت کوتاه و رسیدگی سبک منزل",
   },
   {
-    aliases: ["مراقبت", "همراهی و مراقبت کوتاه‌مدت"],
+    aliases: ["مراقبت", "همراهی و مراقبت کوتاه‌مدت", "مراقبت از حیوانات و گیاهان"],
     image: "category-care",
     title: "همراهی و مراقبت کوتاه‌مدت",
     description: "پت‌گردانی، رسیدگی کوتاه، همراهی چندساعته و سرزدن روزانه",
   },
   {
-    aliases: ["جابجایی", "جابه‌جایی", "حمل سبک و جابه‌جایی"],
+    aliases: ["جابجایی", "جابه‌جایی", "حمل سبک و جابه‌جایی", "حمل و جابه‌جایی سبک"],
     image: "category-moving",
     title: "حمل سبک و جابه‌جایی",
     description: "جابجایی وسایل کوچک، کمک در انتقال و حمل سبک داخل شهر",
   },
   {
-    aliases: ["امانت", "تحویل، همراهی و امانت"],
+    aliases: ["امانت", "تحویل، همراهی و امانت", "دریافت و تحویل بسته"],
     image: "category-parcel",
     title: "تحویل، همراهی و امانت",
     description: "رساندن بسته، همراهی مسیر، تحویل امانت و کارهای سبک بین‌راهی",
   },
   {
-    aliases: ["درسی", "درسی و نوشتاری"],
+    aliases: ["درسی", "درسی و نوشتاری", "آموزشی و دانشجویی"],
     image: "category-study",
     title: "درسی و نوشتاری",
     description: "نوشتن جزوه، حل تمرین، تایپ، ثبت و تنظیم کارهای دانشجویی",
@@ -309,7 +307,7 @@ export function getOrderArtwork(name: string) {
   return `${categoryIconPath}/${card?.image ?? "category-parcel"}.webp`;
 }
 
-export function Categories({ categories, activeCategory, categoryStatus, onCategorySelect }: CategoryProps) {
+export function Categories({ categories, categoryStatus }: CategoryProps) {
   return (
     <section
       className="section category-section cinematic-frame"
@@ -340,15 +338,8 @@ export function Categories({ categories, activeCategory, categoryStatus, onCateg
           {categoryCards.map(({ aliases, image, title, description }) => {
             const matches = categories.filter(({ name }) => matchesCategory(name, aliases));
             const categoryId = matches.length === 1 ? matches[0].category_id : null;
-            return (
-              <button
-                key={title}
-                data-filter-active={categoryId !== null && activeCategory === categoryId}
-                type="button"
-                className="category-card reveal"
-                disabled={!categoryId}
-                onClick={() => categoryId && onCategorySelect(categoryId)}
-              >
+            const content = (
+              <>
                 <span className="category-avatar">
                   <Artwork alt="" loading="lazy" src={`${categoryIconPath}/${image}.webp`} />
                 </span>
@@ -358,6 +349,20 @@ export function Categories({ categories, activeCategory, categoryStatus, onCateg
                   {!categoryId && !categoryStatus && <small>فعلاً در دسترس نیست</small>}
                 </span>
                 <span className="arrow" aria-hidden="true">{categoryId ? "←" : ""}</span>
+              </>
+            );
+            return categoryId ? (
+              <Link
+                key={title}
+                href={{ pathname: "/marketplace", query: { category_id: categoryId } }}
+                className="category-card reveal"
+                prefetch={false}
+              >
+                {content}
+              </Link>
+            ) : (
+              <button key={title} type="button" className="category-card reveal" disabled>
+                {content}
               </button>
             );
           })}

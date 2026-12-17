@@ -125,10 +125,6 @@ export default function LandingPage() {
     };
   }, [filter, search, ordersKey]);
 
-  function scrollTo(id: string) {
-    scrollToLandingSection(root.current?.querySelector(`#${id}`) ?? null);
-  }
-
   function announce(text: string) {
     clearTimeout(toastTimer.current);
     setMessage(text);
@@ -147,19 +143,6 @@ export default function LandingPage() {
   function resetRecommendation() {
     recommendationRequest.current?.abort();
     setRecommendation(null);
-  }
-
-  function selectCategory(categoryId: string) {
-    if (!isCandidate) {
-      setFilter(categoryId);
-      scrollTo("jobs");
-      return;
-    }
-
-    setSelections((current) => [categoryId, current[1], current[2]]);
-    setStep(0);
-    resetRecommendation();
-    scrollTo("match");
   }
 
   function followFooterRecommendation(event: ReactMouseEvent<HTMLDivElement>) {
@@ -240,7 +223,7 @@ export default function LandingPage() {
       <main>
         <Hero audience={audience} onAudienceChange={changeAudience} />
         <Ticker />
-        <Categories categories={mainCategories} activeCategory={isCandidate ? selections[0] : filter} categoryStatus={categoryStatus} onCategorySelect={selectCategory} />
+        <Categories categories={mainCategories} categoryStatus={categoryStatus} />
         <Journey audience={audience} />
         <Orders
           audience={audience}

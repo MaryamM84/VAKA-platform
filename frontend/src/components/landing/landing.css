@@ -5138,9 +5138,13 @@ html.vaka-landing-active:has(.vaka-landing.has-vaka-cursor)
 
 @media (max-width: 790px) {
   html.vaka-landing-active {
-    --landing-header-height: 174px;
+    --landing-header-height: 144px;
   }
   :where(.vaka-landing) .hero {
-    padding-top: 182px !important;
+    padding-top: calc(var(--landing-header-height, 144px) + 20px) !important;
+  }
+  :where(.vaka-landing) .hero-visual {
+    overflow: visible;
+    clip-path: inset(-16px 0 0);
   }
 }

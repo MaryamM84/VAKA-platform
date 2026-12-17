@@ -465,6 +465,7 @@
 
 @media (max-width: 790px) {
   .header { height: 174px; }
+  .landingHeader { height: var(--landing-header-height, 144px); }
   .shell {
     top: 18px;
     width: calc(100% - 28px);
@@ -501,6 +502,12 @@
   .notificationWrap .roundButton[aria-expanded="true"] { background: #e7f2ee; }
   .mobileNav { top: 95px; right: 14px; }
   .decorDot { top: 154px; }
+  .landingHeader .decorDot {
+    top: auto;
+    bottom: 2px;
+    width: 8px;
+    height: 8px;
+  }
 }
 @media (max-width: 480px) {
   .shell { padding: 0 11px; }

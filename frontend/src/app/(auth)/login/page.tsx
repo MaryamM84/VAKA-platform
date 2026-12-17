@@ -1,6 +1,7 @@
 "use client";
 
 import { getLoginDestination } from "@/lib/admin-api";
+import { useCaptcha } from "@/components/auth/CaptchaWidget";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AuthPasswordField, AuthPhoneField } from "@/components/auth/AuthFields";
@@ -45,6 +46,7 @@ function getErrorMessage(error: unknown) {
 
 export default function LoginPage() {
   const router = useRouter();
+  const captcha = useCaptcha();
   const [step, setStep] = useState<LoginStep>("form");
   const [method, setMethod] = useState<LoginMethod>("password");
   const [phone, setPhone] = useState("");
@@ -70,6 +72,7 @@ export default function LoginPage() {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitting) return;
     setFormError("");
     setTouched({ phone: true, password: true });
 
@@ -79,13 +82,15 @@ export default function LoginPage() {
     setIsSubmitting(true);
     try {
       if (method === "sms") {
-        await sendLoginOtp(phone);
+        const sent = await captcha.run("otp", (token) => sendLoginOtp(phone, token));
+        if (sent === null) return;
         setOtpError("");
         setStep("otp");
         return;
       }
 
-      const auth = await loginWithPassword(phone, password);
+      const auth = await captcha.run("password", (token) => loginWithPassword(phone, password, token));
+      if (!auth) return;
       saveAuthSession(auth, remember);
       router.replace(await getLoginDestination());
     } catch (error) {
@@ -113,8 +118,8 @@ export default function LoginPage() {
     setResendLoading(true);
     setOtpError("");
     try {
-      await resendOtp(phone, "LOGIN");
-      return true;
+      const sent = await captcha.run("resend", (token) => resendOtp(phone, "LOGIN", token));
+      return sent !== null;
     } catch (error) {
       setOtpError(getErrorMessage(error));
       return false;
@@ -125,6 +130,7 @@ export default function LoginPage() {
 
   return (
     <>
+      {captcha.widget}
       {step === "otp" ? (
         <OtpVerification
           phone={phone}

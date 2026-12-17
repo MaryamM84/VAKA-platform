@@ -1,3 +1,4 @@
+import { checkCaptchaError, rateLimitMessage } from "./request-errors";
 /**
  * VAKA authentication API client.
  * The OpenAPI document contains paths and schemas but does not define a server URL.
@@ -101,7 +102,7 @@ function getApiErrorMessage(payload: unknown, status: number): string {
   }
 }
 
-async function postJson<T>(path: string, body: unknown): Promise<T> {
+export async function postJson<T>(path: string, body: unknown, captchaToken?: string): Promise<T> {
   const endpoint = getEndpoint(path);
   let response: Response;
 
@@ -109,6 +110,7 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
     response = await fetch(endpoint, {
       method: "POST",
       headers: {
+        ...(captchaToken ? { "X-Captcha-Token": captchaToken } : {}),
         Accept: "application/json",
         "Content-Type": "application/json",
       },
@@ -119,6 +121,7 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
     throw new Error("ارتباط با سرور برقرار نشد. اتصال اینترنت و آدرس API را بررسی کنید.");
   }
 
+  if (response.status === 429) throw new Error(rateLimitMessage(response));
   const responseText = await response.text();
   let payload: unknown = null;
 
@@ -131,18 +134,19 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
   }
 
   if (!response.ok) {
+    checkCaptchaError(payload);
     throw new Error(getApiErrorMessage(payload, response.status));
   }
 
   return payload as T;
 }
 
-export function loginWithPassword(phone: string, password: string) {
-  return postJson<AuthResponse>("/api/auth/login/password/", { phone, password });
+export function loginWithPassword(phone: string, password: string, token: string) {
+  return postJson<AuthResponse>("/api/auth/login/password/", { phone, password }, token);
 }
 
-export function sendLoginOtp(phone: string) {
-  return postJson<void>("/api/auth/login/otp/send/", { phone });
+export function sendLoginOtp(phone: string, token: string) {
+  return postJson<void>("/api/auth/login/otp/send/", { phone }, token).then(() => true);
 }
 
 export function verifyLoginOtp(payload: OtpVerifyPayload) {
@@ -152,21 +156,22 @@ export function verifyLoginOtp(payload: OtpVerifyPayload) {
 export function registerWithPassword(
   phone: string,
   password: string,
-  passwordConfirm: string
+  passwordConfirm: string,
+  token: string
 ) {
   return postJson<OtpPendingResponse>("/api/auth/register/", {
     phone,
     password,
     password_confirm: passwordConfirm,
-  });
+  }, token);
 }
 
 export function verifyRegistrationOtp(payload: OtpVerifyPayload) {
   return postJson<AuthResponse>("/api/auth/register/verify-otp/", payload);
 }
 
-export function resendOtp(phone: string, purpose: OtpPurpose) {
-  return postJson<void>("/api/auth/otp/resend/", { phone, purpose });
+export function resendOtp(phone: string, purpose: OtpPurpose, token: string) {
+  return postJson<void>("/api/auth/otp/resend/", { phone, purpose }, token).then(() => true);
 }
 
 export function refreshAccessToken(refresh: string) {

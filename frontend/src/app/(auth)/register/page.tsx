@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useCaptcha } from "@/components/auth/CaptchaWidget";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { CaptchaError } from "@/lib/request-errors";
+import { useEffect, useState } from "react";
 import { AuthPasswordField, AuthPhoneField } from "@/components/auth/AuthFields";
 import { AuthHeading, AuthSubmit } from "@/components/auth/AuthScreen";
 import styles from "@/components/auth/AuthScreen.module.css";
@@ -37,13 +39,15 @@ function getErrorMessage(error: unknown) {
 
 export default function RegisterPage() {
   const router = useRouter();
+  const captcha = useCaptcha();
   const [step, setStep] = useState<RegisterStep>("form");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
-  const [accepted, setAccepted] = useState(false);
+  const [proof, setProof] = useState<{ token: string; until: number } | null>(null);
+  const accepted = !!proof || captcha.action === "register";
   const [touched, setTouched] = useState({
     phone: false,
     password: false,
@@ -55,6 +59,25 @@ export default function RegisterPage() {
   const [otpLoading, setOtpLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [otpError, setOtpError] = useState("");
+
+  async function acceptTerms() {
+    setFormError("");
+    setSubmitted(false);
+    setProof(null);
+    const result = await captcha.request("register");
+    if (result) {
+      setProof({ token: result.token, until: Date.now() + result.expires_in * 1000 });
+    }
+  }
+
+  useEffect(() => {
+    if (!proof || isSubmitting) return;
+    const timer = window.setTimeout(() => {
+      setProof(null);
+      setFormError("مهلت کپچا تمام شد. برای ادامه دوباره تیک را بزنید.");
+    }, Math.max(0, proof.until - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [proof, isSubmitting]);
 
   const phoneError = touched.phone ? validatePhone(phone) : "";
   const passwordError = touched.password ? validatePassword(password) : "";
@@ -80,14 +103,18 @@ export default function RegisterPage() {
       validatePassword(password) ||
       !passwordConfirm ||
       passwordConfirm !== password ||
-      !accepted
+      !proof || isSubmitting
     ) {
       return;
     }
 
+    if (proof.until <= Date.now()) {
+      await acceptTerms();
+      return;
+    }
     setIsSubmitting(true);
     try {
-      const result = await registerWithPassword(phone, password, passwordConfirm);
+      const result = await registerWithPassword(phone, password, passwordConfirm, proof.token);
       if (!result?.requires_verification) {
         throw new Error(
           result?.detail ||
@@ -95,10 +122,14 @@ export default function RegisterPage() {
         );
       }
 
+      setProof(null);
       setOtpError("");
       setStep("otp");
     } catch (error) {
-      setFormError(getErrorMessage(error));
+      setProof(null);
+      setSubmitted(false);
+      if (error instanceof CaptchaError) await acceptTerms();
+      else setFormError(getErrorMessage(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -122,8 +153,8 @@ export default function RegisterPage() {
     setResendLoading(true);
     setOtpError("");
     try {
-      await resendOtp(phone, "REGISTER");
-      return true;
+      const sent = await captcha.run("resend", (token) => resendOtp(phone, "REGISTER", token));
+      return sent !== null;
     } catch (error) {
       setOtpError(getErrorMessage(error));
       return false;
@@ -134,6 +165,7 @@ export default function RegisterPage() {
 
   return (
     <>
+      {captcha.widget}
       {step === "otp" ? (
         <OtpVerification
           phone={phone}
@@ -191,23 +223,24 @@ export default function RegisterPage() {
                   <input
                     type="checkbox"
                     checked={accepted}
-                    onChange={(event) => setAccepted(event.target.checked)}
+                    disabled={isSubmitting}
+                    onChange={(event) => event.target.checked ? void acceptTerms() : setProof(null)}
                     aria-invalid={!accepted && Boolean(termsError)}
                     aria-describedby={accepted ? undefined : termsError ? "register-terms-error" : "register-terms-hint"}
                   />
-                  <span><Link href="/terms" className={styles.link}>قوانین و حریم خصوصی</Link> را می‌پذیرم.</span>
+                  <span>ربات نیستم و <Link href="/terms" target="_blank" rel="noopener noreferrer" className={styles.link}><strong>قوانین و حریم خصوصی</strong></Link> را می‌پذیرم.</span>
                 </label>
                 <div className={styles.termsFeedback} data-expanded={!accepted} inert={accepted}>
                   <div className={styles.termsFeedbackBody}>
                     <FieldError id="register-terms-error" message={termsError} />
-                    <p id="register-terms-hint" className={styles.termsHint}>برای فعال شدن دکمه، پذیرش قوانین را علامت بزنید.</p>
+                    <p id="register-terms-hint" className={styles.termsHint}>برای ادامه، تیک را بزنید و کپچا را انجام دهید.</p>
                   </div>
                 </div>
               </div>
             </div>
 
             {formError && <div className={styles.formNotice}><FieldError message={formError} /></div>}
-            <AuthSubmit disabled={isSubmitting || !accepted}>
+            <AuthSubmit disabled={isSubmitting || !proof}>
               {isSubmitting ? "در حال ثبت‌نام..." : "ایجاد حساب کاربری"}
             </AuthSubmit>
           </form>

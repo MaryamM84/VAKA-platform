@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { apiRequest } from "@/lib/task-api";
 import Link from "next/link";
 import type { TaskFormData } from "../types";
 
@@ -351,6 +352,35 @@ export default function Step5Review({
 }: Props) {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [feedback, setFeedback] = useState("");
+  const [checking, setChecking] = useState(false);
+  const [advice, setAdvice] = useState("");
+  const [checkError, setCheckError] = useState("");
+
+  async function checkConsistency() {
+    if (checking) return;
+    setChecking(true);
+    setAdvice("");
+    setCheckError("");
+    try {
+      const result = await apiRequest<{ message: string; reason: string | null }>(
+        "/api/tasks/ai-consistency/",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            title: data.title,
+            description: data.description,
+            estimated_duration_minutes: Number(normalizeDigits(data.estimatedDurationMinutes)),
+          }),
+        },
+      );
+      setAdvice([result.message, result.reason].filter(Boolean).join(" "));
+    } catch (error) {
+      setCheckError(error instanceof Error ? error.message : "بررسی هوشمند انجام نشد.");
+    } finally {
+      setChecking(false);
+    }
+  }
+
   const locked = pending !== null || published || completed;
 
   const isRoute = data.locationMode === "route";
@@ -623,6 +653,16 @@ export default function Step5Review({
             </p>
           </div>
         </div>
+      </section>
+
+      <section className="rounded-xl border border-[var(--vaka-border-soft)] p-4 text-sm">
+        <button type="button" className="font-bold text-[var(--vaka-primary)] disabled:opacity-60"
+          disabled={locked || checking || isSavingDraft || isPublishing}
+          onClick={checkConsistency}>
+          {checking ? "در حال بررسی…" : "بررسی هوشمند عنوان، شرح و زمان کار (اختیاری)"}
+        </button>
+        {checkError && <p role="alert" className="mt-2 text-red-600">{checkError}</p>}
+        {advice && <p role="status" className="mt-2">{advice}</p>}
       </section>
 
       {/* ۵. تأیید شرایط */}

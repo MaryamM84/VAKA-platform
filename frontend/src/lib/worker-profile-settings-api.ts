@@ -1,3 +1,4 @@
+import { rateLimitMessage } from "./request-errors";
 import { getAccessToken } from "./auth-api";
 
 export interface TaskCategoryRecord {
@@ -131,6 +132,7 @@ async function apiRequest<T>(
     throw new Error("ارتباط با سرور برقرار نشد. اتصال و آدرس API را بررسی کنید.");
   }
 
+  if (response.status === 429) throw new Error(rateLimitMessage(response));
   const responseText = await response.text();
   let payload: unknown = null;
   if (responseText) {

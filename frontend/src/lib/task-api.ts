@@ -1,3 +1,4 @@
+import { checkCaptchaError, rateLimitMessage } from "./request-errors";
 
 import {
   getAccessToken,
@@ -258,7 +259,9 @@ export async function apiResponse(
   }
 
   if (!response.ok) {
+    if (response.status === 429) throw new ApiRequestError(rateLimitMessage(response), 429);
     const payload = await parseResponse(response);
+    checkCaptchaError(payload);
     throw new ApiRequestError(getErrorMessage(payload, response.status), response.status);
   }
   return response;

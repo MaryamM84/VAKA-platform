@@ -1,0 +1,70 @@
+.card {
+  background: var(--vaka-surface);
+  border: 1px solid var(--vaka-border);
+  border-radius: var(--vaka-radius-lg);
+  padding: 18px;
+  overflow-wrap: anywhere;
+}
+.card legend {
+  font-weight: 750;
+}
+.card p {
+  font-size: 13px;
+  color: var(--vaka-text-secondary);
+  white-space: pre-wrap;
+}
+.card p[role="alert"] {
+  color: var(--vaka-danger);
+}
+.card textarea {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  border: 1px solid var(--vaka-border);
+  border-radius: 10px;
+  padding: 8px;
+  resize: vertical;
+}
+.card button {
+  margin-top: 10px;
+}
+.card button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.stars {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 4px 0;
+  color: var(--vaka-primary);
+}
+.stars label {
+  position: relative;
+  font-size: 28px;
+  color: #99aaa3;
+}
+.stars input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.stars label:focus-within {
+  outline: 2px solid var(--vaka-primary);
+  border-radius: 8px;
+}
+.stars span {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 44px;
+}
+.stars label[data-active="true"] {
+  color: var(--vaka-warning);
+}
+.stars strong {
+  margin-inline-start: 8px;
+}

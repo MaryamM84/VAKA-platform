@@ -354,6 +354,7 @@ class AssignmentPreviewBidSerializer(serializers.Serializer):
 
 class AssignmentPreviewExecutorSerializer(serializers.Serializer):
     profile_id = serializers.UUIDField()
+    user_id = serializers.UUIDField()
     full_name = serializers.CharField(allow_blank=True)
     avatar_type = serializers.CharField(allow_null=True)
     avatar_id = serializers.CharField(allow_null=True)
@@ -362,8 +363,8 @@ class AssignmentPreviewExecutorSerializer(serializers.Serializer):
     verification_status = serializers.CharField()
     completed_tasks_count = serializers.IntegerField()
     active_tasks_count = serializers.IntegerField()
-    average_rating = serializers.FloatField(allow_null=True)
-    rating_count = serializers.IntegerField(allow_null=True)
+    average_rating = serializers.FloatField(min_value=0, max_value=5)
+    rating_count = serializers.IntegerField(min_value=0)
 
 
 class AssignmentPreviewReservationSerializer(serializers.Serializer):

@@ -18,8 +18,8 @@ class EmployerAssignedExecutorSerializer(serializers.Serializer):
     service_area_region = serializers.CharField(allow_blank=True)
     completed_tasks_count = serializers.IntegerField()
     active_tasks_count = serializers.IntegerField()
-    average_rating = serializers.FloatField(allow_null=True)
-    rating_count = serializers.IntegerField(allow_null=True)
+    average_rating = serializers.FloatField(min_value=0, max_value=5)
+    rating_count = serializers.IntegerField(min_value=0)
     can_view_phone = serializers.BooleanField()
     phone = serializers.CharField(allow_null=True)
 

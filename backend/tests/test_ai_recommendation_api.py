@@ -8,7 +8,8 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from accounts.models import ExecutorProfile, Role, User, UserRole, WorkerAvailability
-from offers.models import Bid
+from offers.models import Bid, BidStatus
+from reviews.models import Rating, RatingReviewerRole
 from tasks.models import Task, TaskCategory, TaskLocation, TaskStatusHistory
 from ai.recommendations.service import load_history
 
@@ -115,16 +116,24 @@ def test_live_data_and_history(client, executor, settings):
     create_task('Outside city', city='Karaj')
     prior = create_task('Prior', status='COMPLETED')
     Bid.objects.create(task=prior, executor_profile=profile, proposed_wage_amount=1000000,
-        proposed_duration_minutes=60, message='done', status='ACCEPTED')
+        proposed_duration_minutes=60, message='done', status=BidStatus.ACCEPTED)
     TaskStatusHistory.objects.create(task=prior, to_status='COMPLETED')
+    Rating.objects.create(
+        task=prior,
+        reviewer=employer,
+        reviewee=user,
+        reviewer_role=RatingReviewerRole.EMPLOYER,
+        score=4,
+        comment='Good work.',
+    )
     history = load_history(str(profile.pk), timezone.now()+timedelta(seconds=1))
-    assert len(history) == 1 and history[0]['rating'] is None
+    assert len(history) == 1 and history[0]['rating'] == 4
     response = client.get(reverse('task-recommendations'))
     assert response.status_code == 200, response.data
     assert response.data['ranking_method'] == 'baseline'
     assert not response.data['is_demo']
     assert [r['task_id'] for r in response.data['recommendations']] == [str(valid.pk)]
-    assert response.data['recommendations'][0]['components']['history'] == pytest.approx(.85)
+    assert response.data['recommendations'][0]['components']['history'] == pytest.approx(.94)
 
 
 def test_provider_failure_returns_exact_baseline(client, settings, monkeypatch):

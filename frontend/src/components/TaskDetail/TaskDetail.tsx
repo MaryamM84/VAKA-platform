@@ -1,4 +1,5 @@
 "use client";
+import { rateLimitMessage } from "@/lib/request-errors";
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -161,6 +162,7 @@ async function getTaskDetailFromApi(
 
   const body: unknown = await response.json().catch(() => null);
 
+  if (response.status === 429) throw new Error(rateLimitMessage(response));
   if (!response.ok) {
     let message: string | null = null;
 
@@ -652,7 +654,7 @@ function TaskDetailView({ task, onBack, employer }: TaskDetailViewProps) {
                   location: task.locationAddress || task.originAddress,
                   requestedDeliveryMinutes: task.estimatedDurationMinutes,
                 }}
-                onSubmit={async (draft) => {
+                onSubmit={async (draft, _task, captchaToken) => {
                   const currency = task.currencyCode?.toUpperCase();
                   if (currency !== "IRR" && currency !== "IRT") {
                     throw new Error("ثبت پیشنهاد برای واحد پول این تسک پشتیبانی نمی‌شود.");
@@ -667,6 +669,7 @@ function TaskDetailView({ task, onBack, employer }: TaskDetailViewProps) {
                   }
                   const bid = await apiRequest<WorkerBidApi>("/api/offers/bids/", {
                     method: "POST",
+                    headers: { "X-Captcha-Token": captchaToken },
                     body: JSON.stringify({
                       task_id: String(task.id),
                       proposed_wage_amount: wage,

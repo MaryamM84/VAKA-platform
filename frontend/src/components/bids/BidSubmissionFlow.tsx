@@ -10,6 +10,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { useCaptcha } from "@/components/auth/CaptchaWidget";
 import { createPortal } from "react-dom";
 import styles from "./BidSubmissionFlow.module.css";
 
@@ -44,6 +45,7 @@ export type BidSubmissionResult = {
 export type BidSubmissionHandler = (
   draft: BidDraft,
   task: BidTaskSummary,
+  captchaToken: string,
 ) => Promise<BidSubmissionResult>;
 
 type BidSubmissionFlowProps = {
@@ -249,6 +251,7 @@ function BidSubmissionFlowContent({
   const [validityDays, setValidityDays] = useState(2);
   const [validityInput, setValidityInput] = useState("۲");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const captcha = useCaptcha();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<BidSubmissionResult | null>(null);
@@ -258,7 +261,6 @@ function BidSubmissionFlowContent({
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const onCloseRef = useRef(onClose);
   const isOpen = Boolean(task);
-  const hasSubmitHandler = Boolean(onSubmit);
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -277,6 +279,7 @@ function BidSubmissionFlowContent({
     closeButtonRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.target instanceof Element && event.target.closest("dialog[open]")) return;
       if (event.key === "Escape") {
         event.preventDefault();
         if (!submittingRef.current) onCloseRef.current();
@@ -438,8 +441,9 @@ function BidSubmissionFlowContent({
 
     try {
       const submissionResult = onSubmit
-        ? await onSubmit(draft, task)
+        ? await captcha.run("bid", (token) => onSubmit(draft, task, token))
         : await saveDemoBid(draft, task);
+      if (submissionResult === null) return;
 
       if (!submissionResult?.trackingCode) {
         throw new Error(
@@ -1030,7 +1034,7 @@ function BidSubmissionFlowContent({
     </div>
   );
 
-  return createPortal(modal, document.body);
+  return createPortal(<>{modal}{captcha.widget}</>, document.body);
 }
 
 export default function BidSubmissionFlow(

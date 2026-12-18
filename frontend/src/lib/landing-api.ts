@@ -1,3 +1,4 @@
+import { RateLimitError, rateLimitMessage } from "./request-errors";
 import type { TaskCategory } from "./task-api";
 import type { DiscoverableTaskApi } from "./worker-api";
 
@@ -38,7 +39,8 @@ async function publicRequest<T>(path: string, signal: AbortSignal, body?: object
       : { Accept: "application/json" },
     body: body && JSON.stringify(body),
   });
-  if (!response.ok) throw new Error(`Vaka public API returned ${response.status}`);
+  if (response.status === 429) throw new RateLimitError(rateLimitMessage(response));
+  if (!response.ok) throw new Error("دریافت اطلاعات از واکا ممکن نشد.");
   return (await response.json()) as T;
 }
 

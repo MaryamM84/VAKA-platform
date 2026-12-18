@@ -1,5 +1,7 @@
 "use client";
 
+import { RateLimitError } from "@/lib/request-errors";
+
 import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { flushSync } from "react-dom";
@@ -54,7 +56,7 @@ function mainCategoryName(categoryId: string, categories: Map<string, TaskCatego
 }
 
 type RemoteData<T> =
-  | { status: "loading" | "error" }
+  | { status: "loading" | "error"; message?: string }
   | { status: "success"; data: T };
 
 export default function LandingPage() {
@@ -71,7 +73,7 @@ export default function LandingPage() {
   const categoryStatus = categoriesResult.status === "loading"
     ? "در حال دریافت دسته‌ها..."
     : categoriesResult.status === "error"
-      ? "دریافت دسته‌های فعال ممکن نشد. صفحه را دوباره بارگذاری کن."
+      ? categoriesResult.message ?? "دریافت دسته‌های فعال ممکن نشد. صفحه را دوباره بارگذاری کن."
       : mainCategories.length ? "" : "هنوز دستهٔ فعالی ثبت نشده است.";
   const [statsResult, setStatsResult] = useState<RemoteData<LandingStats>>({ status: "loading" });
   const stats = statsResult.status === "success" ? statsResult.data : null;
@@ -99,11 +101,11 @@ export default function LandingPage() {
     const request = new AbortController();
     getLandingCategories(request.signal).then(
       (data) => { if (!request.signal.aborted) setCategoriesResult({ status: "success", data }); },
-      () => { if (!request.signal.aborted) setCategoriesResult({ status: "error" }); },
+      (error) => { if (!request.signal.aborted) setCategoriesResult({ status: "error", message: error instanceof RateLimitError ? error.message : undefined }); },
     );
     getLandingStats(request.signal).then(
       (data) => { if (!request.signal.aborted) setStatsResult({ status: "success", data }); },
-      () => { if (!request.signal.aborted) setStatsResult({ status: "error" }); },
+      (error) => { if (!request.signal.aborted) setStatsResult({ status: "error", message: error instanceof RateLimitError ? error.message : undefined }); },
     );
     return () => {
       request.abort();
@@ -116,7 +118,7 @@ export default function LandingPage() {
     const timer = setTimeout(() => {
       getLandingTasks(filter, search, request.signal).then(
         (data) => { if (!request.signal.aborted) setOrdersResult({ key: ordersKey, result: { status: "success", data } }); },
-        () => { if (!request.signal.aborted) setOrdersResult({ key: ordersKey, result: { status: "error" } }); },
+        (error) => { if (!request.signal.aborted) setOrdersResult({ key: ordersKey, result: { status: "error", message: error instanceof RateLimitError ? error.message : undefined } }); },
       );
     }, search ? 250 : 0);
     return () => {
@@ -169,7 +171,7 @@ export default function LandingPage() {
     setRecommendation({ status: "loading" });
     recommendLandingTasks(categoryId, Number(duration), selectedMode, request.signal).then(
       (data) => { if (!request.signal.aborted) setRecommendation({ status: "success", data }); },
-      () => { if (!request.signal.aborted) setRecommendation({ status: "error" }); },
+      (error) => { if (!request.signal.aborted) setRecommendation({ status: "error", message: error instanceof RateLimitError ? error.message : undefined }); },
     );
   }
 
@@ -247,7 +249,7 @@ export default function LandingPage() {
           {!orders && <div className="jobs-empty" role="status">در حال دریافت سفارش‌ها...</div>}
           {orders?.status === "error" && (
             <div className="jobs-empty">
-              <p>دریافت سفارش‌ها ممکن نشد.</p>
+              <p>{orders.message ?? "دریافت سفارش‌ها ممکن نشد."}</p>
               <button className="btn btn-ghost" type="button" onClick={() => setOrdersRetry(ordersRetry + 1)}>تلاش دوباره</button>
             </div>
           )}
@@ -270,7 +272,7 @@ export default function LandingPage() {
               <div className="match-result active">
                 <div aria-live="polite">
                   {recommendation.status === "loading" && <p>در حال پیدا کردن سفارش‌های مرتبط...</p>}
-                  {recommendation.status === "error" && <p>دریافت پیشنهادها ممکن نشد.</p>}
+                  {recommendation.status === "error" && <p>{recommendation.message ?? "دریافت پیشنهادها ممکن نشد."}</p>}
                   {recommendation.status === "success" && (
                     <>
                       <h4>{`پیشنهادها برای «${recommendation.data.category.name}»`}</h4>
@@ -309,7 +311,7 @@ export default function LandingPage() {
             )
           }
         />
-        <Stats stats={stats} status={statsResult.status === "loading" ? "در حال دریافت آمار..." : statsResult.status === "error" ? "آمار واکا فعلاً در دسترس نیست." : ""} />
+        <Stats stats={stats} status={statsResult.status === "loading" ? "در حال دریافت آمار..." : statsResult.status === "error" ? statsResult.message ?? "آمار واکا فعلاً در دسترس نیست." : ""} />
         <Testimonials onScroll={scrollTestimonials} />
         <EverydayTasks hidden={isCandidate} />
         <Faq />

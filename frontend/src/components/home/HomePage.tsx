@@ -1,4 +1,5 @@
 "use client";
+import { rateLimitMessage } from "@/lib/request-errors";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
@@ -152,6 +153,7 @@ async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
 
   const data: unknown = await response.json().catch(() => null);
 
+  if (response.status === 429) throw new Error(rateLimitMessage(response));
   if (!response.ok) {
     throw new Error(getErrorMessage(response.status, data));
   }

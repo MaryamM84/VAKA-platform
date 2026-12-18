@@ -455,6 +455,8 @@
   .landingHeader { height: var(--landing-header-height, 144px); }
   .shell {
     top: 18px;
+    z-index: 1;
+    --notification-top: calc(100% + 9px);
     width: calc(100% - 28px);
     min-height: 70px;
     padding: 0 17px;

@@ -332,10 +332,10 @@
   }
   .popup {
     position: fixed;
-    top: 120px;
+    top: var(--notification-top, 120px);
     left: 50%;
     transform: translateX(-50%);
-    max-height: calc(100dvh - 154px);
+    max-height: calc(100dvh - var(--notification-top, 120px) - 34px);
   }
   .bell {
     width: 32px;

@@ -69,7 +69,8 @@ class TaskEmployerSummarySerializer(serializers.Serializer):
     avatar_id = serializers.CharField(allow_null=True)
     avatar_url = serializers.CharField(allow_null=True)
     completed_tasks_count = serializers.IntegerField()
-    average_rating = serializers.FloatField(allow_null=True)
+    average_rating = serializers.FloatField(min_value=0, max_value=5)
+    rating_count = serializers.IntegerField(min_value=0)
 
 
 class TaskRequirementSerializer(serializers.Serializer):

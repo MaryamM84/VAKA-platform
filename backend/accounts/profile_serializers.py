@@ -211,7 +211,8 @@ class MyProfileSerializer(serializers.Serializer):
         if not hasattr(self, "_profile_metrics_cache"):
             profile = getattr(user, "executor_profile", None)
             self._profile_metrics_cache = get_executor_profile_metrics(
-                profile=profile
+                profile=profile,
+                user=user,
             )
         return self._profile_metrics_cache
 
@@ -221,9 +222,11 @@ class MyProfileSerializer(serializers.Serializer):
     def get_active_tasks_count(self, user):
         return self._profile_metrics(user)["active_tasks_count"]
 
+    @extend_schema_field(serializers.FloatField(min_value=0, max_value=5))
     def get_average_rating(self, user):
         return self._profile_metrics(user)["average_rating"]
 
+    @extend_schema_field(serializers.IntegerField(min_value=0))
     def get_rating_count(self, user):
         return self._profile_metrics(user)["rating_count"]
 

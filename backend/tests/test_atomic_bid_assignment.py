@@ -10,6 +10,8 @@ from django.utils import timezone
 
 from rest_framework.test import APIClient, APITestCase
 
+from reviews.models import Rating, RatingReviewerRole
+
 from accounts.models import ExecutorProfile, Role, User, UserRole
 from offers.employer_bid_decisions import BidDecisionConflict
 from offers.models import Bid, BidStatus
@@ -201,6 +203,9 @@ class AtomicBidAssignmentAPITests(APITestCase):
             response.data["executor"]["full_name"], self.worker_one.full_name
         )
         self.assertEqual(
+            response.data["executor"]["user_id"], str(self.worker_one.pk)
+        )
+        self.assertEqual(
             response.data["reservation_preview"]["labor_amount"], 400000
         )
         self.assertEqual(
@@ -232,6 +237,46 @@ class AtomicBidAssignmentAPITests(APITestCase):
         self.assertEqual(self.wallet.reserved_balance, 0)
         self.assertFalse(EscrowReservation.objects.filter(task=self.task).exists())
         self.assertFalse(WalletTransaction.objects.filter(wallet=self.wallet).exists())
+
+    def test_assignment_preview_includes_real_worker_rating_aggregates(self):
+        completed_task = Task.objects.create(
+            employer_user=self.employer,
+            category=self.task.category,
+            title="Previously completed rating task",
+            description="A completed task with a worker rating.",
+            status=TaskStatus.COMPLETED,
+            estimated_duration_minutes=60,
+            wage_budget_amount=300000,
+            currency_code="IRR",
+            execution_window_start_at=timezone.now() + timedelta(days=1),
+            execution_window_end_at=timezone.now() + timedelta(days=2),
+            proposal_deadline_at=timezone.now() + timedelta(hours=12),
+            delivery_criteria="Complete the task.",
+        )
+        Bid.objects.create(
+            task=completed_task,
+            executor_profile=self.profile_one,
+            proposed_wage_amount=300000,
+            proposed_duration_minutes=60,
+            message="Completed worker assignment.",
+            status=BidStatus.ACCEPTED,
+        )
+        Rating.objects.create(
+            task=completed_task,
+            reviewer=self.employer,
+            reviewee=self.worker_one,
+            reviewer_role=RatingReviewerRole.EMPLOYER,
+            score=4,
+            comment="Good work.",
+        )
+
+        response = self.client.get(
+            f"/api/offers/employer/bids/{self.bid_one.pk}/assignment-preview/"
+        )
+
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["executor"]["average_rating"], 4.0)
+        self.assertEqual(response.data["executor"]["rating_count"], 1)
 
     def test_assignment_preview_reports_insufficient_balance_without_reserving(self):
         self.wallet.available_balance = 539999

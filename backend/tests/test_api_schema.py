@@ -24,6 +24,34 @@ class APISchemaTests(APITestCase):
         self.assertIn("/api/profile/me/availability/",schema["paths"],)
         self.assertIn("/api/profile/me/availability/{availability_id}/",schema["paths"],)
 
+    def test_rating_and_review_apis_are_documented(self):
+        response = self.client.get(reverse("schema"), {"format": "json"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        schema = response.json()
+        paths = schema["paths"]
+
+        self.assertIn("post", paths["/api/tasks/{task_id}/ratings/"])
+        self.assertIn("get", paths["/api/tasks/{task_id}/rating-eligibility/"])
+        self.assertIn("get", paths["/api/users/{user_id}/reviews/"])
+
+        # Keep the other Sprint 5 APIs in the generated OpenAPI contract too.
+        for path in (
+            "/api/tasks/ai-consistency/",
+            "/api/tasks/price-suggestion/",
+            "/api/discovery/recommendations/",
+        ):
+            with self.subTest(path=path):
+                self.assertIn(path, paths)
+
+        schemas = schema["components"]["schemas"]
+        for name in (
+            "RatingInputRequest",
+            "RatingRead",
+            "RatingEligibility",
+            "RatingListResponse",
+        ):
+            self.assertIn(name, schemas)
+
     def test_swagger_ui_is_available(self):
         response = self.client.get(reverse("swagger-ui"))
 

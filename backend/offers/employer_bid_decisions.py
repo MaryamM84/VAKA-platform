@@ -192,6 +192,7 @@ def get_employer_bid_assignment_preview(*, user, bid_id, request=None):
         },
         "executor": {
             "profile_id": profile.pk,
+            "user_id": executor_user.pk,
             "full_name": executor_user.full_name,
             "avatar_type": get_avatar_type(executor_user),
             "avatar_id": get_avatar_id(executor_user),

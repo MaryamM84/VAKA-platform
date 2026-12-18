@@ -34,7 +34,8 @@ class LandingStatsView(APIView):
             "collaborations_count": Bid.objects.filter(
                 status=BidStatus.ACCEPTED, task_id__in=published.values("pk"),
             ).values("task_id").distinct().count(),
-            # reviews/models.py has no rating model. Null means not measurable.
+            # Rating averages exist, but no approved satisfaction-percent
+            # definition is present in the product contract.
             "satisfaction_percent": None,
             "period": "ALL_TIME",
         }).data)

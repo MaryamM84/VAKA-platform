@@ -36,17 +36,43 @@ def load_history(worker_id, as_of):
     """Accepted bids and actual terminal transitions; no payment or text data."""
     from django.db.models import OuterRef, Subquery
     from offers.models import Bid, BidStatus
+    from reviews.models import Rating, RatingReviewerRole
     from tasks.models import TaskStatusHistory
-    terminal = TaskStatusHistory.objects.filter(task_id=OuterRef('task_id'),
-        to_status=OuterRef('task__status'), created_at__lt=as_of).order_by('-created_at', '-pk')
-    rows = (Bid.objects.filter(executor_profile_id=worker_id, status=BidStatus.ACCEPTED,
-        task__status__in=['COMPLETED', 'CANCELLED']).annotate(finished_at=Subquery(terminal.values('created_at')[:1]))
-        .filter(finished_at__isnull=False).values('task__category_id', 'task__status', 'finished_at'))
-    # The current project has no rating model; the frozen scorer treats None
-    # as neutral, rather than manufacturing a rating or reading financial data.
-    return [{'worker_id': str(worker_id), 'category_id': str(r['task__category_id']),
-             'status': r['task__status'], 'finished_at': r['finished_at'].isoformat(),
-             'rating': None} for r in rows]
+
+    terminal = TaskStatusHistory.objects.filter(
+        task_id=OuterRef('task_id'),
+        to_status=OuterRef('task__status'),
+        created_at__lt=as_of,
+    ).order_by('-created_at', '-pk')
+    visible_worker_rating = Rating.objects.filter(
+        task_id=OuterRef('task_id'),
+        reviewee_id=OuterRef('executor_profile__user_id'),
+        reviewer_role=RatingReviewerRole.EMPLOYER,
+        is_visible=True,
+        created_at__lt=as_of,
+    ).order_by('-created_at', '-rating_id').values('score')[:1]
+    rows = (
+        Bid.objects.filter(
+            executor_profile_id=worker_id,
+            status=BidStatus.ACCEPTED,
+            task__status__in=['COMPLETED', 'CANCELLED'],
+        )
+        .annotate(
+            finished_at=Subquery(terminal.values('created_at')[:1]),
+            rating=Subquery(visible_worker_rating),
+        )
+        .filter(finished_at__isnull=False)
+        .values('task__category_id', 'task__status', 'finished_at', 'rating')
+    )
+    # Only a visible employer-to-executor score is used. Missing or hidden
+    # feedback remains None and is treated as neutral by the frozen scorer.
+    return [{
+        'worker_id': str(worker_id),
+        'category_id': str(r['task__category_id']),
+        'status': r['task__status'],
+        'finished_at': r['finished_at'].isoformat(),
+        'rating': r['rating'],
+    } for r in rows]
 
 
 def shared_embedding_store(config, source):

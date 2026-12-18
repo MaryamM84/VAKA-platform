@@ -1,5 +1,7 @@
 from offers.models import Bid, BidStatus
 from tasks.choices import TaskStatus
+from reviews.metrics import get_user_rating_metrics
+from reviews.models import RatingReviewerRole
 
 from .models import ExecutorProfile
 
@@ -54,7 +56,10 @@ def get_worker_statistics(*, user):
     percentage = int((completed_checks * 100 / len(checks)) + 0.5)
 
     return {
-        "average_rating": None,  # No reviews/ratings model yet.
+        **get_user_rating_metrics(
+            user=user,
+            reviewer_role=RatingReviewerRole.EMPLOYER,
+        ),
         "completed_tasks_count": completed_tasks,  # Accepted bid + completed task.
         "received_offers_count": None,  # Workers submit bids; they do not receive them.
         "submitted_bids_count": submitted_bids,

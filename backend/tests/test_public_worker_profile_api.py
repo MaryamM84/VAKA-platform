@@ -50,6 +50,7 @@ class PublicWorkerProfileAPITests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         self.assertEqual(response.data["profile_id"], str(self.profile.pk))
+        self.assertEqual(response.data["user_id"], str(self.user.pk))
         self.assertEqual(response.data["full_name"], "Public Worker")
         self.assertEqual(response.data["avatar_id"], "avatar_4")
         self.assertEqual(response.data["avatar_type"], "preset")
@@ -60,8 +61,8 @@ class PublicWorkerProfileAPITests(APITestCase):
         self.assertEqual(response.data["skills"][0]["experience_years"], 5)
         self.assertEqual(response.data["completed_tasks_count"], 0)
         self.assertEqual(response.data["active_tasks_count"], 0)
-        self.assertIsNone(response.data["average_rating"])
-        self.assertIsNone(response.data["rating_count"])
+        self.assertEqual(response.data["average_rating"], 0.0)
+        self.assertEqual(response.data["rating_count"], 0)
         self.assertNotIn("phone", response.data)
         self.assertNotIn("email", response.data)
 

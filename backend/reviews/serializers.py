@@ -10,7 +10,20 @@ from payments.expense_models import ExpenseClaim
 from payments.expense_serializers import ExpenseClaimReadSerializer
 from payments.models import EscrowSettlement, WalletTransaction, WalletTransactionType
 from .evidence import MAX_EVIDENCE_FILES, validated_evidence
-from .models import Dispute, DisputeDecision, DisputeEvidence, DisputeReason, DisputeStatusHistory
+from accounts.profile_avatar_serializers import (
+    get_avatar_id,
+    get_avatar_type,
+    get_avatar_url,
+)
+from .models import (
+    Dispute,
+    DisputeDecision,
+    DisputeEvidence,
+    DisputeReason,
+    DisputeStatusHistory,
+    Rating,
+    RatingReviewerRole,
+)
 
 
 class StrictInputSerializer(serializers.Serializer):
@@ -278,3 +291,107 @@ class DisputeDecisionResponseSerializer(serializers.Serializer):
     settlement_id = serializers.UUIDField()
     decision_reason = serializers.CharField()
     decided_at = serializers.DateTimeField()
+
+
+# ---------------------------------------------------------------------------
+# Task ratings and public user reviews
+# ---------------------------------------------------------------------------
+class RatingInputSerializer(serializers.Serializer):
+    score = serializers.IntegerField(min_value=1, max_value=5)
+    comment = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        trim_whitespace=True,
+        max_length=2000,
+        default="",
+    )
+
+    def to_internal_value(self, data):
+        if not hasattr(data, "keys"):
+            raise serializers.ValidationError("Expected a JSON object.")
+        extra = set(data.keys()) - {"score", "comment"}
+        if extra:
+            raise serializers.ValidationError({
+                field: "This field is not accepted by this endpoint."
+                for field in sorted(extra)
+            })
+        return super().to_internal_value(data)
+
+
+class RatingUserSummarySerializer(serializers.Serializer):
+    user_id = serializers.UUIDField(source="pk", read_only=True)
+    full_name = serializers.CharField(read_only=True, allow_blank=True)
+    avatar_type = serializers.SerializerMethodField()
+    avatar_id = serializers.SerializerMethodField()
+    avatar_url = serializers.SerializerMethodField()
+
+    def get_avatar_type(self, user):
+        return get_avatar_type(user)
+
+    def get_avatar_id(self, user):
+        return get_avatar_id(user)
+
+    def get_avatar_url(self, user):
+        return get_avatar_url(user, self.context.get("request"))
+
+
+class RatingExistingSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Rating
+        fields = ["rating_id", "score", "comment", "created_at"]
+        read_only_fields = fields
+
+
+class RatingEligibilityTargetSerializer(RatingUserSummarySerializer):
+    pass
+
+
+class RatingEligibilitySerializer(serializers.Serializer):
+    task_id = serializers.UUIDField()
+    task_status = serializers.CharField()
+    can_rate = serializers.BooleanField()
+    reason = serializers.ChoiceField(
+        choices=(
+            "TASK_NOT_COMPLETED",
+            "ALREADY_RATED",
+            "NO_ACCEPTED_EXECUTOR",
+        ),
+        allow_null=True,
+    )
+    reviewer_role = serializers.ChoiceField(
+        choices=RatingReviewerRole.choices,
+        allow_null=True,
+    )
+    target_user = RatingEligibilityTargetSerializer(allow_null=True)
+    existing_rating = RatingExistingSerializer(allow_null=True)
+
+
+class RatingReadSerializer(serializers.ModelSerializer):
+    task_id = serializers.UUIDField(read_only=True)
+    task_title = serializers.CharField(source="task.title", read_only=True)
+    reviewer = RatingUserSummarySerializer(read_only=True)
+    reviewee = RatingUserSummarySerializer(read_only=True)
+
+    class Meta:
+        model = Rating
+        fields = [
+            "rating_id",
+            "task_id",
+            "task_title",
+            "reviewer_role",
+            "score",
+            "comment",
+            "reviewer",
+            "reviewee",
+            "created_at",
+        ]
+        read_only_fields = fields
+
+
+class RatingListResponseSerializer(serializers.Serializer):
+    count = serializers.IntegerField()
+    next = serializers.URLField(allow_null=True)
+    previous = serializers.URLField(allow_null=True)
+    average_rating = serializers.FloatField()
+    rating_count = serializers.IntegerField()
+    results = RatingReadSerializer(many=True)

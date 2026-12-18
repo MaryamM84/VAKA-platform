@@ -71,7 +71,8 @@ class ExecutorWorkspaceTests(APITestCase):
         self.assertEqual(detail.status_code, 200, detail.data)
         self.assertEqual(detail.data["employer"]["full_name"], "Actual Employer")
         self.assertEqual(detail.data["agreed_wage_amount"], 175000000)
-        self.assertIsNone(detail.data["employer"]["average_rating"])
+        self.assertEqual(detail.data["employer"]["average_rating"], 0.0)
+        self.assertEqual(detail.data["employer"]["rating_count"], 0)
         self.assertNotIn("employer_phone", detail.data)
         self.assertEqual(detail.data["progress_percent"], 0)
         self.assertFalse(detail.data["can_start"])  # No verified hold persisted.

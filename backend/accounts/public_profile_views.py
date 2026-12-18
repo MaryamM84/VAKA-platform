@@ -1,4 +1,4 @@
-from django.db.models import Count, Q
+from django.db.models import Avg, Count, Q
 from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
 from rest_framework import serializers
 from rest_framework import status
@@ -12,6 +12,7 @@ from tasks.pagination import TaskDiscoveryPagination
 from .models import ExecutorProfile, User
 from .profile_metrics import ACTIVE_EXECUTOR_TASK_STATUSES
 from .public_profile_serializers import PublicWorkerProfileSerializer
+from reviews.models import RatingReviewerRole
 
 
 def public_worker_queryset():
@@ -35,6 +36,21 @@ def public_worker_details_queryset():
         ),
         public_active_count=Count(
             "bids__task", filter=accepted & Q(bids__task__status__in=ACTIVE_EXECUTOR_TASK_STATUSES),
+            distinct=True,
+        ),
+        public_average_rating=Avg(
+            "user__received_ratings__score",
+            filter=Q(
+                user__received_ratings__is_visible=True,
+                user__received_ratings__reviewer_role=RatingReviewerRole.EMPLOYER,
+            ),
+        ),
+        public_rating_count=Count(
+            "user__received_ratings",
+            filter=Q(
+                user__received_ratings__is_visible=True,
+                user__received_ratings__reviewer_role=RatingReviewerRole.EMPLOYER,
+            ),
             distinct=True,
         ),
     )
@@ -90,7 +106,7 @@ class PublicWorkerProfileView(RetrieveAPIView):
             "Returns an active, approved executor profile. Phone numbers, "
             "email addresses and private verification documents are not exposed. "
             "province and city represent the executor's configured service area. "
-            "Rating fields are null until the review data model is available."
+            "Average rating and rating count include visible task reviews only."
         ),
         responses={
             200: PublicWorkerProfileSerializer,

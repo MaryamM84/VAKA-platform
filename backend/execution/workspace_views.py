@@ -10,6 +10,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from accounts.profile_avatar_serializers import get_avatar_id, get_avatar_type, get_avatar_url
+from reviews.metrics import get_user_rating_metrics
+from reviews.models import RatingReviewerRole
 from offers.models import Bid, BidStatus
 from payments.hold_gateway import read_verified_held_reservation
 from payments.models import EscrowReservation
@@ -125,6 +127,10 @@ def _card_payload(*, task, now):
 def _detail_payload(*, task, request):
     data = _card_payload(task=task, now=timezone.now())
     employer = task.employer_user
+    employer_rating_metrics = get_user_rating_metrics(
+        user=employer,
+        reviewer_role=RatingReviewerRole.EXECUTOR,
+    )
     data.update({
         "employer": {
             "user_id": employer.pk,
@@ -136,7 +142,7 @@ def _detail_payload(*, task, request):
                 employer_user=employer, status=TaskStatus.COMPLETED,
                 deleted_at__isnull=True,
             ).count(),
-            "average_rating": None,  # No ratings model in the supplied backend.
+            **employer_rating_metrics,
         },
         "delivery_criteria": task.delivery_criteria,
         "item_cost_cap_amount": task.item_cost_cap_amount,

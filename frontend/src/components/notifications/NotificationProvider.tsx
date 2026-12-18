@@ -13,8 +13,12 @@ function saved(key: string) {
   }
 }
 
-function createFeed(key: string, admin: boolean) {
-  const { feeds, pages } = sources(admin);
+function createFeed(key: string, admin: boolean, userId: string) {
+  const { feeds, pages, reviewPages } = sources(admin, userId);
+  const streams = [
+    { name: "page", load: pages, page: 1 },
+    ...(reviewPages ? [{ name: "reviews", load: reviewPages, page: 1 }] : []),
+  ];
   const listeners = new Set<() => void>();
   const cache = new Map<string, Awaited<ReturnType<Source>>>();
   let state = {
@@ -33,26 +37,30 @@ function createFeed(key: string, admin: boolean) {
   }
 
   let generation = 0;
-  let page = 1;
+  const hasMore = (stream: (typeof streams)[number]) => !!cache.get(stream.name + ":" + stream.page)?.more;
   async function refresh(next = false) {
     if (!key || state.busy || document.hidden) return;
     const run = generation;
     update({ busy: true });
-    const target = next ? page + 1 : 1;
     const jobs: Record<string, Source> = next ? {} : { ...feeds };
-    jobs["page:" + target] = () => pages(target);
+    for (const stream of streams) {
+      if (next && !hasMore(stream)) continue;
+      const target = next ? stream.page + 1 : 1;
+      jobs[stream.name + ":" + target] = () => stream.load(target);
+    }
     const results = await Promise.allSettled(Object.values(jobs).map((load) => load()));
     if (run !== generation) return;
     Object.keys(jobs).forEach((name, i) => {
       const result = results[i];
       if (result.status !== "fulfilled") return;
-      if (name === "page:1" && page > 1 && cache.get(name)?.items[0]?.id !== result.value.items[0]?.id) {
-        // A new entry shifts page boundaries. Discard stale offsets.
-        for (let i = 2; i <= page; i++) cache.delete("page:" + i);
-        page = 1;
+      const stream = streams.find((s) => name.startsWith(s.name + ":"));
+      if (stream && next) stream.page++;
+      if (stream && !next && stream.page > 1 && cache.get(name)?.items[0]?.id !== result.value.items[0]?.id) {
+        // A new entry shifts offsets only in its own feed.
+        for (let i = 2; i <= stream.page; i++) cache.delete(stream.name + ":" + i);
+        stream.page = 1;
       }
       cache.set(name, result.value);
-      if (next) page = target;
     });
     update({
       items: mergeNotices([...cache.values()]),
@@ -60,7 +68,7 @@ function createFeed(key: string, admin: boolean) {
       error: results.some((r) => r.status === "rejected"),
       busy: false,
       loading: false,
-      more: !!cache.get("page:" + page)?.more,
+      more: streams.some(hasMore),
     });
   }
 
@@ -116,7 +124,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     user?.user_id && (admin || access === "denied")
       ? `vaka.notifications.${user.user_id}.${admin ? "admin" : "user"}`
       : "";
-  const feed = useMemo(() => createFeed(key, admin), [key, admin]);
+  const userId = user?.user_id ?? "";
+  const feed = useMemo(() => createFeed(key, admin, userId), [key, admin, userId]);
   useEffect(() => feed.start(), [feed]);
   return <Context.Provider value={feed}>{children}</Context.Provider>;
 }

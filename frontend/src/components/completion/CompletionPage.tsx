@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import TaskRating from "./TaskRating";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ExpenseClaims from "@/components/employer-workflow/ExpenseClaims";
 import { Card, WorkflowIcon, date, money, number, statusLabels } from "@/components/employer-workflow/shared";
@@ -144,6 +145,7 @@ export default function CompletionPage({ taskId, mode }: Props) {
         <Finance finance={finance} employer={employer}/>
       </aside>
       <main className={styles.stack}>
+        {state === "COMPLETED" && <TaskRating key={taskId} taskId={taskId} />}
         <nav className={styles.tabs} aria-label="مراحل پایان کار">{(employer ? employerSteps : workerSteps).map((label, index) => <button key={label} type="button" aria-current={index === step ? "step" : undefined} onClick={() => setStep(index)}><WorkflowIcon name={index === 0 ? employer ? "check" : "report" : index === 1 ? "receipt" : "wallet"}/>{number(index + 1)}. {label}</button>)}</nav>
         {loadError && <div className={styles.danger} role="alert">{loadError} <button type="button" className="vaka-secondary-button" onClick={reload}>به‌روزرسانی</button></div>}
         {error && <p className={styles.danger} role="alert">{error}</p>}

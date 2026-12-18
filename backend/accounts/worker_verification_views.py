@@ -94,6 +94,7 @@ class WorkerVerificationIdentityView(APIView):
 
 class WorkerVerificationDocumentUploadView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_scope = "file_upload"
     parser_classes = [MultiPartParser, FormParser]
 
     @extend_schema(tags=["Worker Verification"], summary="Upload front or back national card image", request=WorkerVerificationDocumentUploadSerializer,

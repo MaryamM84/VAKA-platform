@@ -5,6 +5,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from config.throttling import WriteScopedThrottleMixin
+
 from .profile_avatar_serializers import (
     AvatarPresetSelectionSerializer,
     AvatarUploadSerializer,
@@ -17,8 +19,10 @@ from .profile_avatar_services import (
 )
 
 
-class MyProfileAvatarView(APIView):
+class MyProfileAvatarView(WriteScopedThrottleMixin, APIView):
     permission_classes = [IsAuthenticated]
+    throttle_scope = "file_upload"
+    throttle_methods = frozenset({"POST"})
     parser_classes = [JSONParser, MultiPartParser, FormParser]
 
     @extend_schema(

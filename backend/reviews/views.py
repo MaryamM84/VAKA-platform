@@ -13,6 +13,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from config.throttling import WriteScopedThrottleMixin
+
 from offers.models import BidStatus
 from payments.idempotency import validate_idempotency_key
 from payments.settlement import resolve_dispute
@@ -111,8 +113,9 @@ class MyDisputeListView(APIView):
         return response
 
 
-class TaskDisputeListCreateView(APIView):
+class TaskDisputeListCreateView(WriteScopedThrottleMixin, APIView):
     permission_classes = [IsAuthenticated]
+    throttle_scope = "dispute_create"
     parser_classes = [JSONParser, FormParser, MultiPartParser]
 
     @extend_schema(
@@ -143,6 +146,7 @@ class TaskDisputeListCreateView(APIView):
             403: OpenApiResponse(description="Not an active task party."),
             404: OpenApiResponse(description="Task not found."),
             409: OpenApiResponse(description="Task, receipt claims or escrow are not eligible."),
+            429: OpenApiResponse(description="Dispute creation rate limit exceeded."),
         },
     )
     def post(self, request, task_id):
@@ -186,6 +190,7 @@ class TaskDisputeDetailView(APIView):
 
 class TaskDisputeEvidenceView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_scope = "file_upload"
     parser_classes = [FormParser, MultiPartParser]
 
     @extend_schema(
@@ -193,7 +198,12 @@ class TaskDisputeEvidenceView(APIView):
         operation_id="task_dispute_evidence_add",
         summary="Append evidence to an OPEN or UNDER_REVIEW dispute",
         request=DisputeEvidenceUploadSerializer,
-        responses={201: DisputeEvidenceReadSerializer(many=True), 403: OpenApiResponse(description="Only task parties may upload evidence."), 409: OpenApiResponse(description="Dispute is no longer accepting evidence.")},
+        responses={
+            201: DisputeEvidenceReadSerializer(many=True),
+            403: OpenApiResponse(description="Only task parties may upload evidence."),
+            409: OpenApiResponse(description="Dispute is no longer accepting evidence."),
+            429: OpenApiResponse(description="File upload rate limit exceeded."),
+        },
     )
     def post(self, request, task_id, dispute_id):
         serializer = DisputeEvidenceUploadSerializer(data=request.data)
@@ -346,6 +356,7 @@ class ArbiterDisputeStartReviewView(APIView):
 
 class ArbiterDisputeDecisionView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_scope = "wallet_write"
 
     @extend_schema(
         tags=["Arbiter Disputes"],

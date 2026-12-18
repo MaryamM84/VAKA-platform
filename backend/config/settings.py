@@ -88,7 +88,11 @@ CORS_ALLOWED_ORIGINS = [
 CORS_ALLOW_HEADERS = (
     *default_headers,
     "idempotency-key",
+    "x-captcha-token",
 )
+CORS_EXPOSE_HEADERS = [
+    "Retry-After",
+]
 
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
@@ -227,11 +231,25 @@ REST_FRAMEWORK = {
     ],
     
     "DEFAULT_THROTTLE_RATES": {
-    "register": "10/hour",
-    "otp_send": "12/hour",
-    "otp_verify": "30/hour",
-    "login_password": "10/hour",
-},
+        # Existing authentication protections.
+        "register": "10/hour",
+        "otp_send": "12/hour",
+        "otp_verify": "30/hour",
+        "login_password": "10/hour",
+
+        # Image CAPTCHA challenge lifecycle.
+        "captcha_generate": "30/hour",
+        "captcha_verify": "20/hour",
+
+        # Abuse-prone write operations.
+        "task_create": "30/hour",
+        "task_publish": "20/hour",
+        "bid_submit": "20/hour",
+        "bid_manage": "30/hour",
+        "dispute_create": "5/hour",
+        "file_upload": "20/hour",
+        "wallet_write": "10/hour",
+    },
 }
 
 SIMPLE_JWT = {
@@ -293,6 +311,44 @@ LOGGING = {
         },
     },
 }
+
+
+# ============================================================
+# CAPTCHA SECURITY
+# ============================================================
+
+# Enabled by default. Local development may explicitly set CAPTCHA_ENABLED=false.
+CAPTCHA_ENABLED = os.getenv("CAPTCHA_ENABLED", "true").strip().lower() == "true"
+CAPTCHA_CHALLENGE_TTL_SECONDS = min(
+    600, max(60, int(os.getenv("CAPTCHA_CHALLENGE_TTL_SECONDS", "180")))
+)
+CAPTCHA_PROOF_TTL_SECONDS = min(
+    600, max(60, int(os.getenv("CAPTCHA_PROOF_TTL_SECONDS", "300")))
+)
+CAPTCHA_MAX_ATTEMPTS = min(
+    5, max(1, int(os.getenv("CAPTCHA_MAX_ATTEMPTS", "5")))
+)
+
+
+# ============================================================
+# SENTRY ERROR TRACKING
+# ============================================================
+
+SENTRY_DSN = os.getenv("SENTRY_DSN", "").strip()
+SENTRY_ENVIRONMENT = os.getenv("SENTRY_ENVIRONMENT", "development").strip()
+SENTRY_TRACES_SAMPLE_RATE = min(
+    1.0,
+    max(0.0, float(os.getenv("SENTRY_TRACES_SAMPLE_RATE", "0.0"))),
+)
+
+if SENTRY_DSN:
+    from .sentry import configure_sentry
+
+    configure_sentry(
+        dsn=SENTRY_DSN,
+        environment=SENTRY_ENVIRONMENT,
+        traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
+    )
 
 
 # ============================================================

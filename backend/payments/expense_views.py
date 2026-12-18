@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from tasks.pagination import TaskDiscoveryPagination
+from config.throttling import WriteScopedThrottleMixin
 
 from .expense_models import ExpenseReceipt
 from .expense_receipts import private_receipt_storage
@@ -22,8 +23,9 @@ from .expense_services import (
 )
 
 
-class ExpenseClaimListCreateView(APIView):
+class ExpenseClaimListCreateView(WriteScopedThrottleMixin, APIView):
     permission_classes = [IsAuthenticated]
+    throttle_scope = "file_upload"
     parser_classes = [JSONParser, FormParser, MultiPartParser]
 
     @extend_schema(tags=["Expense Claims"], responses={200: ExpenseClaimReadSerializer(many=True)})
@@ -55,6 +57,7 @@ class ExpenseClaimListCreateView(APIView):
 
 class ExpenseClaimApproveView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_scope = "wallet_write"
 
     @extend_schema(
         tags=["Expense Claims"], request=None,
@@ -81,6 +84,7 @@ class ExpenseClaimApproveView(APIView):
 
 class ExpenseClaimRejectView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_scope = "wallet_write"
 
     @extend_schema(
         tags=["Expense Claims"], request=ExpenseRejectSerializer,

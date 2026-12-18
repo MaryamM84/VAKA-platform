@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import include, path
 
 from .views import (
     ArbiterDisputeCloseView,
@@ -14,6 +14,7 @@ from .views import (
 )
 
 urlpatterns = [
+    path("", include("reviews.rating_urls")),
     path("disputes/mine/", MyDisputeListView.as_view(), name="my-disputes"),
     path("tasks/<uuid:task_id>/disputes/", TaskDisputeListCreateView.as_view(), name="task-dispute-list-create"),
     path(

@@ -116,6 +116,13 @@ class User(AbstractBaseUser):
             and self.phone_verified_at is not None
         )
 
+    @property
+    def is_staff(self):
+        """Allow Django Admin access to accounts assigned the ADMIN role."""
+        if not self.pk:
+            return False
+        return self.user_roles.filter(role__code="ADMIN").exists()
+
     class Meta:
         db_table = "users"
 

@@ -198,3 +198,80 @@ class DisputeEvidence(models.Model):
 
     def delete(self, *args, **kwargs):
         raise ValidationError("Dispute evidence records cannot be deleted.")
+
+
+class RatingReviewerRole(models.TextChoices):
+    EMPLOYER = "EMPLOYER", "Employer"
+    EXECUTOR = "EXECUTOR", "Executor"
+
+
+class Rating(models.Model):
+    """Immutable, task-scoped feedback from one task party to the other."""
+
+    rating_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    task = models.ForeignKey(
+        "tasks.Task",
+        on_delete=models.PROTECT,
+        related_name="ratings",
+    )
+    reviewer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="given_ratings",
+    )
+    reviewee = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="received_ratings",
+    )
+    reviewer_role = models.CharField(
+        max_length=16,
+        choices=RatingReviewerRole.choices,
+    )
+    score = models.PositiveSmallIntegerField()
+    comment = models.TextField(blank=True, default="", max_length=2000)
+    is_visible = models.BooleanField(default=True)
+    moderated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="moderated_ratings",
+    )
+    moderated_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "ratings"
+        ordering = ["-created_at", "-rating_id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["task", "reviewer_role"],
+                name="uq_rating_task_reviewer_role",
+            ),
+            models.CheckConstraint(
+                condition=Q(score__gte=1) & Q(score__lte=5),
+                name="ck_rating_score_1_5",
+            ),
+            models.CheckConstraint(
+                condition=~Q(reviewer_id=models.F("reviewee_id")),
+                name="ck_rating_not_self",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["reviewee", "is_visible", "-created_at"],
+                name="rating_reviewee_visible_idx",
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise ValidationError("Ratings are immutable after submission.")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Ratings cannot be deleted.")
+
+    def __str__(self):
+        return f"{self.score}/5 for {self.reviewee_id} on {self.task_id}"

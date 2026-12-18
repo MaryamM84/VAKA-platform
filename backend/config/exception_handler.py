@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.views import exception_handler as drf_exception_handler, set_rollback
 
 from .api_errors import error_payload
+from .sentry import capture_unhandled_exception
 
 
 logger = logging.getLogger("vaka.api_errors")
@@ -63,7 +64,8 @@ def custom_exception_handler(exc, context):
         )
         return response
 
-    # Unexpected exception: log safely and return a generic response.
+    # Unexpected exception: capture safely, log without payloads, and return a generic response.
+    capture_unhandled_exception(exc)
     log_unhandled_api_exception(exc, context)
 
     set_rollback()

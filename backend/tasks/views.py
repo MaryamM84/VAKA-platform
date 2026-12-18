@@ -8,6 +8,8 @@ from django.db.models.expressions import RawSQL
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
+from config.throttling import WriteScopedThrottleMixin
+
 from rest_framework import serializers, status
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.generics import (
@@ -82,16 +84,19 @@ from .ai_serializers import (
         request=TaskCreateSerializer,
         responses={
             201: TaskCreateResponseSerializer,
+            429: OpenApiResponse(description="Task creation rate limit exceeded."),
         },
     ),
 )
 
 
-class TaskListCreateView(ListCreateAPIView):
+class TaskListCreateView(WriteScopedThrottleMixin, ListCreateAPIView):
     """
     GET: List tasks belonging to the current employer.
     POST: Create and publish a new task.
     """
+
+    throttle_scope = "task_create"
 
     permission_classes = [
         IsAuthenticated,
@@ -178,15 +183,18 @@ class TaskListCreateView(ListCreateAPIView):
         request=None,
         responses={
             200: TaskReadSerializer,
+            429: OpenApiResponse(description="Task publication rate limit exceeded."),
         },
     ),
 )
-class TaskPublishView(GenericAPIView):
+class TaskPublishView(WriteScopedThrottleMixin, GenericAPIView):
     """
     Publish an existing task draft.
 
     Only the employer who owns the task can publish it.
     """
+
+    throttle_scope = "task_publish"
 
     permission_classes = [
         IsAuthenticated,

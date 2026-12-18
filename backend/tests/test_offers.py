@@ -2,6 +2,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from django.db import IntegrityError
+from django.test import override_settings
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -17,6 +18,7 @@ BIDS_URL = "/api/offers/bids/"
 BIGINT_MAX = (2 ** 63) - 1
 
 
+@override_settings(CAPTCHA_ENABLED=False)
 class BidAPITestBase(APITestCase):
     """Shared factories and authentication helpers."""
 

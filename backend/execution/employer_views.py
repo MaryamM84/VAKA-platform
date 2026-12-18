@@ -151,6 +151,7 @@ class EmployerTaskDeliveryView(APIView):
 
 class EmployerApproveDeliveryView(APIView):
     permission_classes = [IsAuthenticated, IsEmployer]
+    throttle_scope = "wallet_write"
 
     @extend_schema(
         tags=["Employer Task Monitoring"],

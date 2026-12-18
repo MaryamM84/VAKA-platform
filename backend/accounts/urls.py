@@ -1,5 +1,6 @@
 from django.urls import path
 
+from .captcha_views import CaptchaChallengeView, CaptchaVerifyView
 from .views import (
     RegisterView,
     PasswordLoginView,
@@ -16,6 +17,8 @@ app_name = "accounts"
 
 
 urlpatterns = [
+    path("captcha/", CaptchaChallengeView.as_view(), name="captcha-create"),
+    path("captcha/verify/", CaptchaVerifyView.as_view(), name="captcha-verify"),
 
     path(
         "register/",

@@ -14,6 +14,7 @@ from django.http import Http404, JsonResponse
 
 from .api_errors import error_payload
 from .exception_handler import log_unhandled_api_exception
+from .sentry import capture_unhandled_exception
 
 
 logger = logging.getLogger("vaka.api_errors")
@@ -38,6 +39,7 @@ class APIErrorEnvelopeMiddleware:
         ):
             return None
 
+        capture_unhandled_exception(exception)
         log_unhandled_api_exception(
             exception,
             {"request": request},

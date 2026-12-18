@@ -1208,10 +1208,87 @@ paths:
                       details: []
       description: 'Request example: POST with the path UUID, JWT Bearer authentication,
         and Idempotency-Key when declared; send no request body.'
+  /api/auth/captcha/:
+    post:
+      operationId: auth_captcha_create
+      description: Creates a short-lived 4x4 image challenge for the requested action.
+        Only the light and bike image kinds are supported. Audio CAPTCHA is intentionally
+        disabled.
+      summary: Generate an image-only CAPTCHA challenge
+      tags:
+      - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaptchaChallengeRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CaptchaChallengeRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CaptchaChallengeRequestRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaptchaChallengeResponse'
+          description: ''
+        '400':
+          description: Unsupported action or audio CAPTCHA request.
+        '429':
+          description: CAPTCHA generation rate limit exceeded.
+        '503':
+          description: CAPTCHA generation is temporarily unavailable.
+  /api/auth/captcha/verify/:
+    post:
+      operationId: auth_captcha_verify
+      description: Accepts sorted, comma-separated row-major cell indexes from 0 to
+        15. A successful verification returns an action-bound, single-use proof for
+        the X-Captcha-Token header.
+      summary: Verify an image CAPTCHA answer
+      tags:
+      - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaptchaVerifyRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CaptchaVerifyRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CaptchaVerifyRequestRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaptchaVerifyResponse'
+          description: ''
+        '400':
+          description: Invalid or expired CAPTCHA challenge.
+        '429':
+          description: CAPTCHA verification rate limit exceeded.
   /api/auth/login/otp/send/:
     post:
       operationId: auth_login_otp_send_create
       summary: Request login OTP
+      parameters:
+      - in: header
+        name: X-Captcha-Token
+        schema:
+          type: string
+        description: Single-use proof returned by POST /api/auth/captcha/verify/.
+        required: true
       tags:
       - Authentication
       requestBody:
@@ -1229,12 +1306,16 @@ paths:
       security:
       - {}
       responses:
-        '200':
+        '202':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OTPPhone'
+                $ref: '#/components/schemas/OTPMessageResponse'
           description: ''
+        '400':
+          description: Invalid request or CAPTCHA proof.
+        '429':
+          description: OTP request rate limit exceeded.
   /api/auth/login/otp/verify/:
     post:
       operationId: auth_login_otp_verify_create
@@ -1266,6 +1347,13 @@ paths:
     post:
       operationId: auth_login_password_create
       summary: Login with phone and password
+      parameters:
+      - in: header
+        name: X-Captcha-Token
+        schema:
+          type: string
+        description: Single-use proof returned by POST /api/auth/captcha/verify/.
+        required: true
       tags:
       - Authentication
       requestBody:
@@ -1289,12 +1377,23 @@ paths:
               schema:
                 $ref: '#/components/schemas/AuthResponse'
           description: ''
+        '400':
+          description: Invalid request or CAPTCHA proof.
+        '429':
+          description: Password login rate limit exceeded.
         '401':
           description: Invalid phone number or password.
   /api/auth/otp/resend/:
     post:
       operationId: auth_otp_resend_create
       summary: Resend OTP
+      parameters:
+      - in: header
+        name: X-Captcha-Token
+        schema:
+          type: string
+        description: Single-use proof returned by POST /api/auth/captcha/verify/.
+        required: true
       tags:
       - Authentication
       requestBody:
@@ -1312,16 +1411,27 @@ paths:
       security:
       - {}
       responses:
-        '200':
+        '202':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OTPResend'
+                $ref: '#/components/schemas/OTPMessageResponse'
           description: ''
+        '400':
+          description: Invalid request or CAPTCHA proof.
+        '429':
+          description: OTP resend rate limit exceeded.
   /api/auth/register/:
     post:
       operationId: auth_register_create
       summary: Register and request phone verification OTP
+      parameters:
+      - in: header
+        name: X-Captcha-Token
+        schema:
+          type: string
+        description: Single-use proof returned by POST /api/auth/captcha/verify/.
+        required: true
       tags:
       - Authentication
       requestBody:
@@ -1345,6 +1455,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/OTPPendingResponse'
           description: ''
+        '400':
+          description: Invalid request or CAPTCHA proof.
+        '429':
+          description: Registration rate limit exceeded.
   /api/auth/register/verify-otp/:
     post:
       operationId: auth_register_verify_otp_create
@@ -1430,6 +1544,29 @@ paths:
           description: Token is valid.
         '401':
           description: Token is invalid or expired.
+  /api/discovery/recommendations/:
+    get:
+      operationId: my_task_recommendations
+      summary: Get five personalized task recommendations
+      parameters:
+      - in: query
+        name: demo_worker_id
+        schema:
+          type: string
+        description: Synthetic fixture ID (e.g. W001); required only when the server
+          selects synthetic data.
+      tags:
+      - Task Discovery
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecommendationResponse'
+          description: ''
   /api/discovery/tasks/:
     get:
       operationId: discoverable_tasks_list
@@ -2592,6 +2729,13 @@ paths:
       description: Allows an authenticated, approved and active executor to submit
         one bid for an open task.
       summary: Submit a bid
+      parameters:
+      - in: header
+        name: X-Captcha-Token
+        schema:
+          type: string
+        description: Single-use CAPTCHA proof for the bid action.
+        required: true
       tags:
       - Bidding
       requestBody:
@@ -2616,6 +2760,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/BidRead'
           description: ''
+        '400':
+          description: Invalid request or CAPTCHA proof.
+        '429':
+          description: Bid submission rate limit exceeded.
   /api/offers/bids/{bid_id}/:
     get:
       operationId: my_bid_detail
@@ -3071,6 +3219,11 @@ paths:
   /api/profile/me/avatar/:
     get:
       operationId: profile_me_avatar_retrieve
+      description: |-
+        Apply the view's configured DRF scopes only to write requests.
+
+        This avoids throttling read-only GET requests on collection endpoints that
+        also support POST, while keeping DRF's standard Retry-After behaviour.
       summary: Get current profile avatar
       tags:
       - Profile
@@ -3086,6 +3239,11 @@ paths:
           description: ''
     post:
       operationId: profile_me_avatar_create
+      description: |-
+        Apply the view's configured DRF scopes only to write requests.
+
+        This avoids throttling read-only GET requests on collection endpoints that
+        also support POST, while keeping DRF's standard Retry-After behaviour.
       summary: Upload or replace the current profile avatar
       tags:
       - Profile
@@ -3117,6 +3275,11 @@ paths:
           description: Authentication required.
     patch:
       operationId: profile_me_avatar_partial_update
+      description: |-
+        Apply the view's configured DRF scopes only to write requests.
+
+        This avoids throttling read-only GET requests on collection endpoints that
+        also support POST, while keeping DRF's standard Retry-After behaviour.
       summary: Select one of the predefined profile avatars
       tags:
       - Profile
@@ -3147,6 +3310,11 @@ paths:
           description: Authentication required.
     delete:
       operationId: profile_me_avatar_destroy
+      description: |-
+        Apply the view's configured DRF scopes only to write requests.
+
+        This avoids throttling read-only GET requests on collection endpoints that
+        also support POST, while keeping DRF's standard Retry-After behaviour.
       summary: Delete the current profile avatar
       tags:
       - Profile
@@ -3915,10 +4083,10 @@ paths:
           description: ''
     post:
       operationId: tasks_create
-      description: Creates a task and immediately publishes it in OPEN status. The
-        employer and initial status are assigned by the server and cannot be supplied
-        by the client.
-      summary: Create and publish a task
+      description: Creates an employer-owned task in DRAFT status. Returns advisory
+        AI consistency analysis of the title, description, and estimated duration.
+        AI service failure does not prevent task creation.
+      summary: Create a task draft with AI consistency analysis
       tags:
       - Tasks
       requestBody:
@@ -3941,8 +4109,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TaskCreate'
+                $ref: '#/components/schemas/TaskCreateResponse'
           description: ''
+        '429':
+          description: Task creation rate limit exceeded.
   /api/tasks/{task_id}/:
     patch:
       operationId: employer_task_update
@@ -4047,6 +4217,13 @@ paths:
   /api/tasks/{task_id}/disputes/:
     get:
       operationId: task_disputes_list
+      description: |-
+        Apply the view's configured DRF scopes only to write requests.
+
+        This avoids throttling read-only GET requests on collection endpoints that
+        also support POST, while keeping DRF's standard Retry-After behaviour.
+
+        Request example: GET the path using JWT Bearer authentication; no request body.
       summary: List disputes for a task (task parties or ARBITER)
       parameters:
       - in: path
@@ -4156,8 +4333,6 @@ paths:
                       code: not_found
                       message: The requested resource was not found.
                       details: []
-      description: 'Request example: GET the path using JWT Bearer authentication;
-        no request body.'
     post:
       operationId: task_dispute_open
       description: Only the task employer or the accepted executor may open a dispute
@@ -4436,6 +4611,8 @@ paths:
                       message: The requested operation conflicts with the current
                         state.
                       details: []
+        '429':
+          description: Dispute creation rate limit exceeded.
   /api/tasks/{task_id}/disputes/{dispute_id}/:
     get:
       operationId: task_dispute_retrieve
@@ -4688,6 +4865,8 @@ paths:
                       message: The requested operation conflicts with the current
                         state.
                       details: []
+        '429':
+          description: File upload rate limit exceeded.
   /api/tasks/{task_id}/disputes/{dispute_id}/evidence/{evidence_id}/:
     get:
       operationId: task_dispute_evidence_download
@@ -4783,6 +4962,13 @@ paths:
   /api/tasks/{task_id}/expense-claims/:
     get:
       operationId: tasks_expense_claims_list
+      description: |-
+        Apply the view's configured DRF scopes only to write requests.
+
+        This avoids throttling read-only GET requests on collection endpoints that
+        also support POST, while keeping DRF's standard Retry-After behaviour.
+
+        Request example: GET the path using JWT Bearer authentication; no request body.
       parameters:
       - in: path
         name: task_id
@@ -4845,10 +5031,13 @@ paths:
                         size_bytes: 2048
                         url: https://example.com/api/tasks/00000000-0000-4000-8000-000000000001/expense-claims/00000000-0000-4000-8000-000000000012/receipts/00000000-0000-4000-8000-000000000013/
           description: ''
-      description: 'Request example: GET the path using JWT Bearer authentication;
-        no request body.'
     post:
       operationId: tasks_expense_claims_create
+      description: |-
+        Apply the view's configured DRF scopes only to write requests.
+
+        This avoids throttling read-only GET requests on collection endpoints that
+        also support POST, while keeping DRF's standard Retry-After behaviour.
       parameters:
       - in: path
         name: task_id
@@ -5173,6 +5362,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/TaskRead'
           description: ''
+        '429':
+          description: Task publication rate limit exceeded.
   /api/tasks/{task_id}/start/:
     post:
       operationId: tasks_start_execution
@@ -5403,6 +5594,69 @@ paths:
                       message: The requested operation conflicts with the current
                         state.
                       details: []
+  /api/tasks/ai-consistency/:
+    post:
+      operationId: tasks_ai_consistency_preview
+      description: Analyzes title, description and estimated duration without creating,
+        updating or publishing a task. AI unavailability returns an advisory unavailable
+        outcome, not a validation error.
+      summary: Preview advisory AI task consistency
+      tags:
+      - Tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskConsistencyPreviewInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TaskConsistencyPreviewInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TaskConsistencyPreviewInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskConsistencyOutcome'
+          description: ''
+  /api/tasks/price-suggestion/:
+    post:
+      operationId: tasks_price_suggestion
+      description: Returns an IRR wage range, provenance and optional AI analysis.
+        Does not create, update or publish a task or make a payment. A valid estimate
+        is saved separately. Synthetic estimates are demo-only. The server alone selects
+        the data source.
+      summary: Suggest an advisory task wage range
+      tags:
+      - Tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PriceSuggestionInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PriceSuggestionInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PriceSuggestionInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceSuggestionResponse'
+          description: ''
   /api/wallet/deposit/:
     post:
       operationId: wallet_deposit_create
@@ -5456,6 +5710,8 @@ paths:
           description: Idempotency conflict.
         '503':
           description: Gateway unavailable or simulated mode disabled.
+        '429':
+          description: Wallet write rate limit exceeded.
   /api/wallet/summary/:
     get:
       operationId: wallet_summary
@@ -5533,6 +5789,20 @@ paths:
           description: ''
 components:
   schemas:
+    ActionEnum:
+      enum:
+      - register
+      - password
+      - otp
+      - resend
+      - bid
+      type: string
+      description: |-
+        * `register` - Registration
+        * `password` - Password login
+        * `otp` - Request login OTP
+        * `resend` - Resend OTP
+        * `bid` - Submit bid
     AdminExecutorList:
       type: object
       properties:
@@ -6327,6 +6597,54 @@ components:
       - proposed_duration_minutes
       - proposed_wage_amount
       - task_id
+    CaptchaChallengeRequestRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/ActionEnum'
+        audio:
+          type: boolean
+          default: false
+      required:
+      - action
+    CaptchaChallengeResponse:
+      type: object
+      properties:
+        challenge:
+          type: string
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        media:
+          type: string
+      required:
+      - challenge
+      - kind
+      - media
+    CaptchaVerifyRequestRequest:
+      type: object
+      properties:
+        challenge:
+          type: string
+          minLength: 1
+          maxLength: 36
+        answer:
+          type: string
+          minLength: 1
+          maxLength: 47
+          pattern: ^(?:[0-9]|1[0-5])(?:,(?:[0-9]|1[0-5])){0,15}$
+      required:
+      - answer
+      - challenge
+    CaptchaVerifyResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        expires_in:
+          type: integer
+      required:
+      - expires_in
+      - token
     CategoryWrite:
       type: object
       properties:
@@ -6367,6 +6685,14 @@ components:
           type: boolean
       required:
       - name
+    DataSourceEnum:
+      enum:
+      - synthetic
+      - historical
+      type: string
+      description: |-
+        * `synthetic` - synthetic
+        * `historical` - historical
     DecisionEnum:
       enum:
       - FULL_RELEASE
@@ -7145,6 +7471,14 @@ components:
       - settlement_id
       - strategy
       - worker_credit_amount
+    EstimationMethodEnum:
+      enum:
+      - baseline
+      - ai
+      type: string
+      description: |-
+        * `baseline` - baseline
+        * `ai` - ai
     ExecutorTaskCard:
       type: object
       properties:
@@ -7526,6 +7860,14 @@ components:
           maxLength: 1000
       required:
       - reason
+    KindEnum:
+      enum:
+      - light
+      - bike
+      type: string
+      description: |-
+        * `light` - Traffic lights
+        * `bike` - Bicycles
     LandingRecommendationInputRequest:
       type: object
       properties:
@@ -7754,6 +8096,13 @@ components:
     NullEnum:
       enum:
       - null
+    OTPMessageResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
     OTPPendingResponse:
       type: object
       properties:
@@ -7764,13 +8113,6 @@ components:
       required:
       - detail
       - requires_verification
-    OTPPhone:
-      type: object
-      properties:
-        phone:
-          type: string
-      required:
-      - phone
     OTPPhoneRequest:
       type: object
       properties:
@@ -7779,16 +8121,6 @@ components:
           minLength: 1
       required:
       - phone
-    OTPResend:
-      type: object
-      properties:
-        phone:
-          type: string
-        purpose:
-          $ref: '#/components/schemas/PurposeEnum'
-      required:
-      - phone
-      - purpose
     OTPResendRequest:
       type: object
       properties:
@@ -8113,6 +8445,16 @@ components:
           type: integer
           maximum: 60
           minimum: 0
+    PersistenceStatusEnum:
+      enum:
+      - saved
+      - not_applicable
+      - unavailable
+      type: string
+      description: |-
+        * `saved` - saved
+        * `not_applicable` - not_applicable
+        * `unavailable` - unavailable
     PreferredCategoryRead:
       type: object
       properties:
@@ -8129,6 +8471,129 @@ components:
       required:
       - category_id
       - name
+    PriceSuggestionInputRequest:
+      type: object
+      properties:
+        category_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 180
+        description:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        city:
+          type: string
+          minLength: 1
+          maxLength: 100
+        estimated_duration_minutes:
+          type: integer
+          maximum: 300
+          minimum: 1
+        urgency:
+          allOf:
+          - $ref: '#/components/schemas/UrgencyEnum'
+          default: NORMAL
+        skill_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 50
+      required:
+      - category_id
+      - city
+      - description
+      - estimated_duration_minutes
+      - title
+    PriceSuggestionResponse:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/PriceSuggestionResponseStatusEnum'
+        data_source:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/DataSourceEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        sample_count:
+          type: integer
+        historical_sample_count:
+          type: integer
+        ai_min_amount:
+          type: integer
+          nullable: true
+        ai_max_amount:
+          type: integer
+          nullable: true
+        baseline_min_amount:
+          type: integer
+          nullable: true
+        baseline_max_amount:
+          type: integer
+          nullable: true
+        difficulty_level:
+          type: integer
+          nullable: true
+        ai_available:
+          type: boolean
+        estimation_method:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/EstimationMethodEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        model_version:
+          type: string
+          nullable: true
+        dataset_version:
+          type: string
+          nullable: true
+        reason:
+          type: string
+        currency_code:
+          type: string
+        is_advisory:
+          type: boolean
+        price_estimate_id:
+          type: string
+          format: uuid
+          nullable: true
+        persistence_status:
+          $ref: '#/components/schemas/PersistenceStatusEnum'
+      required:
+      - ai_available
+      - ai_max_amount
+      - ai_min_amount
+      - baseline_max_amount
+      - baseline_min_amount
+      - currency_code
+      - data_source
+      - dataset_version
+      - difficulty_level
+      - estimation_method
+      - historical_sample_count
+      - is_advisory
+      - model_version
+      - persistence_status
+      - price_estimate_id
+      - reason
+      - sample_count
+      - status
+    PriceSuggestionResponseStatusEnum:
+      enum:
+      - available
+      - insufficient_data
+      - disabled
+      - unavailable
+      type: string
+      description: |-
+        * `available` - available
+        * `insufficient_data` - insufficient_data
+        * `disabled` - disabled
+        * `unavailable` - unavailable
     PrivateLocation:
       type: object
       properties:
@@ -8388,6 +8853,69 @@ components:
         * `NOT_AS_DESCRIBED` - Not as described
         * `COMMUNICATION` - Communication issue
         * `OTHER` - Other
+    RecommendationItem:
+      type: object
+      properties:
+        task_id:
+          type: string
+        title:
+          type: string
+        score:
+          type: number
+          format: double
+        components:
+          type: object
+          additionalProperties:
+            type: number
+            format: double
+        distance_km:
+          type: number
+          format: double
+        match_reasons:
+          type: array
+          items:
+            type: string
+      required:
+      - components
+      - distance_km
+      - match_reasons
+      - score
+      - task_id
+      - title
+    RecommendationResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        data_source:
+          type: string
+        is_demo:
+          type: boolean
+        ranker_version:
+          type: string
+        ranking_method:
+          type: string
+        ai_available:
+          type: boolean
+        as_of:
+          type: string
+          format: date-time
+        eligible_count:
+          type: integer
+        recommendations:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecommendationItem'
+      required:
+      - ai_available
+      - as_of
+      - data_source
+      - eligible_count
+      - is_demo
+      - ranker_version
+      - ranking_method
+      - recommendations
+      - status
     RegisterRequest:
       type: object
       properties:
@@ -8654,8 +9182,145 @@ components:
       - name
       - parent_category_id
       - parent_category_name
-    TaskCreate:
+    TaskConsistencyOutcome:
       type: object
+      description: Public representation of an AI consistency outcome.
+      properties:
+        status:
+          $ref: '#/components/schemas/TaskConsistencyOutcomeStatusEnum'
+        ai_available:
+          type: boolean
+        needs_review:
+          type: boolean
+        is_advisory:
+          type: boolean
+        message:
+          type: string
+        title_description_consistent:
+          type: boolean
+          nullable: true
+        duration_is_reasonable:
+          type: boolean
+          nullable: true
+        suggested_duration_minutes:
+          type: integer
+          maximum: 300
+          minimum: 1
+          nullable: true
+        reason:
+          type: string
+          nullable: true
+      required:
+      - ai_available
+      - duration_is_reasonable
+      - is_advisory
+      - message
+      - needs_review
+      - reason
+      - status
+      - suggested_duration_minutes
+      - title_description_consistent
+    TaskConsistencyOutcomeStatusEnum:
+      enum:
+      - consistent
+      - needs_review
+      - unavailable
+      type: string
+      description: |-
+        * `consistent` - consistent
+        * `needs_review` - needs_review
+        * `unavailable` - unavailable
+    TaskConsistencyPreviewInputRequest:
+      type: object
+      description: Only the fields needed for AT-01 are sent for analysis.
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 180
+        description:
+          type: string
+          minLength: 1
+        estimated_duration_minutes:
+          type: integer
+          maximum: 300
+          minimum: 1
+      required:
+      - description
+      - estimated_duration_minutes
+      - title
+    TaskCreateRequest:
+      type: object
+      properties:
+        category_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 180
+        description:
+          type: string
+          minLength: 1
+        urgency:
+          $ref: '#/components/schemas/UrgencyEnum'
+        estimated_duration_minutes:
+          type: integer
+          maximum: 300
+          minimum: 1
+        wage_budget_amount:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        item_cost_cap_amount:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        receipt_required:
+          type: boolean
+          default: false
+        execution_window_start_at:
+          type: string
+          format: date-time
+        execution_window_end_at:
+          type: string
+          format: date-time
+        deadline_at:
+          type: string
+          format: date-time
+          nullable: true
+        proposal_deadline_at:
+          type: string
+          format: date-time
+        delivery_criteria:
+          type: string
+          minLength: 1
+        required_skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequiredSkillInputRequest'
+          writeOnly: true
+        locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocationInputRequest'
+          writeOnly: true
+      required:
+      - category_id
+      - delivery_criteria
+      - description
+      - estimated_duration_minutes
+      - execution_window_end_at
+      - execution_window_start_at
+      - proposal_deadline_at
+      - title
+      - wage_budget_amount
+    TaskCreateResponse:
+      type: object
+      description: Existing task response extended with advisory AI analysis.
       properties:
         task_id:
           type: string
@@ -8735,7 +9400,12 @@ components:
           type: string
           format: date-time
           readOnly: true
+        ai_consistency:
+          allOf:
+          - $ref: '#/components/schemas/TaskConsistencyOutcome'
+          readOnly: true
       required:
+      - ai_consistency
       - category_id
       - category_name
       - created_at
@@ -8753,75 +9423,6 @@ components:
       - task_id
       - title
       - updated_at
-      - wage_budget_amount
-    TaskCreateRequest:
-      type: object
-      properties:
-        category_id:
-          type: string
-          format: uuid
-        title:
-          type: string
-          minLength: 1
-          maxLength: 180
-        description:
-          type: string
-          minLength: 1
-        urgency:
-          $ref: '#/components/schemas/UrgencyEnum'
-        estimated_duration_minutes:
-          type: integer
-          maximum: 300
-          minimum: 1
-        wage_budget_amount:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-        item_cost_cap_amount:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-          nullable: true
-        receipt_required:
-          type: boolean
-          default: false
-        execution_window_start_at:
-          type: string
-          format: date-time
-        execution_window_end_at:
-          type: string
-          format: date-time
-        deadline_at:
-          type: string
-          format: date-time
-          nullable: true
-        proposal_deadline_at:
-          type: string
-          format: date-time
-        delivery_criteria:
-          type: string
-          minLength: 1
-        required_skills:
-          type: array
-          items:
-            $ref: '#/components/schemas/RequiredSkillInputRequest'
-          writeOnly: true
-        locations:
-          type: array
-          items:
-            $ref: '#/components/schemas/LocationInputRequest'
-          writeOnly: true
-      required:
-      - category_id
-      - delivery_criteria
-      - description
-      - estimated_duration_minutes
-      - execution_window_end_at
-      - execution_window_start_at
-      - proposal_deadline_at
-      - title
       - wage_budget_amount
     TaskDiscovery:
       type: object

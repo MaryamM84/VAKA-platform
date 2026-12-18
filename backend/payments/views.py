@@ -116,6 +116,7 @@ class WalletTransactionDetailView(generics.RetrieveAPIView):
 
 class WalletDepositView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_scope = "wallet_write"
 
     @extend_schema(
         tags=["Wallet"],
@@ -145,6 +146,7 @@ class WalletDepositView(APIView):
             401: OpenApiResponse(description="Authentication required."),
             409: OpenApiResponse(description="Idempotency conflict."),
             503: OpenApiResponse(description="Gateway unavailable or simulated mode disabled."),
+            429: OpenApiResponse(description="Wallet write rate limit exceeded."),
         },
     )
     def post(self, request):

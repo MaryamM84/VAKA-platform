@@ -594,3 +594,62 @@ class OTPChallenge(models.Model):
                 name="unique_user_otp_purpose",
             ),
         ]
+
+class CaptchaChallenge(models.Model):
+    """Server-side state for one image challenge and its single-use proof."""
+
+    class Action(models.TextChoices):
+        REGISTER = "register", "Registration"
+        PASSWORD = "password", "Password login"
+        OTP = "otp", "Request login OTP"
+        RESEND = "resend", "Resend OTP"
+        BID = "bid", "Submit bid"
+
+    class Kind(models.TextChoices):
+        LIGHT = "light", "Traffic lights"
+        BIKE = "bike", "Bicycles"
+
+    challenge_id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
+    action = models.CharField(max_length=24, choices=Action.choices)
+    kind = models.CharField(max_length=8, choices=Kind.choices)
+    answer_digest = models.CharField(max_length=64)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(db_index=True)
+    solved_at = models.DateTimeField(null=True, blank=True)
+    proof_digest = models.CharField(
+        max_length=64,
+        null=True,
+        blank=True,
+        unique=True,
+    )
+    proof_expires_at = models.DateTimeField(null=True, blank=True)
+    consumed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "captcha_challenges"
+        indexes = [
+            models.Index(fields=["created_at"], name="captcha_created_idx"),
+            models.Index(fields=["action", "expires_at"], name="captcha_action_exp_idx"),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(attempts__lte=5),
+                name="ck_captcha_attempts_max_5",
+            ),
+            models.CheckConstraint(
+                condition=Q(kind__in=["light", "bike"]),
+                name="ck_captcha_image_kind",
+            ),
+            models.CheckConstraint(
+                condition=Q(action__in=["register", "password", "otp", "resend", "bid"]),
+                name="ck_captcha_action",
+            ),
+        ]
+
+    def __str__(self):
+        return f"CAPTCHA {self.challenge_id} ({self.action})"

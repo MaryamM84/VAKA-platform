@@ -191,6 +191,7 @@ function ProfileSidebarContent({ dispute }: { dispute: boolean }) {
 
   const isApprovedExecutor = profile?.verification_status === "APPROVED";
   const menuItems = isApprovedExecutor ? [profileMenuItem, skillsMenuItem] : [profileMenuItem];
+  menuItems.push({ label: "اعلان‌ها", href: "/notifications", icon: "messages-square" });
   const offerMenuItems = verified ? [sentOfferMenuItem, receivedOfferMenuItem] : [receivedOfferMenuItem];
 
   // دریافت اطلاعات پروفایل

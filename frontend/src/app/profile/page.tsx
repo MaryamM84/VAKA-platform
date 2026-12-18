@@ -209,6 +209,13 @@ export default function ProfilePage() {
             </span>
           </div>
 
+          {profile.average_rating != null && (
+            <div className={styles.infoRow} id="rating">
+              <span>میانگین امتیاز</span>
+              <strong>{Number(profile.average_rating).toLocaleString("fa-IR")} از ۵</strong>
+            </div>
+          )}
+
           {/* Wallet navigation button */}
           <Link
             href="/profile/wallet"

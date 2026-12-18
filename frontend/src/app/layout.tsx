@@ -1,3 +1,4 @@
+import { NotificationProvider } from "@/components/notifications/NotificationProvider";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import "./globals.css";
@@ -19,13 +20,15 @@ export default function RootLayout({
     <html lang="fa" dir="rtl" data-scroll-behavior="smooth">
       <body className="font-vazirmatn antialiased">
         <AdminAccessProvider>
-          <Suspense fallback={null}>
-            <SiteHeaderGate />
-          </Suspense>
-          {children}
-          <Suspense fallback={null}>
-            <SiteFooter />
-          </Suspense>
+          <NotificationProvider>
+            <Suspense fallback={null}>
+              <SiteHeaderGate />
+            </Suspense>
+            {children}
+            <Suspense fallback={null}>
+              <SiteFooter />
+            </Suspense>
+          </NotificationProvider>
         </AdminAccessProvider>
       </body>
     </html>

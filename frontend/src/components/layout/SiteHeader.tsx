@@ -1,18 +1,19 @@
 "use client";
 
+import { NotificationBell } from "@/components/notifications/NotificationCenter";
+
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps } from "react";
 import styles from "./SiteHeader.module.css";
 
-type IconName = "chevron" | "search" | "bell" | "plus" | "menu" | "close" | "user" | "logout";
+type IconName = "chevron" | "search" | "plus" | "menu" | "close" | "user" | "logout";
 
 function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   const paths = {
     chevron: <path d="m6 9 6 6 6-6" />,
     search: <><circle cx="10.8" cy="10.8" r="6.5" /><path d="m16 16 4.5 4.5" /></>,
-    bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>,
     plus: <><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></>,
     menu: <path d="M4 7h16M4 12h16M4 17h16" />,
     close: <path d="M6 6l12 12M18 6 6 18" />,
@@ -137,7 +138,6 @@ export default function SiteHeader() {
   const user = useCurrentUser();
   const header = useRef<HTMLElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [notificationOpen, setNotificationOpen] = useState(false);
   const displayName = user?.full_name.trim() || user?.phone || "حساب من";
   const avatarInitial = user?.full_name.trim().charAt(0).toUpperCase() || "م";
 
@@ -243,17 +243,7 @@ export default function SiteHeader() {
             <span className={styles.createMobileLabel}>ثبت کار</span>
           </Link>
 
-          <div className={styles.notificationWrap}>
-            <button type="button" className={styles.roundButton}
-              aria-label="اعلان‌ها" aria-expanded={notificationOpen}
-              onClick={() => setNotificationOpen(!notificationOpen)}>
-              <Icon name="bell" size={21} />
-              <span className={styles.orangeDot} aria-hidden="true" />
-            </button>
-            {notificationOpen && <div className={styles.notificationPanel} role="status">
-              بخش اعلان‌ها هنوز به سرویس اعلان متصل نشده است.
-            </div>}
-          </div>
+          <NotificationBell />
 
           {user ? (
             <div className={styles.profileDetails}>

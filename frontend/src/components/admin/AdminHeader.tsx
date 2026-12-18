@@ -1,6 +1,8 @@
 
 "use client";
 
+import { NotificationBell } from "@/components/notifications/NotificationCenter";
+
 import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -125,6 +127,7 @@ export default function AdminHeader() {
         </nav>
 
         <div className={styles.headerActions}>
+          <NotificationBell />
           <details>
             <summary aria-label="حساب کاربری">
               <span className={styles.initial}>

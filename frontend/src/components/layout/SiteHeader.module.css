@@ -181,8 +181,7 @@
 .navDetails[open] .navSummary svg,
 .profileDetails[open] .profileButton svg { transform: rotate(180deg); }
 .navSummary:hover { color: #1f6f62; }
-.dropdown,
-.notificationPanel {
+.dropdown {
   position: absolute;
   z-index: 40;
   top: calc(100% + 14px);
@@ -310,7 +309,6 @@
 .createLink:hover { background: #145b50; }
 .createLink:active { transform: translateY(1px); }
 .createMobileLabel { display: none; }
-.notificationWrap,
 .profileDetails { position: relative; }
 .profileDetails { display: flex; align-items: center; }
 .profileDetails > .profileButton { min-width: 0; padding: 4px; }
@@ -356,18 +354,7 @@
 .profileButton:hover,
 .loginLink:hover,
 .mobileToggle:hover { background: #e7f2ee; }
-.orangeDot {
-  position: absolute;
-  top: 4px;
-  right: 2px;
-  width: 8px;
-  height: 8px;
-  border: 2px solid white;
-  border-radius: 999px;
-  background: #ff8a3d;
-  box-sizing: content-box;
-}
-.notificationPanel { width: 255px; font-size: 12px; line-height: 2; }
+
 .profileButton {
   gap: 6px;
   min-width: 53px;
@@ -488,18 +475,7 @@
   }
   .mobileSearchContainer .searchForm { height: 42px; background: rgb(255 255 255 / 78%); }
   .actions { margin-right: auto; gap: 7px; }
-  .actions,
-  .notificationWrap { position: static; }
-  .notificationPanel {
-    /* Align with the search field and open 8px below it. */
-    top: 121px;
-    right: auto;
-    left: 5px;
-    width: min(300px, calc(100% - 10px));
-    padding: 10px 14px;
-    border-radius: 14px;
-  }
-  .notificationWrap .roundButton[aria-expanded="true"] { background: #e7f2ee; }
+  .actions { position: static; }
   .mobileNav { top: 95px; right: 14px; }
   .decorDot { top: 154px; }
   .landingHeader .decorDot {
@@ -526,7 +502,7 @@
   .avatar { width: 27px; height: 27px; }
 }
 @media (max-width: 360px) {
-  .notificationWrap { display: none; }
+  .brandWords { display: none; }
   .brand { flex-basis: 108px; }
   .brandFa { font-size: 17px; }
   .brandEn { font-size: 21px; }

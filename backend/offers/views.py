@@ -4,6 +4,9 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts.captcha_permissions import CaptchaProofPermission
+from config.throttling import WriteScopedThrottleMixin
+
 from drf_spectacular.utils import (
     extend_schema,
     OpenApiResponse,
@@ -39,9 +42,10 @@ from .services import (
 )
 from tasks.permissions import IsEmployer
 
-class BidSubmissionView(APIView):
-
-    permission_classes = [IsAuthenticated]
+class BidSubmissionView(WriteScopedThrottleMixin, APIView):
+    permission_classes = [IsAuthenticated, CaptchaProofPermission]
+    captcha_action = "bid"
+    throttle_scope = "bid_submit"
 
     @extend_schema(
         tags=["Bidding"],
@@ -52,8 +56,19 @@ class BidSubmissionView(APIView):
             "to submit one bid for an open task."
         ),
         request=BidSubmissionSerializer,
+        parameters=[
+            OpenApiParameter(
+                name="X-Captcha-Token",
+                type=str,
+                location=OpenApiParameter.HEADER,
+                required=True,
+                description="Single-use CAPTCHA proof for the bid action.",
+            ),
+        ],
         responses={
             201: BidReadSerializer,
+            400: OpenApiResponse(description="Invalid request or CAPTCHA proof."),
+            429: OpenApiResponse(description="Bid submission rate limit exceeded."),
         },
     )
     def post(self, request):
@@ -105,9 +120,10 @@ class BidSubmissionView(APIView):
 
 
 
-class MyBidDetailView(APIView):
+class MyBidDetailView(WriteScopedThrottleMixin, APIView):
 
     permission_classes = [IsAuthenticated]
+    throttle_scope = "bid_manage"
 
     @extend_schema(
         tags=["Bidding"],
@@ -339,6 +355,7 @@ class EmployerBidAssignmentPreviewView(APIView):
 class EmployerBidAcceptView(APIView):
 
     permission_classes = [IsAuthenticated, IsEmployer]
+    throttle_scope = "wallet_write"
 
     @extend_schema(
         tags=["Employer Bidding"],
@@ -429,6 +446,7 @@ class EmployerBidAcceptView(APIView):
 class EmployerBidRejectView(APIView):
 
     permission_classes = [IsAuthenticated, IsEmployer]
+    throttle_scope = "bid_manage"
 
     @extend_schema(
         tags=["Employer Bidding"],

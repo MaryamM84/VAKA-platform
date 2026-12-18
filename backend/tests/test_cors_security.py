@@ -30,15 +30,30 @@ class CORSSecurityTests(SimpleTestCase):
             response.get("Access-Control-Allow-Origin")
         )
 
+    def test_retry_after_is_exposed_to_browser_clients(self):
+        response = self.client.get(
+            "/api/health/",
+            HTTP_ORIGIN="http://localhost:3000",
+        )
+        self.assertIn(
+            "retry-after",
+            response.get("Access-Control-Expose-Headers", "").lower(),
+        )
+
     def test_allowed_preflight(self):
         response = self.client.options(
             "/api/health/",
             HTTP_ORIGIN="http://localhost:3000",
-            HTTP_ACCESS_CONTROL_REQUEST_METHOD="GET",
+            HTTP_ACCESS_CONTROL_REQUEST_METHOD="POST",
+            HTTP_ACCESS_CONTROL_REQUEST_HEADERS="x-captcha-token",
         )
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             response.get("Access-Control-Allow-Origin"),
             "http://localhost:3000",
+        )
+        self.assertIn(
+            "x-captcha-token",
+            response.get("Access-Control-Allow-Headers", "").lower(),
         )

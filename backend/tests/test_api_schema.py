@@ -23,6 +23,34 @@ class APISchemaTests(APITestCase):
         self.assertIn("/api/profile/me/service-area/", schema["paths"])
         self.assertIn("/api/profile/me/availability/",schema["paths"],)
         self.assertIn("/api/profile/me/availability/{availability_id}/",schema["paths"],)
+        self.assertIn("/api/auth/captcha/", schema["paths"])
+        self.assertIn("/api/auth/captcha/verify/", schema["paths"])
+
+    def test_captcha_protected_endpoints_document_the_proof_header(self):
+        response = self.client.get(reverse("schema"), {"format": "json"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        paths = response.json()["paths"]
+
+        protected = (
+            "/api/auth/register/",
+            "/api/auth/login/password/",
+            "/api/auth/login/otp/send/",
+            "/api/auth/otp/resend/",
+            "/api/offers/bids/",
+        )
+        for path in protected:
+            with self.subTest(path=path):
+                parameters = paths[path]["post"].get("parameters", [])
+                proof = next(
+                    (
+                        item for item in parameters
+                        if item.get("name") == "X-Captcha-Token"
+                        and item.get("in") == "header"
+                    ),
+                    None,
+                )
+                self.assertIsNotNone(proof)
+                self.assertTrue(proof.get("required"))
 
     def test_swagger_ui_is_available(self):
         response = self.client.get(reverse("swagger-ui"))

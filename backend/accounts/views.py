@@ -1,4 +1,4 @@
-from drf_spectacular.utils import extend_schema, OpenApiResponse
+from drf_spectacular.utils import extend_schema, OpenApiResponse, OpenApiParameter
 
 from rest_framework import status
 from rest_framework.permissions import AllowAny
@@ -28,6 +28,7 @@ from django.utils import timezone
 from rest_framework.exceptions import APIException, AuthenticationFailed
 
 from .models import User, OTPChallenge
+from .captcha_permissions import CaptchaProofPermission
 
 from accounts.otp import (
     send_otp,
@@ -74,14 +75,28 @@ def build_auth_response(user):
 
 class RegisterView(APIView):
     authentication_classes = []
-    permission_classes = [AllowAny]
+    permission_classes = [AllowAny, CaptchaProofPermission]
+    captcha_action = "register"
     throttle_scope = "register"
 
     @extend_schema(
         tags=["Authentication"],
         summary="Register and request phone verification OTP",
         request=RegisterSerializer,
-        responses={201: OTPPendingResponseSerializer},
+        parameters=[
+            OpenApiParameter(
+                name="X-Captcha-Token",
+                type=str,
+                location=OpenApiParameter.HEADER,
+                required=True,
+                description="Single-use proof returned by POST /api/auth/captcha/verify/.",
+            ),
+        ],
+        responses={
+            201: OTPPendingResponseSerializer,
+            400: OpenApiResponse(description="Invalid request or CAPTCHA proof."),
+            429: OpenApiResponse(description="Registration rate limit exceeded."),
+        },
     )
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
@@ -160,15 +175,27 @@ class RegisterOTPVerifyView(APIView):
 
 class PasswordLoginView(APIView):
     authentication_classes = []
-    permission_classes = [AllowAny]
+    permission_classes = [AllowAny, CaptchaProofPermission]
+    captcha_action = "password"
     throttle_scope = "login_password"
 
     @extend_schema(
         tags=["Authentication"],
         summary="Login with phone and password",
         request=PasswordLoginSerializer,
+        parameters=[
+            OpenApiParameter(
+                name="X-Captcha-Token",
+                type=str,
+                location=OpenApiParameter.HEADER,
+                required=True,
+                description="Single-use proof returned by POST /api/auth/captcha/verify/.",
+            ),
+        ],
         responses={
             200: AuthResponseSerializer,
+            400: OpenApiResponse(description="Invalid request or CAPTCHA proof."),
+            429: OpenApiResponse(description="Password login rate limit exceeded."),
             401: OpenApiResponse(
                 description="Invalid phone number or password."
             ),
@@ -234,7 +261,8 @@ class AuthTokenVerifyView(TokenVerifyView):
 
 class OTPLoginSendView(APIView):
     authentication_classes = []
-    permission_classes = [AllowAny]
+    permission_classes = [AllowAny, CaptchaProofPermission]
+    captcha_action = "otp"
     throttle_scope = "otp_send"
     serializer_class = OTPPhoneSerializer
 
@@ -242,6 +270,20 @@ class OTPLoginSendView(APIView):
         tags=["Authentication"],
         summary="Request login OTP",
         request=OTPPhoneSerializer,
+        parameters=[
+            OpenApiParameter(
+                name="X-Captcha-Token",
+                type=str,
+                location=OpenApiParameter.HEADER,
+                required=True,
+                description="Single-use proof returned by POST /api/auth/captcha/verify/.",
+            ),
+        ],
+        responses={
+            202: OTPMessageResponseSerializer,
+            400: OpenApiResponse(description="Invalid request or CAPTCHA proof."),
+            429: OpenApiResponse(description="OTP request rate limit exceeded."),
+        },
     )
     def post(self, request):
         serializer = OTPPhoneSerializer(data=request.data)
@@ -314,7 +356,8 @@ class OTPLoginVerifyView(APIView):
 
 class OTPResendView(APIView):
     authentication_classes = []
-    permission_classes = [AllowAny]
+    permission_classes = [AllowAny, CaptchaProofPermission]
+    captcha_action = "resend"
     throttle_scope = "otp_send"
     serializer_class = OTPResendSerializer
 
@@ -322,6 +365,20 @@ class OTPResendView(APIView):
         tags=["Authentication"],
         summary="Resend OTP",
         request=OTPResendSerializer,
+        parameters=[
+            OpenApiParameter(
+                name="X-Captcha-Token",
+                type=str,
+                location=OpenApiParameter.HEADER,
+                required=True,
+                description="Single-use proof returned by POST /api/auth/captcha/verify/.",
+            ),
+        ],
+        responses={
+            202: OTPMessageResponseSerializer,
+            400: OpenApiResponse(description="Invalid request or CAPTCHA proof."),
+            429: OpenApiResponse(description="OTP resend rate limit exceeded."),
+        },
     )
     def post(self, request):
         serializer = OTPResendSerializer(data=request.data)

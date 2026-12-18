@@ -5,6 +5,7 @@ import json
 from unittest.mock import patch
 
 from django.core.cache import cache
+from django.test import override_settings
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -25,6 +26,7 @@ TEST_THROTTLE_RATES = {
 }
 
 
+@override_settings(CAPTCHA_ENABLED=False)
 @patch.object(ScopedRateThrottle, "THROTTLE_RATES", TEST_THROTTLE_RATES)
 class AuthenticationAPITests(APITestCase):
     """End-to-end tests for the public authentication endpoints."""
@@ -931,6 +933,7 @@ THROTTLED_RATES = {
     }
 
 
+@override_settings(CAPTCHA_ENABLED=False)
 @patch.object(ScopedRateThrottle, "THROTTLE_RATES", THROTTLED_RATES)
 class AuthenticationThrottleTests(APITestCase):
     """Verify configured rate limits for registration and OTP scopes."""

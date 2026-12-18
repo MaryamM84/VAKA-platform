@@ -1,18 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { postJson } from "@/lib/auth-api";
+import {
+  fetchCaptcha,
+  verifyCaptcha,
+  type CaptchaAction as Action,
+  type CaptchaChallenge as Challenge,
+  type CaptchaProof as Proof,
+} from "@/lib/captcha-api";
 import { CaptchaError } from "@/lib/request-errors";
 import { toFa } from "@/components/ui/form-feedback";
 import styles from "./CaptchaWidget.module.css";
 
-type Action = "register" | "password" | "otp" | "resend" | "bid";
-type Proof = { token: string; expires_in: number };
-type Challenge = {
-  challenge: string;
-  kind: "light" | "bike";
-  media: string;
-};
 type Finish = (proof: Proof | null) => void;
 
 // Keep the challenge out of the parent form and resolve cancellation without submitting.
@@ -88,7 +87,7 @@ export default function CaptchaWidget({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
-  const answer = selection.join(",");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const modal = dialog.current!;
@@ -97,21 +96,23 @@ export default function CaptchaWidget({
   }, []);
 
   useEffect(() => {
-    let active = true;
-    postJson<Challenge>("/api/auth/captcha/", { action }).then(
-      (challenge) => {
-        if (active) setPuzzle(challenge);
-      },
-      (reason) => {
-        if (active) setError(reason.message);
-      },
-    );
-    return () => {
-      active = false;
-    };
+    const controller = new AbortController();
+    const { signal } = controller;
+    fetchCaptcha(action, signal)
+      .then((challenge) => {
+        if (!signal.aborted) setPuzzle(challenge);
+      })
+      .catch((reason) => {
+        if (!signal.aborted) setError(reason.message);
+      })
+      .finally(() => {
+        if (!signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
   }, [action, revision]);
 
   function refresh(message = "") {
+    setLoading(true);
     setError(message);
     setSelection([]);
     setHelp(false);
@@ -124,18 +125,15 @@ export default function CaptchaWidget({
     setSelection((cells) =>
       cells.includes(index)
         ? cells.filter((cell) => cell !== index)
-        : [...cells, index].sort((a, b) => a - b),
+        : [...cells, index],
     );
   }
 
   async function verify() {
-    if (!puzzle || busy || !answer) return;
+    if (!puzzle || busy || !selection.length) return;
     setBusy(true);
     try {
-      const result = await postJson<Proof>("/api/auth/captcha/verify/", {
-        challenge: puzzle.challenge,
-        answer,
-      });
+      const result = await verifyCaptcha(puzzle.challenge, selection);
       if (dialog.current?.open) finish(result);
     } catch (reason) {
       if (reason instanceof CaptchaError) refresh(reason.message);
@@ -176,7 +174,7 @@ export default function CaptchaWidget({
         </h2>
         <p id="captcha-lead" className={styles.lead} aria-live="polite">
           {!puzzle ? (
-            error ? (
+            !loading ? (
               "معمای جدید دریافت کنید."
             ) : (
               "در حال دریافت معما…"
@@ -225,12 +223,7 @@ export default function CaptchaWidget({
       )}
       <div className={styles.line}>
         <span role="status" className={error ? styles.error : undefined}>
-          {error ||
-            (puzzle?.kind === "bike"
-              ? "سایهٔ دوچرخه را حساب نکنید."
-              : puzzle
-                ? "پایه و میلهٔ چراغ را حساب نکنید."
-                : "")}
+          {error || (puzzle ? "هر خانه را فقط یک بار انتخاب کنید." : "")}
         </span>
         {puzzle && (
           <span className={styles.count}>
@@ -240,15 +233,15 @@ export default function CaptchaWidget({
       </div>
       {help && (
         <p className={styles.helptext}>
-          تکه‌های تصویر جابه‌جا شده‌اند. هر خانه‌ای را که بخشی از جسم را نشان
-          می‌دهد انتخاب کنید. برای لغو انتخاب دوباره روی خانه بزنید.
+          همهٔ خانه‌هایی را که نماد خواسته‌شده در آن‌ها دیده می‌شود انتخاب کنید.
+          برای لغو انتخاب دوباره روی خانه بزنید.
         </p>
       )}
       <div className={styles.tools}>
         <button
           type="button"
           className={styles.circle}
-          disabled={busy}
+          disabled={busy || loading}
           onClick={() => refresh()}
           aria-label="معمای جدید"
         >

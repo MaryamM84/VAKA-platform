@@ -102,12 +102,13 @@ function getApiErrorMessage(payload: unknown, status: number): string {
   }
 }
 
-export async function postJson<T>(path: string, body: unknown, captchaToken?: string): Promise<T> {
+export async function postJson<T>(path: string, body: unknown, captchaToken?: string, signal?: AbortSignal): Promise<T> {
   const endpoint = getEndpoint(path);
   let response: Response;
 
   try {
     response = await fetch(endpoint, {
+      signal,
       method: "POST",
       headers: {
         ...(captchaToken ? { "X-Captcha-Token": captchaToken } : {}),
@@ -121,6 +122,9 @@ export async function postJson<T>(path: string, body: unknown, captchaToken?: st
     throw new Error("ارتباط با سرور برقرار نشد. اتصال اینترنت و آدرس API را بررسی کنید.");
   }
 
+  if (path.startsWith("/api/auth/captcha/") && [404, 503].includes(response.status)) {
+    throw new Error("سرویس کپچا فعلاً در دسترس نیست. کمی بعد دوباره تلاش کنید.");
+  }
   if (response.status === 429) throw new Error(rateLimitMessage(response));
   const responseText = await response.text();
   let payload: unknown = null;

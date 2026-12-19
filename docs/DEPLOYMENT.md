@@ -1,20 +1,24 @@
-# VAKA Platform – Deployment Guide
+# VAKA Platform – Production Deployment Guide
+
+**Last updated:** December 18, 2026
 
 ## 1. Overview
 
 VAKA is deployed on a Linux virtual machine using Docker Compose and Nginx.
 
-The production environment consists of three main services:
+The production environment consists of three main application services:
 
 - **Database:** PostgreSQL with PostGIS
 - **Backend:** Django REST API
 - **Frontend:** Next.js
 
-Docker Compose manages the application containers, while Nginx acts as a reverse proxy.
+Docker Compose manages the application containers. Nginx runs on the host machine and acts as a reverse proxy.
+
+GitHub Actions is used for CI/CD. It runs tests, builds and publishes Docker images, and deploys the latest application images to the VPS through a self-hosted GitHub Actions runner.
 
 ## 2. Production Architecture
 
-The production environment contains the following services:
+The production environment consists of the following services:
 
 | Service | Container | Internal Port |
 |---|---|---:|
@@ -24,7 +28,7 @@ The production environment contains the following services:
 
 The database is accessible internally through the Docker network and is not published directly to the host.
 
-The backend and frontend are published on localhost:
+The backend and frontend are bound to localhost:
 
 - Backend: `127.0.0.1:8002` → container port `8000`
 - Frontend: `127.0.0.1:3002` → container port `3000`
@@ -33,12 +37,16 @@ Nginx forwards incoming requests to these local ports.
 
 ### Nginx Routing
 
-| Domain | Nginx Port | Upstream |
+| Domain / Purpose | Nginx Port | Upstream |
 |---|---:|---|
 | `vaka.fpna.ir` | 3000 | `127.0.0.1:3002` |
 | `api.vaka.fpna.ir` | 8000 | `127.0.0.1:8002` |
+| Test route | 3001 | `127.0.0.1:3000` |
+| Test route | 8001 | `127.0.0.1:8000` |
 
-Additional Nginx listeners on ports `3001` and `8001` are configured as test routes. Their external dependencies have not yet been verified, so they should not be removed without further investigation.
+The main application domains are accessible over HTTPS.
+
+The additional Nginx listeners on ports `3001` and `8001` are test routes. Their external dependencies and production requirements have not been fully verified. They should not be removed or repurposed without further investigation.
 
 ## 3. Docker Compose
 
@@ -52,49 +60,106 @@ The Compose configuration defines three services:
 
 The database uses a persistent Docker volume named `postgres_data`.
 
-**Important:** Never remove the database volume when restarting or updating the application.
+The backend and frontend use Docker images published to GitHub Container Registry (GHCR).
 
-## 4. Environment Variables
+The database image is based on PostGIS.
+
+**Important:** Never remove the database volume when restarting or updating the application. In particular, avoid destructive commands such as:
+
+```bash
+docker compose down -v
+docker volume prune
+```
+
+These commands can cause permanent data loss if the database volume is removed.
+
+### Service Health Checks
+
+Docker Compose includes health checks for all three services:
+
+- **Database:** Uses `pg_isready` to verify database readiness.
+- **Backend:** Sends an HTTP request to `/api/health/`.
+- **Frontend:** Sends an HTTP request to the application's root page.
+
+Health-based service dependencies are configured:
+
+- Backend starts after the database becomes healthy.
+- Frontend starts after the backend becomes healthy.
+
+## 4. Environment Variables and Secrets
 
 Sensitive configuration is stored in environment files and must not be committed to Git.
 
 The production environment uses:
 
-- Root `.env` for Docker Compose variables, including database configuration.
-- `backend/.env` for backend application settings.
+- Root `.env` for Docker Compose variables, including `DB_PASSWORD`.
+- `backend/.env` for backend application settings, including database credentials, `SECRET_KEY`, and `DEBUG`.
 
-These files must remain private and must not be included in commits, logs, screenshots, or documentation.
+These files must remain private and must not be included in commits, logs, screenshots, or public documentation.
 
 Never store actual passwords, tokens, encryption keys, or secret values in this guide.
 
-## 5. Health Checks
+Environment files should be backed up securely and separately from the public repository.
 
-Docker Compose includes health checks for all three services.
+## 5. Firewall Configuration (UFW)
 
-### Database
+The VPS firewall is managed using **UFW (Uncomplicated Firewall)**.
 
-The database health check uses `pg_isready` to verify database readiness.
+UFW is enabled and configured to start automatically at boot.
 
-### Backend
+### Default Policies
 
-The backend health check sends a request to:
+| Setting | Configuration |
+|---|---|
+| Firewall status | Active |
+| Enable at boot | Yes |
+| Default incoming policy | Deny |
+| Default outgoing policy | Allow |
+| Default routed policy | Deny |
+| Logging | Low |
+| IPv6 support | Enabled |
 
-`GET /api/health/`
+### Allowed Incoming TCP Ports
 
-A successful response indicates that the Django application is responding.
+The following ports are allowed for both IPv4 and IPv6:
 
-### Frontend
+| Port | Purpose |
+|---:|---|
+| 22 | SSH administration |
+| 80 | HTTP |
+| 443 | HTTPS |
+| 3000 | Nginx frontend route |
+| 8000 | Nginx backend route |
 
-The frontend health check sends an HTTP request to the application's root page.
+All other incoming traffic is subject to the default deny policy unless additional rules are configured.
 
-### Service Dependencies
+The Nginx test listeners on ports `3001` and `8001` are not included in the verified UFW allow rules.
 
-Docker Compose uses health-based dependencies:
+### Firewall Verification
 
-- Backend starts after the database becomes healthy.
-- Frontend starts after the backend becomes healthy.
+Check the current firewall status and policies:
 
-## 6. Monitoring and Verification
+```bash
+sudo ufw status verbose
+```
+
+List firewall rules with their numbers:
+
+```bash
+sudo ufw status numbered
+```
+
+Verify listening network ports:
+
+```bash
+sudo ss -lntp
+```
+
+**Security note:** SSH is currently permitted on TCP port 22. Additional SSH hardening, such as key-only authentication, root-login restrictions, and intrusion-prevention configuration, should not be considered completed without separate verification.
+
+## 6. Health Checks and Monitoring
+
+### Check Docker Services
 
 To check the status of all services:
 
@@ -102,19 +167,21 @@ To check the status of all services:
 docker compose ps
 ```
 
-To inspect health check results:
+To inspect individual container health:
 
 ```bash
 docker inspect --format '{{.Name}}: {{.State.Health.Status}}' vaka-db vaka-backend vaka-frontend
 ```
 
-To view service logs:
+### Inspect Logs
+
+View recent logs from all services:
 
 ```bash
 docker compose logs --tail=100
 ```
 
-To inspect a specific service:
+Inspect an individual service:
 
 ```bash
 docker compose logs --tail=100 backend
@@ -122,21 +189,131 @@ docker compose logs --tail=100 frontend
 docker compose logs --tail=100 db
 ```
 
-To validate the Compose configuration:
+### Validate Docker Compose
 
 ```bash
 docker compose config -q
 ```
 
-To validate Nginx configuration:
+### Validate Nginx
 
 ```bash
 sudo nginx -t
 ```
 
-## 7. Safe Restart Operations
+If validation succeeds, reload Nginx:
 
-To restart the application services:
+```bash
+sudo systemctl reload nginx
+```
+
+### Verify Application Endpoints
+
+Check the frontend locally:
+
+```bash
+curl -I http://127.0.0.1:3002/
+```
+
+Check the backend locally:
+
+```bash
+curl -i http://127.0.0.1:8002/api/health/
+```
+
+Check the public frontend:
+
+```bash
+curl -I https://vaka.fpna.ir/
+```
+
+Check the public backend:
+
+```bash
+curl -i https://api.vaka.fpna.ir/api/health/
+```
+
+A successful frontend HTTP response and a successful backend health response indicate that the corresponding services are responding.
+
+The production frontend and backend health endpoints were verified successfully after the firewall configuration was applied.
+
+## 7. Automated Deployment (GitHub Actions)
+
+VAKA uses GitHub Actions for continuous integration and deployment.
+
+The workflow is defined in:
+
+```text
+.github/workflows/deploy.yml
+```
+
+### CI/CD Pipeline
+
+The pipeline consists of three main jobs:
+
+1. **Test and Build**
+   - Installs frontend dependencies.
+   - Runs frontend linting.
+   - Builds the Next.js application.
+   - Installs backend dependencies.
+   - Runs Django backend tests using a PostgreSQL/PostGIS test service.
+
+2. **Publish Docker Images**
+   - Runs after successful tests.
+   - Builds the backend and frontend Docker images.
+   - Publishes the images to GitHub Container Registry.
+   - Tags images with `latest` and the corresponding commit SHA.
+
+3. **Deploy to VPS**
+   - Runs on the self-hosted runner.
+   - Pulls the latest backend and frontend images.
+   - Updates the application containers.
+   - Verifies frontend and backend responses.
+
+### Self-hosted Runner
+
+The deployment job uses a self-hosted GitHub Actions runner installed on the production VPS.
+
+The runner uses the following labels:
+
+```text
+self-hosted
+Linux
+X64
+vaka-deploy
+```
+
+The deployment job executes:
+
+```bash
+cd /home/fpna/VAKA-platform
+
+docker compose pull backend frontend
+
+docker compose up -d --no-deps backend frontend
+```
+
+This updates the backend and frontend without recreating the database service.
+
+The workflow then verifies:
+
+- Frontend availability at `http://127.0.0.1:3002/`
+- Backend availability at `http://127.0.0.1:8002/api/profile/me/`
+
+The backend verification accepts HTTP `200` or `401`, since an unauthenticated request may correctly return `401`.
+
+### Deployment Notes
+
+- Publishing Docker images requires successful completion of the test job.
+- Automatic publishing and deployment are restricted to pushes to `main` or manual workflow dispatch.
+- Pull requests targeting `main` run the test job but do not deploy production.
+- The deployment job updates the backend and frontend only; it does not recreate the database.
+
+The self-hosted runner connection and deployment workflow were restored and verified through successful workflow reruns.
+
+## 8. Safe Restart Operations
+
+To restart all application services:
 
 ```bash
 docker compose restart
@@ -148,7 +325,7 @@ To restart an individual service:
 docker compose restart backend
 ```
 
-After restarting, verify the health status:
+After restarting, verify the service status:
 
 ```bash
 docker compose ps
@@ -156,11 +333,13 @@ docker compose ps
 
 Avoid destructive Docker commands, especially commands that remove volumes.
 
-## 8. Nginx Management
+For normal application updates, use the established CI/CD deployment workflow rather than manually rebuilding or replacing production containers.
 
-Nginx is responsible for forwarding incoming requests to the application containers.
+## 9. Nginx Management
 
-Before reloading Nginx after a configuration change, validate its configuration:
+Nginx runs on the host machine and forwards incoming requests to the Docker-published localhost ports.
+
+Before applying an Nginx configuration change, validate the configuration:
 
 ```bash
 sudo nginx -t
@@ -172,27 +351,72 @@ If validation succeeds:
 sudo systemctl reload nginx
 ```
 
-## 9. Security Considerations
+Do not remove the test listeners on ports `3001` and `8001` until their dependencies and requirements have been verified.
 
-- Environment files must not be committed to the repository.
-- The database must not be exposed directly to public network interfaces.
+## 10. Security Considerations
+
+The following production security measures are currently configured:
+
+- Environment files are kept outside the public repository.
+- The database is not directly published to the host network.
 - Backend and frontend Docker ports are bound to localhost.
-- Firewall restrictions require verification against the server's actual network access requirements.
-- Nginx test listeners must not be disabled until their dependencies are verified.
-- Encryption and hashing keys must be managed carefully because changing them can affect access to existing user data.
+- UFW is enabled with a default deny incoming policy.
+- Only the verified required incoming TCP ports are allowed.
+- Nginx handles incoming application traffic.
+- HTTPS endpoints are available for the frontend and backend domains.
+- Docker health checks are configured for all three services.
 
-## 10. Backup and Recovery
+Additional security work must be tracked separately. In particular:
 
-The database uses persistent Docker storage.
+- SSH authentication hardening has not been independently verified.
+- The need for additional firewall restrictions should be reviewed against actual network and Nginx requirements.
+- The test listeners on ports `3001` and `8001` require further review.
+- Secrets and database backups must remain protected and must never be published.
 
-However, persistent storage alone is not a backup.
+## 11. Backup and Recovery
 
-A documented and tested database backup and recovery procedure is still required. Database backups should be stored separately from the production container and must be protected because they contain real user data.
+The database uses persistent Docker storage through the `postgres_data` volume.
 
-## 11. Deployment Notes
+Persistent storage protects database files across normal container restarts, but it is not a substitute for independent backups.
+
+Database backup files have been created and retained on the VPS. However, a fully automated backup schedule, off-server backup retention policy, and a tested database restoration procedure should be established separately.
+
+Recommended requirements:
+
+- Create regular PostgreSQL backups.
+- Store backups separately from the production database volume.
+- Protect backup files because they contain real user data.
+- Restrict access to backup files.
+- Periodically verify backup integrity.
+- Perform a restoration test in a separate environment before relying on the backup process.
+
+**Important:** Do not delete the `postgres_data` volume or existing database backups during routine deployment or cleanup.
+
+## 12. Current Deployment Status and Limitations
+
+The production environment has been verified with the following components:
+
+| Component | Status |
+|---|---|
+| Docker Compose services | Running |
+| PostgreSQL/PostGIS | Healthy |
+| Django backend | Healthy |
+| Next.js frontend | Healthy |
+| Nginx | Active; configuration validated |
+| Frontend domain | HTTPS response verified |
+| Backend health endpoint | HTTPS response verified |
+| UFW firewall | Active |
+| GitHub Actions self-hosted runner | Connected |
+| CI/CD deployment workflow | Successful |
 
 The production environment currently runs on a single Linux virtual machine.
 
-Staging deployment and additional firewall restrictions are not covered by this guide because they have not yet been fully established and verified.
+The following items remain outside the scope of verified completion:
 
-This document describes the current production deployment configuration and should be updated whenever the infrastructure changes.
+- A separate staging environment.
+- Automated and off-server database backup retention.
+- A tested database recovery procedure.
+- Additional SSH hardening.
+- Independent verification of the Nginx test routes and their external dependencies.
+
+This document describes the verified production deployment configuration as of December 18, 2026. It should be updated whenever the infrastructure, firewall rules, deployment workflow, or application architecture changes.

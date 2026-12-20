@@ -2705,6 +2705,131 @@ paths:
               schema:
                 $ref: '#/components/schemas/CategoryWrite'
           description: ''
+  /api/notifications/:
+    get:
+      operationId: notifications_list
+      summary: List notifications for the authenticated user
+      parameters:
+      - in: query
+        name: is_read
+        schema:
+          type: boolean
+        description: Filter by read status. Omit to include both states.
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: Page number (starts at 1).
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: Page size (1–50; default 20).
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - BID_ACCEPTED
+          - BID_NOT_SELECTED
+          - BID_RECEIVED
+          - BID_REJECTED
+          - BID_UPDATED
+          - BID_WITHDRAWN
+          - DISPUTE_DECIDED
+          - DISPUTE_OPENED
+          - EXPENSE_CLAIM_APPROVED
+          - EXPENSE_CLAIM_REJECTED
+          - EXPENSE_CLAIM_SUBMITTED
+          - RATING_RECEIVED
+          - SYSTEM
+          - TASK_CANCELLATION_REQUESTED
+          - TASK_CANCELLATION_RESOLVED
+          - TASK_CANCELLED
+          - TASK_COMPLETED
+          - TASK_EXPIRED
+          - TASK_PROGRESS
+          - TASK_REMINDER
+          - TASK_STARTED
+          - TASK_SUBMITTED
+          - WALLET_TRANSACTION
+          - WORKER_VERIFICATION_APPROVED
+          - WORKER_VERIFICATION_REJECTED
+          - WORKER_VERIFICATION_SUBMITTED
+        description: Filter by notification type.
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationListResponse'
+          description: ''
+        '401':
+          description: Authentication required.
+  /api/notifications/{notification_id}/read/:
+    patch:
+      operationId: notifications_mark_read
+      summary: Mark one owned notification as read
+      parameters:
+      - in: path
+        name: notification_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationMarkReadResponse'
+          description: ''
+        '401':
+          description: Authentication required.
+        '404':
+          description: Notification not found.
+  /api/notifications/read-all/:
+    post:
+      operationId: notifications_mark_all_read
+      summary: Mark all notifications of the authenticated user as read
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationMarkAllReadResponse'
+          description: ''
+        '401':
+          description: Authentication required.
+  /api/notifications/unread-count/:
+    get:
+      operationId: notifications_unread_count
+      summary: Get unread notification count
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationUnreadCount'
+          description: ''
+        '401':
+          description: Authentication required.
   /api/offers/bids/:
     get:
       operationId: my_bids_list
@@ -5364,6 +5489,88 @@ paths:
           description: ''
         '429':
           description: Task publication rate limit exceeded.
+  /api/tasks/{task_id}/rating-eligibility/:
+    get:
+      operationId: task_rating_eligibility
+      description: Returns the eligible reviewer role, the other task party, and any
+        existing rating. A rating can be submitted only after the task is COMPLETED.
+        The reviewer and reviewee are derived by the server.
+      summary: Check whether the current task party can submit a rating
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Ratings & Reviews
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RatingEligibility'
+          description: ''
+        '401':
+          description: Authentication required.
+        '403':
+          description: Only the employer or accepted executor can access this task
+            rating.
+        '404':
+          description: Task not found.
+  /api/tasks/{task_id}/ratings/:
+    post:
+      operationId: task_rating_create
+      description: The authenticated employer rates the accepted executor, or the
+        accepted executor rates the employer. Only score (1-5) and an optional comment
+        are accepted. Each side can submit once per task. Ratings cannot be edited
+        or deleted after submission.
+      summary: Submit an immutable rating for a completed task
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Ratings & Reviews
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RatingInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RatingInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RatingInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RatingRead'
+          description: ''
+        '400':
+          description: Invalid score, comment or unexpected field.
+        '401':
+          description: Authentication required.
+        '403':
+          description: Only the employer or accepted executor can rate this task.
+        '404':
+          description: Task not found.
+        '409':
+          description: Task is not completed or this side has already rated.
   /api/tasks/{task_id}/start/:
     post:
       operationId: tasks_start_execution
@@ -5657,6 +5864,46 @@ paths:
               schema:
                 $ref: '#/components/schemas/PriceSuggestionResponse'
           description: ''
+  /api/users/{user_id}/reviews/:
+    get:
+      operationId: user_reviews_list
+      description: Returns public reviews for an active, phone-verified user, newest
+        first. Hidden reviews are excluded from both the list and the average/count
+        summary. The reviewer role can be used as an optional filter.
+      summary: List visible reviews received by a user
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: query
+        name: reviewer_role
+        schema:
+          type: string
+          enum:
+          - EMPLOYER
+          - EXECUTOR
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Ratings & Reviews
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RatingListResponse'
+          description: ''
+        '404':
+          description: User not found or not publicly available.
   /api/wallet/deposit/:
     post:
       operationId: wallet_deposit_create
@@ -6103,6 +6350,9 @@ components:
         profile_id:
           type: string
           format: uuid
+        user_id:
+          type: string
+          format: uuid
         full_name:
           type: string
         avatar_type:
@@ -6127,10 +6377,11 @@ components:
         average_rating:
           type: number
           format: double
-          nullable: true
+          maximum: 5
+          minimum: 0
         rating_count:
           type: integer
-          nullable: true
+          minimum: 0
       required:
       - active_tasks_count
       - avatar_id
@@ -6142,6 +6393,7 @@ components:
       - full_name
       - profile_id
       - rating_count
+      - user_id
       - verification_status
     AssignmentPreviewLocation:
       type: object
@@ -7177,10 +7429,11 @@ components:
         average_rating:
           type: number
           format: double
-          nullable: true
+          maximum: 5
+          minimum: 0
         rating_count:
           type: integer
-          nullable: true
+          minimum: 0
         can_view_phone:
           type: boolean
         phone:
@@ -7430,6 +7683,26 @@ components:
       - worker_fee_amount
       - worker_labor_paid
       - worker_total_received
+    EntityTypeEnum:
+      enum:
+      - TASK
+      - BID
+      - WALLET_TRANSACTION
+      - EXPENSE_CLAIM
+      - DISPUTE
+      - RATING
+      - PROFILE
+      - SYSTEM
+      type: string
+      description: |-
+        * `TASK` - Task
+        * `BID` - Bid
+        * `WALLET_TRANSACTION` - Wallet transaction
+        * `EXPENSE_CLAIM` - Expense claim
+        * `DISPUTE` - Dispute
+        * `RATING` - Rating
+        * `PROFILE` - Profile
+        * `SYSTEM` - System
     EscrowSettlementRead:
       type: object
       properties:
@@ -8060,10 +8333,14 @@ components:
           type: string
           readOnly: true
         average_rating:
-          type: string
+          type: number
+          format: double
+          maximum: 5
+          minimum: 0
           readOnly: true
         rating_count:
-          type: string
+          type: integer
+          minimum: 0
           readOnly: true
         bio:
           type: string
@@ -8093,6 +8370,125 @@ components:
       - updated_at
       - user_id
       - verification_status
+    Notification:
+      type: object
+      properties:
+        notification_id:
+          type: string
+          format: uuid
+          readOnly: true
+        type:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        message:
+          type: string
+          readOnly: true
+        is_read:
+          type: boolean
+          readOnly: true
+        requires_action:
+          type: boolean
+          readOnly: true
+        entity_type:
+          allOf:
+          - $ref: '#/components/schemas/EntityTypeEnum'
+          readOnly: true
+        entity_id:
+          type: string
+          readOnly: true
+        metadata:
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        read_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - entity_id
+      - entity_type
+      - is_read
+      - message
+      - metadata
+      - notification_id
+      - read_at
+      - requires_action
+      - title
+      - type
+    NotificationListResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        unread_count:
+          type: integer
+          minimum: 0
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+      required:
+      - count
+      - next
+      - previous
+      - results
+      - unread_count
+    NotificationMarkAllReadResponse:
+      type: object
+      properties:
+        updated_count:
+          type: integer
+          minimum: 0
+        unread_count:
+          type: integer
+          minimum: 0
+      required:
+      - unread_count
+      - updated_count
+    NotificationMarkReadResponse:
+      type: object
+      properties:
+        notification_id:
+          type: string
+          format: uuid
+        is_read:
+          type: boolean
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+        unread_count:
+          type: integer
+          minimum: 0
+      required:
+      - is_read
+      - notification_id
+      - read_at
+      - unread_count
+    NotificationUnreadCount:
+      type: object
+      properties:
+        unread_count:
+          type: integer
+          minimum: 0
+      required:
+      - unread_count
     NullEnum:
       enum:
       - null
@@ -8746,6 +9142,10 @@ components:
           type: string
           format: uuid
           readOnly: true
+        user_id:
+          type: string
+          format: uuid
+          readOnly: true
         full_name:
           type: string
           readOnly: true
@@ -8787,10 +9187,14 @@ components:
           type: string
           readOnly: true
         average_rating:
-          type: string
+          type: number
+          format: double
+          maximum: 5
+          minimum: 0
           readOnly: true
         rating_count:
-          type: string
+          type: integer
+          minimum: 0
           readOnly: true
       required:
       - active_tasks_count
@@ -8807,6 +9211,7 @@ components:
       - province
       - rating_count
       - skills
+      - user_id
       - verification_status
     PublicWorkerSkill:
       type: object
@@ -8837,6 +9242,202 @@ components:
       description: |-
         * `REGISTER` - Register
         * `LOGIN` - Login
+    RatingEligibility:
+      type: object
+      properties:
+        task_id:
+          type: string
+          format: uuid
+        task_status:
+          type: string
+        can_rate:
+          type: boolean
+        reason:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/ReasonEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        reviewer_role:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/ReviewerRoleEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        target_user:
+          allOf:
+          - $ref: '#/components/schemas/RatingEligibilityTarget'
+          nullable: true
+        existing_rating:
+          allOf:
+          - $ref: '#/components/schemas/RatingExisting'
+          nullable: true
+      required:
+      - can_rate
+      - existing_rating
+      - reason
+      - reviewer_role
+      - target_user
+      - task_id
+      - task_status
+    RatingEligibilityTarget:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        avatar_type:
+          type: string
+          readOnly: true
+        avatar_id:
+          type: string
+          readOnly: true
+        avatar_url:
+          type: string
+          readOnly: true
+      required:
+      - avatar_id
+      - avatar_type
+      - avatar_url
+      - full_name
+      - user_id
+    RatingExisting:
+      type: object
+      properties:
+        rating_id:
+          type: string
+          format: uuid
+          readOnly: true
+        score:
+          type: integer
+          readOnly: true
+        comment:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - comment
+      - created_at
+      - rating_id
+      - score
+    RatingInputRequest:
+      type: object
+      properties:
+        score:
+          type: integer
+          maximum: 5
+          minimum: 1
+        comment:
+          type: string
+          default: ''
+          maxLength: 2000
+      required:
+      - score
+    RatingListResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        average_rating:
+          type: number
+          format: double
+        rating_count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RatingRead'
+      required:
+      - average_rating
+      - count
+      - next
+      - previous
+      - rating_count
+      - results
+    RatingRead:
+      type: object
+      properties:
+        rating_id:
+          type: string
+          format: uuid
+          readOnly: true
+        task_id:
+          type: string
+          format: uuid
+          readOnly: true
+        task_title:
+          type: string
+          readOnly: true
+        reviewer_role:
+          allOf:
+          - $ref: '#/components/schemas/ReviewerRoleEnum'
+          readOnly: true
+        score:
+          type: integer
+          readOnly: true
+        comment:
+          type: string
+          readOnly: true
+        reviewer:
+          allOf:
+          - $ref: '#/components/schemas/RatingUserSummary'
+          readOnly: true
+        reviewee:
+          allOf:
+          - $ref: '#/components/schemas/RatingUserSummary'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - comment
+      - created_at
+      - rating_id
+      - reviewee
+      - reviewer
+      - reviewer_role
+      - score
+      - task_id
+      - task_title
+    RatingUserSummary:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        avatar_type:
+          type: string
+          readOnly: true
+        avatar_id:
+          type: string
+          readOnly: true
+        avatar_url:
+          type: string
+          readOnly: true
+      required:
+      - avatar_id
+      - avatar_type
+      - avatar_url
+      - full_name
+      - user_id
     ReasonCodeEnum:
       enum:
       - QUALITY
@@ -8853,6 +9454,16 @@ components:
         * `NOT_AS_DESCRIBED` - Not as described
         * `COMMUNICATION` - Communication issue
         * `OTHER` - Other
+    ReasonEnum:
+      enum:
+      - TASK_NOT_COMPLETED
+      - ALREADY_RATED
+      - NO_ACCEPTED_EXECUTOR
+      type: string
+      description: |-
+        * `TASK_NOT_COMPLETED` - TASK_NOT_COMPLETED
+        * `ALREADY_RATED` - ALREADY_RATED
+        * `NO_ACCEPTED_EXECUTOR` - NO_ACCEPTED_EXECUTOR
     RecommendationItem:
       type: object
       properties:
@@ -8962,6 +9573,14 @@ components:
       required:
       - importance
       - skill_id
+    ReviewerRoleEnum:
+      enum:
+      - EMPLOYER
+      - EXECUTOR
+      type: string
+      description: |-
+        * `EMPLOYER` - Employer
+        * `EXECUTOR` - Executor
     SavedTask:
       type: object
       properties:
@@ -9547,7 +10166,11 @@ components:
         average_rating:
           type: number
           format: double
-          nullable: true
+          maximum: 5
+          minimum: 0
+        rating_count:
+          type: integer
+          minimum: 0
       required:
       - avatar_id
       - avatar_type
@@ -9555,6 +10178,7 @@ components:
       - average_rating
       - completed_tasks_count
       - full_name
+      - rating_count
       - user_id
     TaskLocationDiscovery:
       type: object
@@ -10330,7 +10954,11 @@ components:
         average_rating:
           type: number
           format: double
-          nullable: true
+          maximum: 5
+          minimum: 0
+        rating_count:
+          type: integer
+          minimum: 0
         completed_tasks_count:
           type: integer
           minimum: 0
@@ -10349,6 +10977,7 @@ components:
       - average_rating
       - completed_tasks_count
       - profile_completion_percent
+      - rating_count
       - received_offers_count
       - submitted_bids_count
     WorkerVerificationDocumentRead:

@@ -181,6 +181,14 @@ def cancel_employer_task(*, task_id, employer):
         ),
     )
 
+    if target_status == TaskStatus.CANCELLED:
+        from notifications.services import notify_task_cancelled_to_bidder
+        for bid in active_bids:
+            notify_task_cancelled_to_bidder(bid, actor=employer)
+    else:
+        from notifications.services import notify_cancellation_requested
+        notify_cancellation_requested(task, actor=employer)
+
     return task
 
 @transaction.atomic

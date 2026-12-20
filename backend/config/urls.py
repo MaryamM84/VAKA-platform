@@ -41,6 +41,7 @@ urlpatterns = [
 
     path("api/landing/", include("discovery.landing_urls")),
     path("api/auth/", include("accounts.urls")),
+    path("api/notifications/", include("notifications.urls")),
     path("api/profile/", include("accounts.profile_urls")),
     path("api/profiles/", include("accounts.public_profile_urls")),
     path("api/", include("reviews.urls")),

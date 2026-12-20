@@ -127,7 +127,7 @@ def create_task_rating(*, task_id, actor, score, comment=""):
     try:
         # Keep the database uniqueness constraint authoritative under races.
         with transaction.atomic():
-            return Rating.objects.create(
+            rating = Rating.objects.create(
                 task=task,
                 reviewer=actor,
                 reviewee=reviewee,
@@ -135,6 +135,13 @@ def create_task_rating(*, task_id, actor, score, comment=""):
                 score=score,
                 comment=comment,
             )
+            from notifications.services import notify_rating_received
+            notify_rating_received(
+                recipient=reviewee,
+                reviewer=actor,
+                rating=rating,
+            )
+            return rating
     except IntegrityError as exc:
         raise RatingConflict(
             "You have already submitted a rating for this task."

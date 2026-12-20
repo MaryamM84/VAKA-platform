@@ -69,7 +69,7 @@ def start_task_execution(*, task_id, actor):
     ):
         _conflict(task, "A current, verified HELD escrow reservation is required.")
 
-    return transition_task_locked(
+    task = transition_task_locked(
         task=task,
         target=TaskStatus.IN_PROGRESS,
         event="execution_started",
@@ -81,3 +81,6 @@ def start_task_execution(*, task_id, actor):
             "escrow_operation_reference": reservation.operation_reference,
         },
     )
+    from notifications.services import notify_task_started
+    notify_task_started(task, actor=actor)
+    return task

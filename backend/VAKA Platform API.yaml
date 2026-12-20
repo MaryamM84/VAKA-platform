@@ -2713,6 +2713,131 @@ paths:
               schema:
                 $ref: '#/components/schemas/CategoryWrite'
           description: ''
+  /api/notifications/:
+    get:
+      operationId: notifications_list
+      summary: List notifications for the authenticated user
+      parameters:
+      - in: query
+        name: is_read
+        schema:
+          type: boolean
+        description: Filter by read status. Omit to include both states.
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: Page number (starts at 1).
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: Page size (1–50; default 20).
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - BID_ACCEPTED
+          - BID_NOT_SELECTED
+          - BID_RECEIVED
+          - BID_REJECTED
+          - BID_UPDATED
+          - BID_WITHDRAWN
+          - DISPUTE_DECIDED
+          - DISPUTE_OPENED
+          - EXPENSE_CLAIM_APPROVED
+          - EXPENSE_CLAIM_REJECTED
+          - EXPENSE_CLAIM_SUBMITTED
+          - RATING_RECEIVED
+          - SYSTEM
+          - TASK_CANCELLATION_REQUESTED
+          - TASK_CANCELLATION_RESOLVED
+          - TASK_CANCELLED
+          - TASK_COMPLETED
+          - TASK_EXPIRED
+          - TASK_PROGRESS
+          - TASK_REMINDER
+          - TASK_STARTED
+          - TASK_SUBMITTED
+          - WALLET_TRANSACTION
+          - WORKER_VERIFICATION_APPROVED
+          - WORKER_VERIFICATION_REJECTED
+          - WORKER_VERIFICATION_SUBMITTED
+        description: Filter by notification type.
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationListResponse'
+          description: ''
+        '401':
+          description: Authentication required.
+  /api/notifications/{notification_id}/read/:
+    patch:
+      operationId: notifications_mark_read
+      summary: Mark one owned notification as read
+      parameters:
+      - in: path
+        name: notification_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationMarkReadResponse'
+          description: ''
+        '401':
+          description: Authentication required.
+        '404':
+          description: Notification not found.
+  /api/notifications/read-all/:
+    post:
+      operationId: notifications_mark_all_read
+      summary: Mark all notifications of the authenticated user as read
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationMarkAllReadResponse'
+          description: ''
+        '401':
+          description: Authentication required.
+  /api/notifications/unread-count/:
+    get:
+      operationId: notifications_unread_count
+      summary: Get unread notification count
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationUnreadCount'
+          description: ''
+        '401':
+          description: Authentication required.
   /api/offers/bids/:
     get:
       operationId: my_bids_list
@@ -7598,6 +7723,26 @@ components:
       - worker_fee_amount
       - worker_labor_paid
       - worker_total_received
+    EntityTypeEnum:
+      enum:
+      - TASK
+      - BID
+      - WALLET_TRANSACTION
+      - EXPENSE_CLAIM
+      - DISPUTE
+      - RATING
+      - PROFILE
+      - SYSTEM
+      type: string
+      description: |-
+        * `TASK` - Task
+        * `BID` - Bid
+        * `WALLET_TRANSACTION` - Wallet transaction
+        * `EXPENSE_CLAIM` - Expense claim
+        * `DISPUTE` - Dispute
+        * `RATING` - Rating
+        * `PROFILE` - Profile
+        * `SYSTEM` - System
     EscrowSettlementRead:
       type: object
       properties:
@@ -8271,6 +8416,125 @@ components:
       - updated_at
       - user_id
       - verification_status
+    Notification:
+      type: object
+      properties:
+        notification_id:
+          type: string
+          format: uuid
+          readOnly: true
+        type:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        message:
+          type: string
+          readOnly: true
+        is_read:
+          type: boolean
+          readOnly: true
+        requires_action:
+          type: boolean
+          readOnly: true
+        entity_type:
+          allOf:
+          - $ref: '#/components/schemas/EntityTypeEnum'
+          readOnly: true
+        entity_id:
+          type: string
+          readOnly: true
+        metadata:
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        read_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - entity_id
+      - entity_type
+      - is_read
+      - message
+      - metadata
+      - notification_id
+      - read_at
+      - requires_action
+      - title
+      - type
+    NotificationListResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        unread_count:
+          type: integer
+          minimum: 0
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+      required:
+      - count
+      - next
+      - previous
+      - results
+      - unread_count
+    NotificationMarkAllReadResponse:
+      type: object
+      properties:
+        updated_count:
+          type: integer
+          minimum: 0
+        unread_count:
+          type: integer
+          minimum: 0
+      required:
+      - unread_count
+      - updated_count
+    NotificationMarkReadResponse:
+      type: object
+      properties:
+        notification_id:
+          type: string
+          format: uuid
+        is_read:
+          type: boolean
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+        unread_count:
+          type: integer
+          minimum: 0
+      required:
+      - is_read
+      - notification_id
+      - read_at
+      - unread_count
+    NotificationUnreadCount:
+      type: object
+      properties:
+        unread_count:
+          type: integer
+          minimum: 0
+      required:
+      - unread_count
     NullEnum:
       enum:
       - null

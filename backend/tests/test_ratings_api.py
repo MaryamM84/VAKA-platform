@@ -97,6 +97,16 @@ class TaskRatingAPITests(APITestCase):
         self.assertEqual(response.data["reviewee"]["user_id"], str(self.executor.pk))
         self.assertEqual(Rating.objects.filter(task=self.task).count(), 1)
 
+        from notifications.models import Notification, NotificationType
+        notice = Notification.objects.get(
+            recipient_user=self.executor,
+            notification_type=NotificationType.RATING_RECEIVED,
+            entity_id=str(response.data["rating_id"]),
+        )
+        self.assertEqual(notice.metadata["task_id"], str(self.task.pk))
+        self.assertEqual(notice.metadata["score"], 5)
+        self.assertEqual(notice.metadata["comment"], "Excellent work.")
+
     def test_executor_can_rate_employer_independently(self):
         self.client.force_authenticate(user=self.executor)
         response = self.client.post(

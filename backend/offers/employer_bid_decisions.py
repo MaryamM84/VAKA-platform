@@ -421,6 +421,13 @@ def confirm_funded_bid(*, task_id, financial_event, actor=None, changed_by_user=
             reason=("Funding confirmed: bid accepted" if item.pk == selected.pk
                     else "Funding confirmed: another bid was accepted"),
         )
+        from notifications.services import (
+            notify_bid_accepted, notify_bid_not_selected,
+        )
+        if item.pk == selected.pk:
+            notify_bid_accepted(item, actor=changed_by_user or actor)
+        else:
+            notify_bid_not_selected(item, actor=changed_by_user or actor)
     return selected, task
 
 
@@ -482,4 +489,6 @@ def reject_employer_bid(*, user, bid_id):
         reason="Bid rejected by employer",
     )
 
+    from notifications.services import notify_bid_rejected
+    notify_bid_rejected(bid, actor=user)
     return bid, task

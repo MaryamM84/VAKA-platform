@@ -27,7 +27,9 @@ def expire_open_tasks():
                 or task.proposal_deadline_at > timezone.now()
             ):
                 continue
-            bids = list(Bid.objects.select_for_update().filter(
+            bids = list(Bid.objects.select_for_update().select_related(
+                "executor_profile", "executor_profile__user",
+            ).filter(
                 task=task, status=BidStatus.ACTIVE,
             ).order_by("bid_id"))
             transition_task_locked(
@@ -43,5 +45,7 @@ def expire_open_tasks():
                     bid=bid, from_status=old, to_status=BidStatus.EXPIRED,
                     reason="Task proposal deadline elapsed",
                 )
+            from notifications.services import notify_task_expired
+            notify_task_expired(task, bids)
             changed += 1
     return changed

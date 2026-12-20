@@ -91,6 +91,8 @@ def approve_worker_verification(
         ]
     )
 
+    from notifications.services import notify_worker_verification_approved
+    notify_worker_verification_approved(profile, actor=reviewer)
     return profile
 
 
@@ -133,4 +135,6 @@ def reject_worker_verification(
         ]
     )
 
+    from notifications.services import notify_worker_verification_rejected
+    notify_worker_verification_rejected(profile, actor=reviewer)
     return profile

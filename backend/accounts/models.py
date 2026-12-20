@@ -606,8 +606,11 @@ class CaptchaChallenge(models.Model):
         BID = "bid", "Submit bid"
 
     class Kind(models.TextChoices):
-        LIGHT = "light", "Traffic lights"
         BIKE = "bike", "Bicycles"
+        LIGHT = "light", "Traffic lights"
+        PACKAGE = "package", "Packages"
+        LAPTOP = "laptop", "Laptops"
+        VAN = "van", "Delivery vans"
 
     challenge_id = models.UUIDField(
         primary_key=True,
@@ -642,14 +645,109 @@ class CaptchaChallenge(models.Model):
                 name="ck_captcha_attempts_max_5",
             ),
             models.CheckConstraint(
-                condition=Q(kind__in=["light", "bike"]),
+                condition=Q(
+                    kind__in=["bike", "light", "package", "laptop", "van"]
+                ),
                 name="ck_captcha_image_kind",
             ),
             models.CheckConstraint(
-                condition=Q(action__in=["register", "password", "otp", "resend", "bid"]),
+                condition=Q(
+                    action__in=["register", "password", "otp", "resend", "bid"]
+                ),
                 name="ck_captcha_action",
             ),
         ]
 
     def __str__(self):
         return f"CAPTCHA {self.challenge_id} ({self.action})"
+
+
+
+class CaptchaProof(models.Model):
+    """Short-lived, action-bound proof issued after external CAPTCHA verification."""
+
+    class Provider(models.TextChoices):
+        GOOGLE_RECAPTCHA_V2 = "google_recaptcha_v2", "Google reCAPTCHA v2"
+
+    proof_id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
+    action = models.CharField(
+        max_length=24,
+        choices=CaptchaChallenge.Action.choices,
+    )
+    provider = models.CharField(
+        max_length=32,
+        choices=Provider.choices,
+    )
+    proof_digest = models.CharField(
+        max_length=64,
+        unique=True,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(db_index=True)
+    consumed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "captcha_proofs"
+        indexes = [
+            models.Index(
+                fields=["action", "expires_at"],
+                name="captcha_proof_action_exp_idx",
+            ),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(
+                    action__in=["register", "password", "otp", "resend", "bid"]
+                ),
+                name="ck_captcha_proof_action",
+            ),
+            models.CheckConstraint(
+                condition=Q(provider="google_recaptcha_v2"),
+                name="ck_captcha_proof_provider",
+            ),
+        ]
+
+    def __str__(self):
+        return f"CAPTCHA proof {self.proof_id} ({self.action})"
+
+
+
+class GoogleCaptchaSession(models.Model):
+    """Short-lived action intent created before rendering a Google CAPTCHA."""
+
+    session_id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
+    action = models.CharField(
+        max_length=24,
+        choices=CaptchaChallenge.Action.choices,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(db_index=True)
+    consumed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "google_captcha_sessions"
+        indexes = [
+            models.Index(
+                fields=["action", "expires_at"],
+                name="google_captcha_action_exp_idx",
+            ),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(
+                    action__in=["register", "password", "otp", "resend", "bid"]
+                ),
+                name="ck_google_captcha_sess_action",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Google CAPTCHA session {self.session_id} ({self.action})"

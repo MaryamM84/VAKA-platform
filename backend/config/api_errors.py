@@ -101,9 +101,38 @@ def error_payload(status_code, source=None, exception=None):
     )
 
     if status_code >= 500:
+        code = base_code
+
+        # Only explicitly approved public error codes may override
+        # the generic 5xx response code.
+        public_5xx_codes = {
+            503: {"captcha_provider_unavailable"},
+        }
+
+        allowed_codes = public_5xx_codes.get(status_code, set())
+
+        candidates = []
+
+        if isinstance(source, dict):
+            candidates.append(source.get("code"))
+
+            nested_error = source.get("error")
+            if isinstance(nested_error, dict):
+                candidates.append(nested_error.get("code"))
+
+        if exception is not None:
+            candidates.append(
+                getattr(exception, "default_code", None)
+            )
+
+        for candidate in candidates:
+            if isinstance(candidate, str) and candidate in allowed_codes:
+                code = candidate
+                break
+
         return {
             "error": {
-                "code": base_code,
+                "code": code,
                 "message": base_message,
                 "details": [],
             }

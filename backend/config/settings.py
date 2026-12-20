@@ -229,7 +229,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_CLASSES": [
         "rest_framework.throttling.ScopedRateThrottle",
     ],
-    
+
     "DEFAULT_THROTTLE_RATES": {
         # Existing authentication protections.
         "register": "10/hour",
@@ -327,6 +327,35 @@ CAPTCHA_PROOF_TTL_SECONDS = min(
 )
 CAPTCHA_MAX_ATTEMPTS = min(
     5, max(1, int(os.getenv("CAPTCHA_MAX_ATTEMPTS", "5")))
+)
+
+# Google reCAPTCHA v2 Checkbox is the primary CAPTCHA provider. The local
+# image challenge remains available as an explicit fallback during outages.
+CAPTCHA_PROVIDER = os.getenv(
+    "CAPTCHA_PROVIDER", "google_recaptcha_v2"
+).strip().lower()
+if CAPTCHA_PROVIDER not in {"google_recaptcha_v2", "vaka_image"}:
+    raise ValueError(
+        "CAPTCHA_PROVIDER must be 'google_recaptcha_v2' or 'vaka_image'."
+    )
+CAPTCHA_FALLBACK_ENABLED = (
+    os.getenv("CAPTCHA_FALLBACK_ENABLED", "true").strip().lower() == "true"
+)
+GOOGLE_RECAPTCHA_SITE_KEY = os.getenv("GOOGLE_RECAPTCHA_SITE_KEY", "").strip()
+GOOGLE_RECAPTCHA_SECRET_KEY = os.getenv("GOOGLE_RECAPTCHA_SECRET_KEY", "").strip()
+GOOGLE_RECAPTCHA_VERIFY_URL = os.getenv(
+    "GOOGLE_RECAPTCHA_VERIFY_URL",
+    "https://www.google.com/recaptcha/api/siteverify",
+).strip()
+GOOGLE_RECAPTCHA_TIMEOUT_SECONDS = min(
+    10.0, max(1.0, float(os.getenv("GOOGLE_RECAPTCHA_TIMEOUT_SECONDS", "4")))
+)
+GOOGLE_RECAPTCHA_ALLOWED_HOSTNAMES = tuple(
+    hostname.strip().lower()
+    for hostname in os.getenv(
+        "GOOGLE_RECAPTCHA_ALLOWED_HOSTNAMES", ""
+    ).split(",")
+    if hostname.strip()
 )
 
 

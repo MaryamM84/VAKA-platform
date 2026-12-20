@@ -1211,10 +1211,11 @@ paths:
   /api/auth/captcha/:
     post:
       operationId: auth_captcha_create
-      description: Creates a short-lived 4x4 image challenge for the requested action.
-        Only the light and bike image kinds are supported. Audio CAPTCHA is intentionally
-        disabled.
-      summary: Generate an image-only CAPTCHA challenge
+      description: Returns the public Google reCAPTCHA v2 Checkbox site key for the
+        requested action. If Google is not configured or the frontend requests provider=vaka_image,
+        returns a local 4x4 image challenge. The local image challenge is the fallback
+        when Google Siteverify is unavailable. Audio CAPTCHA is not supported.
+      summary: Get Google reCAPTCHA configuration or local image fallback
       tags:
       - Authentication
       requestBody:
@@ -1239,18 +1240,23 @@ paths:
                 $ref: '#/components/schemas/CaptchaChallengeResponse'
           description: ''
         '400':
-          description: Unsupported action or audio CAPTCHA request.
+          description: Unsupported action or provider.
         '429':
-          description: CAPTCHA generation rate limit exceeded.
+          description: CAPTCHA configuration rate limit exceeded.
         '503':
-          description: CAPTCHA generation is temporarily unavailable.
+          description: No CAPTCHA provider is available.
   /api/auth/captcha/verify/:
     post:
       operationId: auth_captcha_verify
-      description: Accepts sorted, comma-separated row-major cell indexes from 0 to
-        15. A successful verification returns an action-bound, single-use proof for
-        the X-Captcha-Token header.
-      summary: Verify an image CAPTCHA answer
+      description: For Google reCAPTCHA v2, send provider=google_recaptcha_v2, action,
+        the challenge session id returned by the config endpoint, and the browser's
+        g-recaptcha-response token. The backend verifies it with Google's Siteverify
+        API and returns an action-bound, single-use VAKA proof. If Siteverify is unavailable,
+        the endpoint returns 503 with error.code=captcha_provider_unavailable; the
+        frontend can request provider=vaka_image from POST /api/auth/captcha/ and
+        verify that local challenge here. The resulting VAKA proof is sent in X-Captcha-Token
+        to the protected POST endpoint.
+      summary: Verify Google reCAPTCHA or the local image fallback
       tags:
       - Authentication
       requestBody:
@@ -1275,9 +1281,11 @@ paths:
                 $ref: '#/components/schemas/CaptchaVerifyResponse'
           description: ''
         '400':
-          description: Invalid or expired CAPTCHA challenge.
+          description: Invalid or expired CAPTCHA token/challenge.
         '429':
           description: CAPTCHA verification rate limit exceeded.
+        '503':
+          description: Google Siteverify is unavailable; use local fallback.
   /api/auth/login/otp/send/:
     post:
       operationId: auth_login_otp_send_create
@@ -6851,30 +6859,60 @@ components:
       - task_id
     CaptchaChallengeRequestRequest:
       type: object
+      description: Reject undocumented fields instead of silently ignoring client
+        mistakes.
       properties:
         action:
           $ref: '#/components/schemas/ActionEnum'
-        audio:
-          type: boolean
-          default: false
+        provider:
+          allOf:
+          - $ref: '#/components/schemas/ProviderEnum'
+          description: |-
+            Omit to use the configured primary provider. Use vaka_image only when the frontend needs the local fallback.
+
+            * `google_recaptcha_v2` - Google reCAPTCHA v2 Checkbox
+            * `vaka_image` - VAKA image fallback
       required:
       - action
     CaptchaChallengeResponse:
       type: object
       properties:
+        provider:
+          $ref: '#/components/schemas/ProviderEnum'
+        action:
+          $ref: '#/components/schemas/ActionEnum'
         challenge:
           type: string
+        site_key:
+          type: string
+        fallback_available:
+          type: boolean
         kind:
           $ref: '#/components/schemas/KindEnum'
         media:
           type: string
       required:
+      - action
       - challenge
-      - kind
-      - media
+      - fallback_available
+      - provider
     CaptchaVerifyRequestRequest:
       type: object
+      description: Reject undocumented fields instead of silently ignoring client
+        mistakes.
       properties:
+        provider:
+          allOf:
+          - $ref: '#/components/schemas/ProviderEnum'
+          default: google_recaptcha_v2
+        action:
+          $ref: '#/components/schemas/ActionEnum'
+        token:
+          type: string
+          writeOnly: true
+          minLength: 1
+          description: Google g-recaptcha-response token.
+          maxLength: 4096
         challenge:
           type: string
           minLength: 1
@@ -6885,8 +6923,7 @@ components:
           maxLength: 47
           pattern: ^(?:[0-9]|1[0-5])(?:,(?:[0-9]|1[0-5])){0,15}$
       required:
-      - answer
-      - challenge
+      - action
     CaptchaVerifyResponse:
       type: object
       properties:
@@ -6894,8 +6931,11 @@ components:
           type: string
         expires_in:
           type: integer
+        provider:
+          $ref: '#/components/schemas/ProviderEnum'
       required:
       - expires_in
+      - provider
       - token
     CategoryWrite:
       type: object
@@ -8135,12 +8175,18 @@ components:
       - reason
     KindEnum:
       enum:
-      - light
       - bike
+      - light
+      - package
+      - laptop
+      - van
       type: string
       description: |-
-        * `light` - Traffic lights
         * `bike` - Bicycles
+        * `light` - Traffic lights
+        * `package` - Packages
+        * `laptop` - Laptops
+        * `van` - Delivery vans
     LandingRecommendationInputRequest:
       type: object
       properties:
@@ -9135,6 +9181,14 @@ components:
       - progress_percent
       - report_id
       - task_id
+    ProviderEnum:
+      enum:
+      - google_recaptcha_v2
+      - vaka_image
+      type: string
+      description: |-
+        * `google_recaptcha_v2` - Google reCAPTCHA v2 Checkbox
+        * `vaka_image` - VAKA image fallback
     PublicWorkerProfile:
       type: object
       properties:

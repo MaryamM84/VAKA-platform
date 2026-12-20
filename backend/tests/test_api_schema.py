@@ -80,6 +80,44 @@ class APISchemaTests(APITestCase):
         ):
             self.assertIn(name, schemas)
 
+    def test_google_recaptcha_and_local_fallback_contract_are_documented(self):
+        response = self.client.get(reverse("schema"), {"format": "json"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        schema = response.json()
+        paths = schema["paths"]
+        components = schema["components"]["schemas"]
+
+        def request_schema(path):
+            body = paths[path]["post"]["requestBody"]
+            schema_ref = body["content"]["application/json"]["schema"]["$ref"]
+            return components[schema_ref.rsplit("/", 1)[-1]]
+
+        challenge_request = request_schema("/api/auth/captcha/")
+        self.assertIn("action", challenge_request["properties"])
+        self.assertIn("provider", challenge_request["properties"])
+        self.assertNotIn("audio", challenge_request["properties"])
+
+        challenge_response = paths["/api/auth/captcha/"]["post"]["responses"]["200"]
+        challenge_ref = challenge_response["content"]["application/json"]["schema"]["$ref"]
+        challenge_schema = components[challenge_ref.rsplit("/", 1)[-1]]
+        for field in ("provider", "action", "challenge", "site_key", "fallback_available"):
+            self.assertIn(field, challenge_schema["properties"])
+
+        kind_enum = components["KindEnum"]["enum"]
+        for kind in ("bike", "light", "package", "laptop", "van"):
+            with self.subTest(kind=kind):
+                self.assertIn(kind, kind_enum)
+
+        verify_request = request_schema("/api/auth/captcha/verify/")
+        for field in ("provider", "action", "token", "challenge", "answer"):
+            self.assertIn(field, verify_request["properties"])
+
+        verify_response = paths["/api/auth/captcha/verify/"]["post"]["responses"]["200"]
+        response_ref = verify_response["content"]["application/json"]["schema"]["$ref"]
+        response_schema = components[response_ref.rsplit("/", 1)[-1]]
+        for field in ("token", "expires_in", "provider"):
+            self.assertIn(field, response_schema["properties"])
+
     def test_swagger_ui_is_available(self):
         response = self.client.get(reverse("swagger-ui"))
 

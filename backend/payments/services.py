@@ -252,6 +252,8 @@ def reserve_funds_for_bid(*, employer, task, bid, idempotency_key):
     )
     ledger_entry.full_clean()
     ledger_entry.save(force_insert=True)
+    from notifications.services import notify_wallet_transaction
+    notify_wallet_transaction(ledger_entry)
 
     idempotency_record.status = IdempotencyStatus.COMPLETED
     idempotency_record.response_status = 200
@@ -428,6 +430,8 @@ def _create_simulated_wallet_deposit(*, user, amount, idempotency_key):
         "status", "provider_reference", "ledger_transaction",
         "confirmed_at", "updated_at",
     ])
+    from notifications.services import notify_wallet_transaction
+    notify_wallet_transaction(entry)
     return deposit, True
 
 

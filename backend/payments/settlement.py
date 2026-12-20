@@ -77,6 +77,8 @@ def _post(
     )
     entry.full_clean()
     entry.save(force_insert=True)
+    from notifications.services import notify_wallet_transaction
+    notify_wallet_transaction(entry)
     return entry
 
 
@@ -270,6 +272,8 @@ def approve_and_settle_task(*, task_id, actor, idempotency_key):
             bid_reference=str(bid.pk),
         ),
     )
+    from notifications.services import notify_task_completed
+    notify_task_completed(task, bid, actor=actor)
 
     complete_idempotent_operation(
         record=idem_record,
@@ -483,6 +487,7 @@ def resolve_dispute(
         },
     )
 
+    was_cancellation_review = task.status == TaskStatus.CANCELLATION_REVIEW
     transition_task_locked(
         task=task,
         target=task_target,
@@ -502,6 +507,23 @@ def resolve_dispute(
             bid_reference=str(bid.pk),
         ),
     )
+    from notifications.services import (
+        notify_dispute_decided,
+        notify_task_cancellation_resolved,
+        notify_task_completed,
+    )
+    notify_dispute_decided(dispute, bid=bid, actor=actor)
+    if was_cancellation_review:
+        notify_task_cancellation_resolved(
+            task, bid, actor=actor,
+            cancelled=(task_target == TaskStatus.CANCELLED),
+        )
+    if task_target == TaskStatus.COMPLETED:
+        notify_task_completed(task, bid, actor=actor)
+    elif task_target == TaskStatus.CANCELLED and not was_cancellation_review:
+        notify_task_cancellation_resolved(
+            task, bid, actor=actor, cancelled=True,
+        )
 
     result = {
         "dispute_id": str(dispute.pk),

@@ -80,6 +80,71 @@ class APISchemaTests(APITestCase):
         ):
             self.assertIn(name, schemas)
 
+    def test_notification_apis_match_frontend_contract(self):
+        response = self.client.get(reverse("schema"), {"format": "json"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        paths = response.json()["paths"]
+
+        self.assertIn("get", paths["/api/notifications/"])
+        self.assertIn("get", paths["/api/notifications/unread-count/"])
+        self.assertIn(
+            "patch",
+            paths["/api/notifications/{notification_id}/read/"],
+        )
+        self.assertIn("post", paths["/api/notifications/read-all/"])
+
+        list_parameters = paths["/api/notifications/"]["get"]["parameters"]
+        self.assertTrue(any(
+            item.get("name") == "is_read" and item.get("in") == "query"
+            for item in list_parameters
+        ))
+        self.assertTrue(any(
+            item.get("name") == "type" and item.get("in") == "query"
+            for item in list_parameters
+        ))
+
+        schemas = response.json()["components"]["schemas"]
+
+        def resolve_schema(operation, response_code="200"):
+            schema = (
+                operation["responses"][response_code]["content"]
+                ["application/json"]["schema"]
+            )
+            if "$ref" in schema:
+                name = schema["$ref"].rsplit("/", 1)[-1]
+                self.assertIn(name, schemas)
+                return schemas[name]
+            return schema
+
+        list_schema = resolve_schema(paths["/api/notifications/"]["get"])
+        self.assertIn("unread_count", list_schema["properties"])
+        self.assertIn("results", list_schema["properties"])
+        item_schema = list_schema["properties"]["results"]["items"]
+        if "$ref" in item_schema:
+            item_schema = schemas[item_schema["$ref"].rsplit("/", 1)[-1]]
+        for field in (
+            "notification_id", "type", "is_read", "requires_action",
+            "entity_type", "entity_id", "metadata", "created_at", "read_at",
+        ):
+            self.assertIn(field, item_schema["properties"])
+
+        unread_schema = resolve_schema(
+            paths["/api/notifications/unread-count/"]["get"],
+        )
+        self.assertIn("unread_count", unread_schema["properties"])
+
+        read_schema = resolve_schema(
+            paths["/api/notifications/{notification_id}/read/"]["patch"],
+        )
+        for field in ("notification_id", "is_read", "read_at", "unread_count"):
+            self.assertIn(field, read_schema["properties"])
+
+        read_all_schema = resolve_schema(
+            paths["/api/notifications/read-all/"]["post"],
+        )
+        self.assertIn("updated_count", read_all_schema["properties"])
+        self.assertIn("unread_count", read_all_schema["properties"])
+
     def test_swagger_ui_is_available(self):
         response = self.client.get(reverse("swagger-ui"))
 

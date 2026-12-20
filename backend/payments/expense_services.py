@@ -131,6 +131,8 @@ def submit_expense_claim(*, task_id, actor, amount_irr, description, receipts):
                     claim=claim, storage_key=key, mime_type=mime_type,
                     size_bytes=upload.size,
                 )
+            from notifications.services import notify_expense_claim_submitted
+            notify_expense_claim_submitted(claim, actor=actor)
             return claim
     except Exception:
         # File storage is not transactional. Remove images on DB failures.
@@ -250,6 +252,8 @@ def approve_expense_claim(*, task_id, claim_id, actor, idempotency_key):
         response_body={"claim_id": str(claim.pk)},
         response_status=200,
     )
+    from notifications.services import notify_expense_claim_approved
+    notify_expense_claim_approved(claim, actor=actor)
     return claim
 
 
@@ -274,4 +278,6 @@ def reject_expense_claim(*, task_id, claim_id, actor, reason):
     claim.save(update_fields=[
         "status", "reviewed_at", "reviewed_by_user", "rejection_reason",
     ])
+    from notifications.services import notify_expense_claim_rejected
+    notify_expense_claim_rejected(claim, actor=actor)
     return claim

@@ -188,6 +188,8 @@ def submit_bid(
                 reason="Initial bid submission",
             )
 
+            from notifications.services import notify_bid_received
+            notify_bid_received(bid)
             return bid
 
     except ExecutorProfile.DoesNotExist:
@@ -383,6 +385,8 @@ def update_executor_bid(*, user, bid_id, validated_data):
 
         bid.save()
 
+        from notifications.services import notify_bid_updated
+        notify_bid_updated(bid, actor=user)
         return bid
 
 
@@ -450,6 +454,8 @@ def withdraw_executor_bid(*, user, bid_id):
             reason="Bid withdrawn by executor",
         )
 
+        from notifications.services import notify_bid_withdrawn
+        notify_bid_withdrawn(bid)
         return bid
 
 

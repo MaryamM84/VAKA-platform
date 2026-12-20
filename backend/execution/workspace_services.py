@@ -63,10 +63,13 @@ def record_progress(*, task_id, actor, progress_percent, description, on_schedul
     if previous is not None and progress_percent < previous.progress_percent:
         _conflict(task, "Reported progress cannot go backwards.")
 
-    return TaskProgressReport.objects.create(
+    report = TaskProgressReport.objects.create(
         task=task, executor_profile=profile, progress_percent=progress_percent,
         description=description, on_schedule=on_schedule,
     )
+    from notifications.services import notify_progress_report
+    notify_progress_report(report)
+    return report
 
 
 @transaction.atomic
@@ -90,4 +93,6 @@ def submit_delivery(*, task_id, actor, summary, evidence_urls):
         actor=actor, reason="Executor submitted delivery evidence",
         metadata={"evidence_reference": str(delivery.pk)},
     )
+    from notifications.services import notify_delivery_submitted
+    notify_delivery_submitted(delivery)
     return delivery

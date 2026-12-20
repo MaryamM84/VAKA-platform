@@ -192,6 +192,8 @@ def open_dispute(
                     bid_reference=str(bid.pk),
                 ),
             )
+            from notifications.services import notify_dispute_opened
+            notify_dispute_opened(dispute, bid=bid, actor=actor)
             return dispute
     except Exception:
         # Private file storage is not part of the database transaction.

@@ -148,4 +148,6 @@ def submit_worker_verification_application(*, user):
         "verification_status", "application_submitted_at", "reviewed_at",
         "reviewed_by_user", "approved_at", "rejection_reason", "updated_at",
     ])
+    from notifications.services import notify_worker_verification_submitted
+    notify_worker_verification_submitted(profile, actor=user)
     return profile

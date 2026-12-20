@@ -123,6 +123,14 @@ class ReserveFundsForBidTests(TestCase):
         self.assertEqual(event.escrow_reference, str(reservation.pk))
 
         ledger = WalletTransaction.objects.get(escrow_reservation=reservation)
+        from notifications.models import Notification, NotificationType
+        wallet_notice = Notification.objects.get(
+            recipient_user=self.employer,
+            notification_type=NotificationType.WALLET_TRANSACTION,
+            entity_id=str(ledger.pk),
+        )
+        self.assertEqual(wallet_notice.metadata["transaction_id"], str(ledger.pk))
+        self.assertEqual(wallet_notice.metadata["task_id"], str(self.task.pk))
         self.assertEqual(ledger.transaction_type, WalletTransactionType.ESCROW_RESERVATION)
         self.assertEqual(ledger.amount, 650000)
         self.assertEqual(ledger.available_balance_delta, -650000)

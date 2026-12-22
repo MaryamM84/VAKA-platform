@@ -56,3 +56,47 @@ test("authentication passes the proof for protected actions only and handles exp
   const throttled = load("auth-api", { "./request-errors": errors }, limited);
   await assert.rejects(throttled.sendLoginOtp("phone", "a"), /۱ دقیقه و ۱۵ ثانیه/);
 });
+
+test("CAPTCHA sends action only and verifies sorted, unique row-major indexes", async () => {
+  const calls = [];
+  const auth = load("auth-api", { "./request-errors": errors }, async (url, init) => {
+    calls.push([new URL(url).pathname, JSON.parse(init.body)]);
+    return Response.json(url.endsWith("/verify/")
+      ? { token: "proof", expires_in: 300 }
+      : { challenge: "id", kind: "bike", media: "data:image/png;base64,YQ==" });
+  });
+  const api = load("captcha-api", { "./auth-api": auth });
+  for (const action of ["register", "password", "otp", "resend", "bid"]) {
+    const puzzle = await api.fetchCaptcha(action, new AbortController().signal);
+    const proof = await api.verifyCaptcha(puzzle.challenge, [15, 2, 0, 2]);
+    assert.equal(proof.token, "proof");
+    assert.equal(proof.expires_in, 300);
+    assert.deepEqual(calls.splice(0), [
+      ["/api/auth/captcha/", { action }],
+      ["/api/auth/captcha/verify/", { challenge: "id", answer: "0,2,15" }],
+    ]);
+  }
+  for (const cells of [[], [16], [-1], [1.5]]) {
+    await assert.rejects(api.verifyCaptcha("id", cells));
+  }
+  assert.equal(calls.length, 0);
+});
+
+test("CAPTCHA rejects malformed images and missing or expired proofs", async () => {
+  const api = load("captcha-api", { "./auth-api": { postJson: async () => ({}) } });
+  await assert.rejects(api.fetchCaptcha("bid", new AbortController().signal), /تصویر کپچا/);
+  await assert.rejects(api.verifyCaptcha("id", [0]), /تأیید کپچا/);
+  for (const code of ["captcha_invalid", "captcha_expired", "captcha_required"]) {
+    assert.throws(() => errors.checkCaptchaError({ error: { code } }), errors.CaptchaError);
+  }
+});
+
+test("CAPTCHA reports unavailable service and preserves Retry-After", async () => {
+  for (const status of [404, 503, 429]) {
+    const auth = load("auth-api", { "./request-errors": errors },
+      async () => status === 429 ? limited() : new Response("", { status }));
+    const api = load("captcha-api", { "./auth-api": auth });
+    await assert.rejects(api.fetchCaptcha("otp", new AbortController().signal),
+      status === 429 ? /۱ دقیقه و ۱۵ ثانیه/ : /سرویس کپچا/);
+  }
+});

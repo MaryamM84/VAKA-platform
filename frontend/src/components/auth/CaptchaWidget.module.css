@@ -305,3 +305,26 @@
 .modal .line {
   direction: rtl;
 }
+.googleLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: #102e2a72;
+  backdrop-filter: blur(5px);
+}
+.googleLayer .modal {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+}
+.google > div {
+  display: flex;
+  justify-content: center;
+  margin: 16px auto;
+}
+.fallback {
+  display: block;
+  margin: auto;
+  text-decoration: underline;
+  color: #105b4f;
+}

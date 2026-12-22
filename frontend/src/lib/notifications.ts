@@ -5,6 +5,7 @@ import { getMyProfile } from "./profile-api";
 import { apiRequest, ApiRequestError } from "./task-api";
 import { getWalletTransactions } from "./wallet-api";
 import { getDisputes } from "./dispute-api";
+import { getReviews } from "./ratings-api";
 
 export type Notice = {
   id: string;
@@ -210,7 +211,43 @@ async function matches(): Promise<Batch> {
   }
 }
 
-export function sources(admin: boolean) {
+async function reviews(userId: string, page: number): Promise<Batch> {
+  try {
+    const data = await getReviews(userId, page);
+    return {
+      more: !!data.next,
+      items: data.results
+        .filter((r) => r.reviewee.user_id === userId)
+        .map((r) => {
+          const id = encode(r.task_id);
+          const facts: [string, string][] = [
+            [r.reviewer_role === "EMPLOYER" ? "کارفرما" : "مجری", r.reviewer.full_name],
+            ["امتیاز", r.score.toLocaleString("fa-IR") + " از ۵"],
+          ];
+          if (r.comment.trim()) facts.push(["نظر", r.comment]);
+          return {
+            id: "rating:" + r.rating_id,
+            at: r.created_at,
+            kind: "rating",
+            title: r.comment.trim() ? "امتیاز و نظر جدید" : "امتیاز جدید",
+            subject: r.task_title,
+            href:
+              r.reviewer_role === "EMPLOYER"
+                ? `/user/tasks/${id}/completion`
+                : `/employer/tasks/${id}/review`,
+            action: "رفتن به مأموریت",
+            facts,
+          };
+        }),
+    };
+  } catch (error) {
+    // Accounts without a public profile have no visible reviews.
+    if (error instanceof ApiRequestError && error.status === 404) return { items: [] };
+    throw error;
+  }
+}
+
+export function sources(admin: boolean, userId: string) {
   const pages = admin ? disputes : wallet;
   const feeds: Record<string, Source> = admin
     ? { applications }
@@ -218,29 +255,13 @@ export function sources(admin: boolean) {
   if (!admin) {
     let nextMatch = 0;
     let previous: Batch = { items: [] };
-    // Share one in-flight request across the three role-dependent feeds.
+    // Share one in-flight request across role-dependent feeds.
     let request: ReturnType<typeof getMyProfile> | undefined;
     function profile() {
       return (request ??= getMyProfile().finally(() => {
         request = undefined;
       }));
     }
-    feeds.profile = async () => {
-      const me = await profile();
-      const items: Notice[] = [];
-      if (me.average_rating != null) {
-        items.push({
-          id: "rating:" + me.average_rating,
-          at: me.updated_at,
-          kind: "rating",
-          title: "میانگین امتیاز شما",
-          subject: me.average_rating.toLocaleString("fa-IR") + " از ۵",
-          href: "/profile#rating",
-          action: "مشاهده پروفایل",
-        });
-      }
-      return { items };
-    };
     feeds.bids = optional(async () =>
       (await profile()).verification_status === "APPROVED" ? workerBids() : { items: [] },
     );
@@ -255,7 +276,7 @@ export function sources(admin: boolean) {
       return previous;
     };
   }
-  return { feeds, pages };
+  return { feeds, pages, reviewPages: admin ? undefined : (page: number) => reviews(userId, page) };
 }
 
 function optional(load: Source): Source {

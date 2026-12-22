@@ -2,16 +2,32 @@ import { postJson } from "./auth-api";
 
 export type CaptchaAction = "register" | "password" | "otp" | "resend" | "bid";
 export type CaptchaProof = { token: string; expires_in: number };
-export type CaptchaChallenge = {
-  challenge: string;
-  kind: "light" | "bike";
-  media: string;
+
+export const labels = {
+  light: "چراغ راهنمایی",
+  bike: "دوچرخه",
+  package: "بسته",
+  laptop: "لپ‌تاپ",
+  van: "خودروی ون",
 };
 
-export async function fetchCaptcha(action: CaptchaAction, signal: AbortSignal) {
+export type CaptchaChallenge = {
+  challenge: string;
+  action: CaptchaAction;
+  fallback_available: boolean;
+} & (
+  | { provider: "google_recaptcha_v2"; site_key: string }
+  | { provider: "vaka_image"; kind: keyof typeof labels; media: string }
+);
+
+export async function fetchCaptcha(
+  action: CaptchaAction,
+  signal: AbortSignal,
+  local = false,
+) {
   const data = await postJson<CaptchaChallenge>(
     "/api/auth/captcha/",
-    { action },
+    local ? { action, provider: "vaka_image" } : { action },
     undefined,
     signal,
   );
@@ -19,9 +35,23 @@ export async function fetchCaptcha(action: CaptchaAction, signal: AbortSignal) {
     typeof data?.challenge !== "string" ||
     !data.challenge.trim() ||
     data.challenge.length > 36 ||
-    !["light", "bike"].includes(data.kind) ||
+    data.action !== action ||
+    typeof data.fallback_available !== "boolean"
+  ) {
+    throw new Error("اطلاعات کپچا معتبر نیست. دوباره تلاش کنید.");
+  }
+  if (data.provider === "google_recaptcha_v2" && !local) {
+    if (typeof data.site_key !== "string" || !data.site_key.trim()) {
+      throw new Error("تنظیمات کپچای گوگل معتبر نیست.");
+    }
+    return data;
+  }
+  if (
+    data.provider !== "vaka_image" ||
+    typeof data.kind !== "string" ||
+    !Object.hasOwn(labels, data.kind) ||
     typeof data.media !== "string" ||
-    !/^data:image\/(?:png|svg\+xml);base64,[A-Za-z0-9+/]+=*$/.test(data.media)
+    !/^data:image\/(?:jpeg|png|svg\+xml);base64,[A-Za-z0-9+/]+={0,2}$/.test(data.media)
   ) {
     throw new Error("تصویر کپچا معتبر نیست. معمای جدید دریافت کنید.");
   }
@@ -29,23 +59,32 @@ export async function fetchCaptcha(action: CaptchaAction, signal: AbortSignal) {
 }
 
 export async function verifyCaptcha(
-  challenge: string,
-  cells: readonly number[],
+  puzzle: CaptchaChallenge,
+  response: string | readonly number[],
 ) {
-  // The API numbers cells from the top left even when the page is RTL.
-  const indexes = [...new Set(cells)].sort((a, b) => a - b);
-  if (
-    !indexes.length ||
-    indexes.some((i) => !Number.isInteger(i) || i < 0 || i > 15)
-  ) {
-    throw new Error("خانه‌های تصویر را انتخاب کنید.");
+  const { provider, action, challenge } = puzzle;
+  let solution: { token: string } | { answer: string };
+  if (provider === "google_recaptcha_v2") {
+    if (typeof response !== "string" || !response.trim() || response.length > 4096) {
+      throw new Error("تأیید گوگل را تکمیل کنید.");
+    }
+    solution = { token: response };
+  } else {
+    if (typeof response === "string") throw new Error("پاسخ تصویر معتبر نیست.");
+    // The API numbers cells from the top left even when the page is RTL.
+    const indexes = [...new Set(response)].sort((a, b) => a - b);
+    if (!indexes.length || indexes.some((i) => !Number.isInteger(i) || i < 0 || i > 15)) {
+      throw new Error("خانه‌های تصویر را انتخاب کنید.");
+    }
+    solution = { answer: indexes.join(",") };
   }
-  const proof = await postJson<CaptchaProof>("/api/auth/captcha/verify/", {
-    challenge,
-    answer: indexes.join(","),
-  });
+  const proof = await postJson<CaptchaProof & { provider: string }>(
+    "/api/auth/captcha/verify/",
+    { provider, action, challenge, ...solution },
+  );
   if (
-    typeof proof?.token !== "string" ||
+    proof?.provider !== provider ||
+    typeof proof.token !== "string" ||
     !proof.token.trim() ||
     !Number.isSafeInteger(proof.expires_in) ||
     proof.expires_in <= 0

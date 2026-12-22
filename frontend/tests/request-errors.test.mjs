@@ -57,35 +57,40 @@ test("authentication passes the proof for protected actions only and handles exp
   await assert.rejects(throttled.sendLoginOtp("phone", "a"), /۱ دقیقه و ۱۵ ثانیه/);
 });
 
+const local = {
+  provider: "vaka_image", action: "bid", challenge: "id", fallback_available: false,
+  kind: "bike", media: "data:image/jpeg;base64,YQ==",
+};
+
 test("CAPTCHA sends action only and verifies sorted, unique row-major indexes", async () => {
   const calls = [];
   const auth = load("auth-api", { "./request-errors": errors }, async (url, init) => {
     calls.push([new URL(url).pathname, JSON.parse(init.body)]);
     return Response.json(url.endsWith("/verify/")
-      ? { token: "proof", expires_in: 300 }
-      : { challenge: "id", kind: "bike", media: "data:image/png;base64,YQ==" });
+      ? { provider: local.provider, token: "proof", expires_in: 300 }
+      : { ...local, action: JSON.parse(init.body).action });
   });
   const api = load("captcha-api", { "./auth-api": auth });
   for (const action of ["register", "password", "otp", "resend", "bid"]) {
     const puzzle = await api.fetchCaptcha(action, new AbortController().signal);
-    const proof = await api.verifyCaptcha(puzzle.challenge, [15, 2, 0, 2]);
+    const proof = await api.verifyCaptcha(puzzle, [15, 2, 0, 2]);
     assert.equal(proof.token, "proof");
     assert.equal(proof.expires_in, 300);
     assert.deepEqual(calls.splice(0), [
       ["/api/auth/captcha/", { action }],
-      ["/api/auth/captcha/verify/", { challenge: "id", answer: "0,2,15" }],
+      ["/api/auth/captcha/verify/", { provider: local.provider, action, challenge: "id", answer: "0,2,15" }],
     ]);
   }
   for (const cells of [[], [16], [-1], [1.5]]) {
-    await assert.rejects(api.verifyCaptcha("id", cells));
+    await assert.rejects(api.verifyCaptcha(local, cells));
   }
   assert.equal(calls.length, 0);
 });
 
 test("CAPTCHA rejects malformed images and missing or expired proofs", async () => {
-  const api = load("captcha-api", { "./auth-api": { postJson: async () => ({}) } });
+  const api = load("captcha-api", { "./auth-api": { postJson: async () => ({ ...local, media: "https://example.test" }) } });
   await assert.rejects(api.fetchCaptcha("bid", new AbortController().signal), /تصویر کپچا/);
-  await assert.rejects(api.verifyCaptcha("id", [0]), /تأیید کپچا/);
+  await assert.rejects(api.verifyCaptcha(local, [0]), /تأیید کپچا/);
   for (const code of ["captcha_invalid", "captcha_expired", "captcha_required"]) {
     assert.throws(() => errors.checkCaptchaError({ error: { code } }), errors.CaptchaError);
   }
@@ -98,5 +103,51 @@ test("CAPTCHA reports unavailable service and preserves Retry-After", async () =
     const api = load("captcha-api", { "./auth-api": auth });
     await assert.rejects(api.fetchCaptcha("otp", new AbortController().signal),
       status === 429 ? /۱ دقیقه و ۱۵ ثانیه/ : /سرویس کپچا/);
+  }
+});
+
+test("Google verification exchanges the response for a server proof", async () => {
+  const provider = "google_recaptcha_v2";
+  const google = {
+    provider, action: "password", challenge: "session", site_key: "key", fallback_available: true,
+  };
+  const calls = [];
+  const api = load("captcha-api", { "./auth-api": { postJson: async (path, body) => {
+    calls.push(JSON.parse(JSON.stringify(body)));
+    return path.endsWith("/verify/") ? { provider, token: "proof", expires_in: 60 } : google;
+  } } });
+  const puzzle = await api.fetchCaptcha("password");
+  assert.equal((await api.verifyCaptcha(puzzle, "response")).token, "proof");
+  assert.deepEqual(calls, [
+    { action: "password" },
+    { action: "password", provider, challenge: "session", token: "response" },
+  ]);
+  await assert.rejects(api.verifyCaptcha(puzzle, []));
+  await assert.rejects(api.verifyCaptcha(puzzle, " "));
+  await assert.rejects(api.verifyCaptcha(local, "response"));
+  assert.equal(calls.length, 2);
+  await assert.rejects(api.fetchCaptcha("otp"));
+  await assert.rejects(api.fetchCaptcha("password", undefined, true));
+  google.site_key = "";
+  await assert.rejects(api.fetchCaptcha("password"));
+});
+
+test("explicit fallback supports all five image categories and rejects unknown data", async () => {
+  let result;
+  const api = load("captcha-api", { "./auth-api": { postJson: async (_, body) => {
+    assert.equal(body.provider, "vaka_image");
+    assert.equal(body.action, "bid");
+    return result;
+  } } });
+  const fetchLocal = () => api.fetchCaptcha("bid", undefined, true);
+  for (const kind of ["light", "bike", "package", "laptop", "van"]) {
+    for (const mime of ["jpeg", "png", "svg+xml"]) {
+      result = { ...local, kind, media: "data:image/" + mime + ";base64,YQ==" };
+      assert.equal((await fetchLocal()).kind, kind);
+    }
+  }
+  for (const invalid of [{ kind: "unknown" }, { provider: "other" }, { media: "data:text/html;base64,YQ==" }]) {
+    result = { ...local, ...invalid };
+    await assert.rejects(fetchLocal());
   }
 });

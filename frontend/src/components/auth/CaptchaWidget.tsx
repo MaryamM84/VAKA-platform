@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import GoogleCaptcha from "./GoogleCaptcha";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   fetchCaptcha,
+  labels,
   verifyCaptcha,
   type CaptchaAction as Action,
   type CaptchaChallenge as Challenge,
@@ -89,16 +92,27 @@ export default function CaptchaWidget({
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
 
+  const [local, setLocal] = useState(false);
+  const [token, setToken] = useState("");
+  const google = puzzle?.provider === "google_recaptcha_v2";
+  const ready = google ? !!token : !!selection.length;
+  const changeToken = useCallback((value: string, message = "") => {
+    setToken(value);
+    setError(message);
+  }, []);
+
   useEffect(() => {
     const modal = dialog.current!;
-    modal.showModal();
+    // Google appends its challenge iframe to body. showModal would make it inert.
+    if (google) modal.show();
+    else modal.showModal();
     return () => modal.close();
-  }, []);
+  }, [google]);
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    fetchCaptcha(action, signal)
+    fetchCaptcha(action, signal, local)
       .then((challenge) => {
         if (!signal.aborted) setPuzzle(challenge);
       })
@@ -109,11 +123,12 @@ export default function CaptchaWidget({
         if (!signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [action, revision]);
+  }, [action, revision, local]);
 
   function refresh(message = "") {
     setLoading(true);
     setError(message);
+    setToken("");
     setSelection([]);
     setHelp(false);
     setPuzzle(null);
@@ -130,10 +145,10 @@ export default function CaptchaWidget({
   }
 
   async function verify() {
-    if (!puzzle || busy || !selection.length) return;
+    if (!puzzle || busy || !ready) return;
     setBusy(true);
     try {
-      const result = await verifyCaptcha(puzzle.challenge, selection);
+      const result = await verifyCaptcha(puzzle, google ? token : selection);
       if (dialog.current?.open) finish(result);
     } catch (reason) {
       if (reason instanceof CaptchaError) refresh(reason.message);
@@ -144,7 +159,7 @@ export default function CaptchaWidget({
     }
   }
 
-  return (
+  const content = (
     <dialog
       className={styles.modal}
       ref={dialog}
@@ -179,12 +194,14 @@ export default function CaptchaWidget({
             ) : (
               "در حال دریافت معما…"
             )
+          ) : google ? (
+            "گزینهٔ من ربات نیستم را انتخاب کنید."
           ) : (
             <>
               همهٔ خانه‌های حاوی
               <br />
               <strong>
-                {puzzle.kind === "light" ? "چراغ راهنمایی" : "دوچرخه"}
+                {labels[puzzle.kind]}
               </strong>{" "}
               را انتخاب کنید.
             </>
@@ -199,7 +216,22 @@ export default function CaptchaWidget({
           <Icon path="M6 6L18 18M6 18L18 6" />
         </button>
       </div>
-      {puzzle && (
+      {google && (
+        <div className={styles.google}>
+          <GoogleCaptcha siteKey={puzzle.site_key} onChange={changeToken} />
+          {puzzle.fallback_available && (
+            <button
+              type="button"
+              className={styles.fallback}
+              disabled={busy}
+              onClick={() => { setLocal(true); refresh(); }}
+            >
+              استفاده از کپچای تصویری واکا
+            </button>
+          )}
+        </div>
+      )}
+      {puzzle && !google && (
         <div
           className={styles.puzzle}
           role="group"
@@ -223,9 +255,9 @@ export default function CaptchaWidget({
       )}
       <div className={styles.line}>
         <span role="status" className={error ? styles.error : undefined}>
-          {error || (puzzle ? "هر خانه را فقط یک بار انتخاب کنید." : "")}
+          {error || (puzzle && !google ? "هر خانه را فقط یک بار انتخاب کنید." : "")}
         </span>
-        {puzzle && (
+        {puzzle && !google && (
           <span className={styles.count}>
             {toFa(String(selection.length))} انتخاب شده
           </span>
@@ -233,8 +265,8 @@ export default function CaptchaWidget({
       </div>
       {help && (
         <p className={styles.helptext}>
-          همهٔ خانه‌هایی را که نماد خواسته‌شده در آن‌ها دیده می‌شود انتخاب کنید.
-          برای لغو انتخاب دوباره روی خانه بزنید.
+          {google ? "پس از تکمیل کپچای گوگل، دکمهٔ تأیید را بزنید." : <>همهٔ خانه‌هایی را که نماد خواسته‌شده در آن‌ها دیده می‌شود انتخاب کنید.
+          برای لغو انتخاب دوباره روی خانه بزنید.</>}
         </p>
       )}
       <div className={styles.tools}>
@@ -260,12 +292,31 @@ export default function CaptchaWidget({
           type="button"
           className={styles.verify}
           onClick={verify}
-          disabled={!puzzle || busy || !selection.length}
+          disabled={!puzzle || busy || !ready}
         >
           {busy ? "در حال تأیید…" : "تأیید"}
           <Icon path="M5 12l5 5L20 7" />
         </button>
       </div>
     </dialog>
+  );
+
+  if (!google) return content;
+  return createPortal(
+    <div
+      className={styles.googleLayer}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) finish(null);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.stopPropagation();
+          finish(null);
+        }
+      }}
+    >
+      {content}
+    </div>,
+    document.body,
   );
 }

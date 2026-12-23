@@ -1,246 +1,229 @@
-# VAKA — Sprint 4 Test Strategy
+# VAKA Backend — Test Strategy and Test Data
 
-## Scope and evidence
+## 1. Purpose and scope
 
-**Task:** T4-W2-05 — Automated Tests in CI & Meaningful Test Documentation
+This document describes the risk-based test strategy for the VAKA backend, the existing automated test coverage, the structure and requirements of synthetic test data, and the known reasons why some scenarios are not fully covered.
 
-**Related sprint items:** M4, M5, M6, AT-06, AT-07, AT-08; Automated Test Execution in CI; Meaningful Test Documentation.
+It is intended to be read together with [TESTING.md](TESTING.md), which contains the local setup and execution instructions.
 
-**Dependencies:** T4-W2-02, T4-W2-03, T4-W2-04.
+**Reviewed source layout:** the supplied backend snapshot, with `backend/` as the Django project root and `backend/tests/` as the configured pytest test directory. Repository-relative links in this document assume that this file is stored in `docs/`.
 
-This document complements [TESTING.md](TESTING.md), [API.md](API.md), [dispute-settlement-api.md](dispute-settlement-api.md) and [strategy-pattern.md](strategy-pattern.md). It specifies the risk-based test approach, acceptance traceability, fixtures, local execution, reporting and QA handoff. The deployment guide in [PR #98](https://github.com/MaryamM84/VAKA-platform/pull/98) covers production infrastructure, not this test strategy.
+**Evidence boundary**
 
-Reviewed baseline: `main` at [`e5c4b58`](https://github.com/MaryamM84/VAKA-platform/commit/e5c4b58f7f7d936cb8d8a15fada7286a7e6d7cdf) and PR #98 head [`8543292`](https://github.com/MaryamM84/VAKA-platform/commit/85432920028fd5659d213530037f219fd8710ec7), reviewed 12 December 2026. PR #98 only adds `docs/DEPLOYMENT.md`; the automated test suites and CI workflow are inherited from its base. This strategy does not claim that a new branch has been tested until its own logs exist.
+- The supplied snapshot contains `pytest.ini`, `requirements.txt`, Django settings, application code, and the backend test modules.
+- A static source inventory found **62 test modules and 920 declared `test_*` functions/methods** under `backend/tests/`. This is a source-code count, not an executed test result. Pytest parameterization can make the number of collected test cases higher.
+- No test run was executed while preparing this documentation. A passing result must only be reported after running the commands in [TESTING.md](TESTING.md) against the target branch and recording the actual output.
+- The supplied backend archive does not contain the repository's CI workflow or frontend source tree. CI runtime, CI triggers, browser tests, frontend tests, and CI report publication therefore cannot be verified from this snapshot.
+- This documentation covers the four requested documentation areas: strategy and priorities, local execution, synthetic test data, and coverage limitations. CI/Codecov integration is not implemented here.
 
-## 1. Test strategy and priorities
+## 2. Test strategy
 
-| Priority | Risk / scenario | Test approach | Exit expectation |
+### 2.1 Objectives
+
+The test approach is designed to:
+
+1. Protect wallet balances, escrow reservations, settlement calculations, refunds, and ledger integrity.
+2. Prevent unauthorized state transitions and access to private user, task, receipt, and verification data.
+3. Verify the task lifecycle from creation and publication through bidding, assignment, execution, delivery, and settlement.
+4. Validate API input/output contracts, role permissions, and failure responses.
+5. Keep unit and integration tests deterministic by isolating external services and using synthetic data.
+6. Make known gaps visible instead of treating untested behavior as implicitly verified.
+
+### 2.2 Test layers and techniques
+
+| Layer | Purpose | Existing implementation / technique |
+| --- | --- | --- |
+| Unit and service tests | Validate business rules, calculations, normalization, fallback logic, and state policies without exercising a full HTTP workflow. | Plain pytest tests and Django `SimpleTestCase` / `TestCase`; examples include AI ranking, pricing, fee calculations, OTP services, and task state-machine rules. |
+| API integration tests | Verify request validation, response status/body, authentication, permissions, and persisted model changes. | Django REST Framework `APITestCase` / `APIClient`; many tests use `force_authenticate` to isolate endpoint authorization from token issuance. |
+| Transaction and financial integration tests | Verify real database transactions, rollback, idempotency, ledger entries, and balance reconciliation. | `APITransactionTestCase` / `TransactionTestCase`, real wallet and escrow services, and database refresh/assertions. |
+| Concurrency tests | Exercise competing writes and overlapping requests against the database. | Thread pools, barriers, separate database connections, and transaction-aware test cases. These are targeted race-condition tests, not a substitute for distributed load testing. |
+| Contract and schema tests | Detect API path, schema, response, and example regressions. | `test_api_schema.py`, `test_sprint4_schema_examples.py`, and `drf-spectacular` validation. |
+| External-boundary tests | Verify behavior when a provider succeeds, fails, times out, or returns invalid data. | `unittest.mock.patch`, pytest `monkeypatch`, and mock responses. These tests do not prove that a live provider is available. |
+| Manual smoke tests | Verify a real local API process and the main user journey using separate accounts and JWTs. | The checklist in [TESTING.md](TESTING.md). Manual results must be recorded separately from automated results. |
+
+The project declares `pytest` and `pytest-django` in `backend/requirements.txt`; `backend/pytest.ini` sets `DJANGO_SETTINGS_MODULE=config.settings`, `testpaths=tests`, and `python_files=test_*.py`. Use pytest as the primary runner for the configured `backend/tests/` suite. It collects both pytest-style functions and Django `unittest`/DRF test classes. Do not assume that a Django-only test command executes the same pytest function inventory.
+
+### 2.3 Risk-based priorities
+
+The following priorities are the recommended execution policy. They are documentation-level risk classifications, not labels already assigned in the source code.
+
+| Priority | Risk area and representative scenarios | Main test modules | Expected exit condition |
 | --- | --- | --- | --- |
-| P0 | Incorrect or duplicate escrow release, refund or award | DRF API integration with real PostgreSQL transactions, persisted balances and ledger assertions | No duplicate payment or unexplained balance change; one settlement per reservation |
-| P0 | Unauthorized approval, dispute access or ruling; disputed funds released through ordinary approval | API authorization and state guard regressions | Reject invalid actor/state; no financial side effects |
-| P0 | AT-06 delivery approval, AT-07 dispute opening, AT-08 referee allocation | Workflow integration tests and a continuous API smoke scenario | Expected task, escrow and dispute states; integer IRR reconciliation; replay behavior |
-| P1 | Invalid progress/delivery/receipt input, pending expenses, private evidence exposure | Serializer validation, API tests, private temporary storage | Invalid input rejected; private records visible only to authorized actors |
-| P1 | Contract mismatch and integration regressions | OpenAPI schema tests, assignment, wallet, lifecycle and employer-monitoring regression suites | Existing contracts preserved; required headers and supported state transitions documented |
-| P2 | Client-side behavior and deployed service readiness | Frontend helper tests, lint, build and manual browser smoke | Build passes; UI and staging limitations reported separately |
+| **P0 — Critical** | Incorrect or duplicate escrow reservation/release/refund; incorrect fee or balance calculation; ledger inconsistency; transaction rollback; idempotency-key replay or conflict; competing bid acceptance or settlement. | `test_atomic_bid_assignment.py`, `test_delivery_settlement_e2e.py`, `test_expense_claims.py`, `test_dispute_settlement.py`, `test_wallet_models.py`, `test_wallet_services.py`, `test_wallet_api.py`, `test_simulated_wallet_deposit.py` | No duplicate financial write; all persisted balances and ledger entries reconcile; failed operations leave no partial financial mutation. |
+| **P0 — Critical** | Unauthorized access or state change; invalid role; JWT/OTP/CAPTCHA abuse; private verification/evidence/receipt exposure; bypass of dispute or escrow guards. | `test_auth_api.py`, `test_captcha_security.py`, `test_otp_service.py`, `test_execution_start_api.py`, `test_dispute_settlement.py`, `test_worker_verification_*.py`, `test_global_exception_handler.py` | Invalid actor, token, proof, state, or payload is rejected; private data is not exposed; sensitive operations remain protected. |
+| **P1 — High** | Task creation, publication, lifecycle, discovery, bidding, executor assignment, delivery, progress, profile, skills, availability, service area, verification, and notifications. | `test_tasks_api.py`, `test_task_discovery.py`, `test_task_lifecycle_fs.py`, `test_offers.py`, `test_executor_workspace.py`, `test_employer_task_monitoring.py`, `test_worker_*.py`, `test_notifications.py`, `test_profile_api.py` | Valid user journeys succeed; invalid input and unauthorized transitions fail; persisted state and API responses agree. |
+| **P1 — High** | AI task consistency, price suggestion, recommendation ranking, source selection, caching, and provider fallback. | `test_ai_*.py` modules under `backend/tests/` | Deterministic synthetic/offline behavior is correct; invalid provider output is rejected or falls back safely; live data is not confused with demo fixtures. |
+| **P2 — Normal** | API schema examples, health response, landing/catalog endpoints, rating summaries/moderation, CORS behavior, and standardized error envelopes. | `test_api_schema.py`, `test_sprint4_schema_examples.py`, `test_health.py`, `test_landing_api.py`, `test_ratings_api.py`, `test_cors_security.py`, `test_global_exception_handler.py` | Public contracts and expected non-financial behavior remain stable; warnings and known limitations are recorded. |
 
-Use the Django test runner (`python manage.py test`), which is the runner used in CI; this strategy does not introduce pytest or claim pytest/JUnit output exists. `APITestCase` exercises DRF endpoints with database isolation; `APITransactionTestCase` and `TransactionTestCase` cover real transaction behavior where required. Mock external dependencies or trusted gateway boundaries only for isolated tests. For financial integration, use the actual wallet and hold services and inspect database state after each operation.
+**Execution policy**
 
-## 2. Sprint 4 acceptance traceability
+- Run the focused P0 suite whenever a change touches payments, escrow, assignment, lifecycle, authentication, permissions, private files, or dispute handling.
+- Run the affected P1 modules for every change to the corresponding feature.
+- Run the complete configured pytest suite before merging a backend change or preparing a release candidate.
+- Run manual smoke checks when authentication, external configuration, deployment settings, or end-to-end API behavior changes.
+- A test is not considered passed because it exists. Record the branch, commit, command, exit code, and actual result.
 
-Source files are under `backend/tests/` unless otherwise noted. Test names below refer to the reviewed GitHub baseline, not a planned test suite.
+## 3. Existing coverage map
 
-| Acceptance item | Existing automated test(s) | Assertions and scope |
+The following map describes test code present in the supplied snapshot. It is not a claim that every test has been executed on the current working branch.
+
+| Feature area | Representative test files | Main behaviors exercised |
 | --- | --- | --- |
-| AT-06 — delivery submission | `test_executor_workspace.ExecutorWorkspaceTests.test_final_delivery_is_recorded_then_lifecycle_transitioned` | POST delivery returns 201, task becomes SUBMITTED, history refers to persisted delivery; duplicate returns 409 and only one delivery exists |
-| AT-06 — single normal settlement | `test_expense_claims.ExpenseClaimTests.test_settlement_pays_net_labor_and_refunds_unused_expense_cap_once` | Employer approval 200; COMPLETED/RELEASED; exact balances, platform fee, unused expense refund; same-key replay returns original response without new ledger rows |
-| AT-06 — negative settlement | `test_expense_claims.ExpenseClaimTests.test_settlement_rejects_pending_claims_and_worker_approval` | Pending claims prevent settlement; worker cannot approve; client-supplied amount is rejected; held funds remain reserved |
-| AT-07 — dispute and fund lock | `test_dispute_settlement.DisputeSettlementAPITests.test_worker_opens_dispute_and_escrow_is_locked` | 201; task and escrow DISPUTED; dispute OPEN in history; funds remain reserved; normal HELD verification fails; dispute-held verification succeeds |
-| AT-07 — guard against release | `test_dispute_settlement.DisputeSettlementAPITests.test_aged_disputed_escrow_cannot_be_settled_by_employer_approval` | Even an old disputed hold cannot be approved normally; 409; no balance, settlement or ledger mutation |
-| AT-07 — claims and authorization | `test_dispute_settlement.DisputeSettlementAPITests.test_pending_purchase_claim_blocks_dispute_opening`; `test_only_task_parties_can_open_or_read_dispute` | Pending claim blocks opening; outsider denied; party list visibility and counters checked |
-| AT-08 — full release and replay | `test_dispute_settlement.DisputeSettlementAPITests.test_arbiter_can_review_and_apply_full_release_once` | OPEN → UNDER_REVIEW → DECIDED → CLOSED; full remaining award; one release/award and settlement; replay does not duplicate credit |
-| AT-08 — full refund | `test_dispute_settlement.DisputeSettlementAPITests.test_full_refund_returns_all_remaining_held_funds` | Zero release, full remaining refund; task CANCELLED; reserved balance zero; one refund ledger entry |
-| AT-08 — partial allocation | `test_dispute_settlement.DisputeSettlementAPITests.test_partial_settlement_requires_exact_sum_and_records_reason` | One-Rial mismatch returns 409 without extra ledger writes; correct split reconciles to held amount; PARTIALLY_SETTLED/COMPLETED; decision reason stored |
-| AT-08 — permissions and replay conflicts | `test_dispute_settlement.DisputeSettlementAPITests.test_non_arbiter_cannot_review_or_record_ruling`; `test_idempotency_key_cannot_be_reused_with_different_ruling`; `test_invalid_dispute_state_transitions_are_rejected` | Non-arbiter rejected; changed payload with reused key rejected; invalid lifecycle actions and missing key rejected |
+| Authentication, OTP, CAPTCHA, and security | `test_auth_api.py`, `test_otp_service.py`, `test_captcha_security.py`, `test_cors_security.py`, `test_global_exception_handler.py` | Registration and login, JWT refresh/verification, OTP expiry/cooldown/attempt limits, mocked SMS delivery, Google reCAPTCHA verification behavior, local CAPTCHA fallback, action-bound one-time proofs, throttling, hostname checks, and error redaction. |
+| Tasks, lifecycle, discovery, and categories | `test_tasks_api.py`, `test_task_lifecycle_fs.py`, `test_task_discovery.py`, `test_category_management.py` | Input validation, employer ownership, draft/publish transitions, terminal states, location ordering, public discovery, filters, pagination, and private-location protection. |
+| Offers and assignment | `test_offers.py`, `test_atomic_bid_assignment.py` | Bid creation and updates, employer review, eligibility, assignment preview, single accepted bid, idempotency, rollback, and concurrent acceptance. |
+| Execution and delivery | `test_execution_start_api.py`, `test_executor_workspace.py`, `test_employer_task_monitoring.py`, `test_delivery_settlement_e2e.py` | Verified escrow requirement before starting, executor eligibility, workspace permissions, delivery submission, employer visibility, and settlement. |
+| Wallet, escrow, expenses, and disputes | `test_wallet_api.py`, `test_wallet_models.py`, `test_wallet_services.py`, `test_simulated_wallet_deposit.py`, `test_expense_claims.py`, `test_dispute_settlement.py` | Balance invariants, reservation, fee snapshots, receipts, private evidence, reimbursements, refunds, full/partial arbitration awards, replay protection, and ledger consistency. |
+| Worker profile and verification | `test_profile_api.py`, `test_profile_avatar_api.py`, `test_public_worker_profile_api.py`, `test_worker_verification_*.py` | Profile ownership, avatar validation and storage, public profile fields, application lifecycle, identity contract, document uploads, private downloads, and admin review. |
+| Worker preferences and capability | `test_worker_availability.py`, `test_worker_preferences.py`, `test_worker_service_area.py`, `test_worker_service_neighborhoods.py`, `test_worker_skills_api.py`, `test_worker_skill_services.py`, `test_worker_statistics.py` | Availability overlap and concurrency, timezone and weekday validation, preference rules, coordinates/radius, neighborhoods, skills, and profile statistics. |
+| AI and recommendation features | `test_ai_*.py` | Adapter contracts, mock and provider behavior, pricing rules, historical/synthetic source selection, task consistency, recommendation ranking, semantic embedding cache, fallback behavior, and API integration. |
+| Other platform services | `test_notifications.py`, `test_ratings_api.py`, `test_landing_api.py`, `test_health.py`, `test_api_schema.py`, `test_sprint4_schema_examples.py`, `test_frontend_api_gaps.py` | Notification events and reminders, ratings and moderation, landing/catalog responses, health, schema contracts, and backend API behavior relevant to frontend integration. `test_frontend_api_gaps.py` is a backend API test, not a browser test. |
 
-The full baseline CI suite succeeded (section 6). These named tests are present in that baseline; their coverage is inferred from inspected assertions, not a separately observed verbose execution of each method. The ordinary settlement test prepares a submitted delivery directly in the database, and the dispute suite begins with a submitted task and persisted delivery. Thus the existing tests provide backend workflow/financial integration coverage from prepared states, not one uninterrupted browser or API journey from task creation to settlement. Execute the continuous scenario below before claiming strict end-to-end acceptance of AT-06; browser and independent staging verification remain separate.
+### 3.1 AT-06 — delivery and single settlement
 
-## 3. Continuous workflow acceptance scenarios
+The current snapshot includes a continuous API-level integration test:
 
-Run against a disposable local or authorized test environment. Use distinct employer, approved active executor, ARBITER and outsider accounts. Prepare a funded assignment with a real internal wallet reservation, not a client-supplied escrow flag. Use a fresh task per settlement branch and unique idempotency keys per distinct financial operation.
+`tests/test_delivery_settlement_e2e.py::DeliverySettlementE2ETests::test_delivery_approval_releases_escrow_exactly_once`
 
-### AT-06 — successful delivery and single escrow release
+It creates synthetic employer/executor/task/bid/wallet records, then uses real API operations and financial services to accept the bid, reserve funds, start execution, submit delivery, read delivery as the employer, and approve the delivery. It verifies the resulting task and escrow states, wallet balances, settlement record, ledger entries, history, same-key replay, and rejection of a second settlement using a different key.
 
-1. Prepare an accepted bid and verified HELD reservation with task ASSIGNED. Record employer available/reserved balance, worker balance and ledger count.
-2. As the assigned executor, POST `/api/tasks/{task_id}/start/` without a body; expect 200 and IN_PROGRESS.
-3. POST `/api/executor/tasks/{task_id}/delivery/` with a non-empty `summary` and optional unique HTTPS `evidence_urls`; expect 201 and SUBMITTED. Read the delivery as the employer via GET `/api/employer/tasks/{task_id}/delivery/`.
-4. If there are expense claims, resolve every pending claim first. As the owning employer, POST `/api/employer/tasks/{task_id}/approve-delivery/` with no body and a unique `Idempotency-Key`; expect 200, COMPLETED and RELEASED.
-5. Replay the same approval/key; expect the same response and no additional financial entries. Submit a new key after completion; expect 409 and unchanged balances. Verify a single `EscrowSettlement` for the reservation and the exact wallet/ledger reconciliation below.
+This is an API integration journey, not a browser-driven end-to-end test. The initial task and bid are prepared directly in the test database, and the test uses DRF authentication helpers rather than a browser login flow.
 
-### AT-07 — dispute opening and frozen funds
+### 3.2 AT-07 and AT-08 — dispute and arbitration
 
-1. Use a different submitted task with verified HELD escrow and no pending expenses. Record the reserved amount and ledger count.
-2. As the employer or accepted executor, POST `/api/tasks/{task_id}/disputes/` with `subject`, valid `reason_code` (e.g. `QUALITY`) and `description`; expect 201, dispute OPEN, task DISPUTED and escrow DISPUTED.
-3. Confirm the hold remains reserved, no settlement exists and ordinary employer approval returns 409 without changing the ledger. Repeat the open request and confirm 409. As an outsider, verify that task dispute details are not visible.
-4. If evidence is exercised, upload a synthetic file through the dispute evidence endpoint and verify authenticated download only. Never use real identity or receipt documents.
+`tests/test_dispute_settlement.py` contains separate integration cases for dispute opening, fund locking, party-only access, private evidence, pending-claim guards, rejection of ordinary employer approval for disputed escrow, arbiter authorization, full release, full refund, partial allocation, invalid state transitions, and idempotency conflicts.
 
-### AT-08 — referee decisions and exact allocation
+The dispute fixture starts from a prepared submitted task, accepted bid, held reservation, and persisted delivery. These tests therefore concentrate on dispute and arbitration behavior rather than repeating the entire upstream task-creation journey.
 
-1. As an active ARBITER, POST `/api/arbiter/disputes/{dispute_id}/start-review/` with no body; expect 200 and UNDER_REVIEW.
-2. POST `/api/arbiter/disputes/{dispute_id}/decision/` with a reason of at least 10 characters and an `Idempotency-Key`. Test separate disputes for FULL_RELEASE, FULL_REFUND and PARTIAL_SETTLEMENT; full decisions omit amounts, partial requires both positive integer amounts.
-3. Verify task/escrow outcomes: full release COMPLETED/RELEASED, full refund CANCELLED/REFUNDED, partial COMPLETED/PARTIALLY_SETTLED. The dispute becomes DECIDED. Confirm one settlement, correct actor/reason, exact balances and ledger entries.
-4. Submit an invalid split on a separate undecided case before the correct ruling; expect 409 without mutation. Replay a successful request with the same key; expect no duplicate credit. Change the payload while reusing that key; expect 409. Non-ARBITER decisions must fail.
-5. POST `/api/arbiter/disputes/{dispute_id}/close/` with no body after settlement; expect CLOSED without further money movement.
+### 3.3 Financial fixture examples
 
-These are execution instructions and expected outcomes, not a record of a newly executed scenario.
+The AT-06 end-to-end fixture uses integer Iranian rials (IRR):
 
-## 4. Mock and fixture data structure
-
-The project uses in-code fixtures (`setUp`), not a shared production data dump. Inspect [expense fixtures](../backend/tests/test_expense_claims.py) and [dispute fixtures](../backend/tests/test_dispute_settlement.py).
-
-| Entity | Fixture / behavior |
-| --- | --- |
-| Users and roles | Distinct synthetic employer, worker, arbiter and outsider as appropriate; role records via `get_or_create`; synthetic phone numbers and verified timestamps |
-| ExecutorProfile | ACTIVE, APPROVED for eligible workers; separate negative cases for ineligible users |
-| Task and category | Active category, IRR, wage, purchase cap, valid relative execution/proposal timestamps; initial state appropriate to the scenario |
-| Bid | One accepted worker bid after a real `reserve_funds_for_bid` call in financial fixtures |
-| Wallet and escrow | Employer seeded with synthetic balance; actual reservation service creates a hold; assertions refresh persisted models |
-| Delivery and disputes | Some fixtures seed `TaskDelivery` and SUBMITTED directly to isolate later workflow stages; separate workspace test submits delivery via HTTP |
-| Files | `TemporaryDirectory`, `override_settings(PRIVATE_MEDIA_ROOT=...)`, Pillow-generated 20×20 PNG and `SimpleUploadedFile`; clean up after each test |
-| Authentication / mocks | `APIClient.force_authenticate` selects actor, bypassing JWT issuance; `unittest.mock.patch` isolates the verified hold gateway in selected execution-start tests; financial settlement fixtures use real services |
-
-### Financial test oracle (integer IRR)
-
-The existing normal settlement fixture uses 3,000,000 labor, 20,000,000 expense cap, 30,000,000 opening employer balance, 10% employer fee and 5% worker fee for new reservations. It reimburses 17,000,000 expenses before final settlement.
-
-| Quantity | Expected IRR |
+| Quantity | Expected value |
 | --- | ---: |
-| Original reserve = labor + expense cap + employer fee | 23,300,000 |
-| Remaining held = reserve − approved reimbursements | 6,300,000 |
-| Net worker labor | 2,850,000 |
-| Total platform fees | 450,000 |
-| Unused expense refund | 3,000,000 |
-| Worker total received (including receipts) | 19,850,000 |
-| Employer total paid | 20,300,000 |
-| Employer final available / reserved | 9,700,000 / 0 |
+| Accepted bid labor amount | 400,000 |
+| Purchase/expense cap | 100,000 |
+| Employer fee in the reservation | 40,000 |
+| Total escrow held | 540,000 |
+| Worker labor credit after worker fee | 380,000 |
+| Worker fee | 20,000 |
+| Employer fee | 40,000 |
+| Total platform fees | 60,000 |
+| Unused expense cap refunded | 100,000 |
+| Employer total paid | 440,000 |
 
-Check `2,850,000 + 450,000 + 3,000,000 = 6,300,000`. Already reimbursed expenses must not be paid again. Commission rates are snapshotted for the reservation; do not assume legacy reservations have the same rates.
+The test asserts that the held amount is fully reconciled between the released amount and the unused-expense refund, and checks the persisted wallet and ledger state. Other modules use different fixtures for expense claims and arbitration; do not assume every test uses the same amounts or commission snapshot.
 
-The dispute fixture uses 400,000 labor, 100,000 expense cap and 40,000 employer fee, giving 540,000 IRR held with no approved reimbursements. Full release awards 540,000 to the worker; full refund returns 540,000 to the employer; partial example releases 300,000 and refunds 240,000. A 239,999 refund is invalid. The arbitration strategy does not charge an additional platform fee on the remaining disputed funds. In a separate manual scenario with prior reimbursement, subtract approved expenses before allocating the remainder.
+## 4. Synthetic test data: requirements and structure
 
-## 5. Local execution guide (Windows / PowerShell)
+### 4.1 General requirements
 
-Use the project's existing virtual environment and a dedicated local PostgreSQL/PostGIS database. CI uses Python 3.12 and PostgreSQL 16/PostGIS 3.4; match CI for reproducibility. Do not point test commands at a live server or production database. The test database user must be allowed to create the Django test database and use PostGIS. Configure the local `backend/.env` (DB_NAME, DB_USER, DB_PASSWORD, DB_HOST, DB_PORT and local SECRET_KEY); never commit its values. If provisioning a new local server, ask the database administrator to enable PostGIS in the test database template or test database before migrations/tests, consistent with the CI workflow.
+- Use a dedicated local/test PostgreSQL database. Never point test commands at production or a shared live database.
+- PostgreSQL must have the PostGIS extension available to the test database. `TaskLocation` uses a custom `geography(Point,4326)` field, and discovery tests exercise radius filtering.
+- The test database user must have permission to create the isolated Django/pytest test database.
+- Use synthetic users, phone numbers, tasks, bids, balances, documents, and evidence. Do not copy real identity documents, private receipts, real JWTs, or production user records into fixtures.
+- Keep money as integer IRR amounts in financial assertions. Use unique idempotency keys for distinct operations.
+- Ensure test-created files are written to temporary storage and cleaned up after each test.
+- Use deterministic timestamps or freeze/construct time explicitly where a test depends on deadlines, expiry, or availability.
 
-From the repository root, confirm the branch and commit; activate a pre-existing venv or create one if absent:
+### 4.2 Fixture construction pattern
 
-```powershell
-git branch --show-current
-git rev-parse HEAD
-cd backend
-# Only if a venv does not already exist:
-# py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python manage.py check
-python manage.py makemigrations --check --dry-run
-python manage.py showmigrations
-```
+The supplied code primarily creates records in each test's `setUp()` / `setUpTestData()` method or in pytest fixture functions. No shared production database dump or central `conftest.py` fixture catalogue is present in the snapshot.
 
-Apply migrations only to the configured local development database if necessary (`python manage.py migrate`). Django creates/migrates its isolated test database when running tests. `--keepdb` reuses it; omit that option for a fresh test database when investigating stale state.
-
-Focused acceptance suite with individual test names:
-
-```powershell
-python manage.py test tests.test_executor_workspace tests.test_expense_claims tests.test_dispute_settlement --keepdb -v 2
-```
-
-Run related regressions and API contract checks:
-
-```powershell
-python manage.py test tests.test_atomic_bid_assignment tests.test_execution_start_api tests.test_employer_task_monitoring tests.test_wallet_api tests.test_wallet_services tests.test_wallet_models tests.test_task_lifecycle_fs tests.test_api_schema --keepdb -v 2
-python manage.py spectacular --file "VAKA Platform API.yaml" --validate
-```
-
-If the T4-W2-07 schema-example test is present on the current branch, include `tests.test_sprint4_schema_examples` in the focused schema run. Finally run the complete backend suite:
-
-```powershell
-python manage.py test --keepdb -v 2
-```
-
-For a shareable local report, save the actual output outside the checkout initially; inspect/redact before adding to evidence. Capture the exit code immediately (0 means success):
-
-```powershell
-python manage.py test tests.test_executor_workspace tests.test_expense_claims tests.test_dispute_settlement --keepdb -v 2 *> ..\..\sprint4-focused-tests.log
-$LASTEXITCODE
-Get-Content ..\..\sprint4-focused-tests.log -Tail 15
-```
-
-Frontend from the repository root, using Node.js 24 to match CI:
-
-```powershell
-cd frontend
-npm ci
-npm run lint
-npm run build
-node --test tests/assigned-tasks.test.mjs tests/task-payload.test.mjs tests/task-timer.test.mjs
-```
-
-Set the local `NEXT_PUBLIC_API_BASE_URL` as needed for a local browser smoke test. The three Node test files are existing helper tests; the reviewed CI workflow does not invoke them. No `npm test` script exists in the reviewed package. Run `npm run dev` for manual UI verification if necessary.
-
-## 6. CI workflow and observed test reports
-
-Source: [`.github/workflows/deploy.yml`](https://github.com/MaryamM84/VAKA-platform/blob/85432920028fd5659d213530037f219fd8710ec7/.github/workflows/deploy.yml).
-
-- `pull_request` targets `main`; `push` is limited to `main` and `feat/docker-deployment`; manual `workflow_dispatch` is also available. A push to an arbitrary docs/feature branch without a PR does not independently trigger this workflow.
-- `Test and Build` uses Ubuntu, PostGIS 16-3.4, Python 3.12 and Node.js 24. It runs `npm ci`, lint, build, enables PostGIS in `template1`, installs backend requirements and runs `python manage.py test`.
-- A failing command fails its step/job (no `continue-on-error` on these checks). The publish job depends on successful tests; deploy depends on publish. Publishing/deployment are restricted to `main` push/manual runs. A passing PR check does not itself deploy.
-- No dedicated JUnit/pytest/coverage artifact upload step is present. GitHub Actions text logs are the observed test evidence; Docker build artifacts are not test reports. Required branch protection cannot be inferred solely from workflow configuration.
-
-| Evidence | Main baseline | PR #98 deployment-guide branch |
+| Data entity | Typical synthetic structure | Test setup and isolation |
 | --- | --- | --- |
-| Date (UTC) | 2026-12-10 | 2026-12-10 |
-| Commit | `e5c4b58` | `8543292` |
-| Workflow run | [48592985832](https://github.com/MaryamM84/VAKA-platform/actions/runs/48592985832) | [48598153820](https://github.com/MaryamM84/VAKA-platform/actions/runs/48598153820) |
-| Test job log | [149317755992](https://github.com/MaryamM84/VAKA-platform/actions/runs/48592985832/job/149317755992) | [149336506573](https://github.com/MaryamM84/VAKA-platform/actions/runs/48598153820/job/149336506573) |
-| Django tests | 634 passed | 634 passed |
-| Duration | 166.330 s | 171.291 s |
-| Result / system check | OK / no issues | OK / no issues |
-| Publish and deploy | Success | Skipped (PR) |
+| User and role | Synthetic `User` with a unique test phone, verified timestamp, and `UserRole` such as `EMPLOYER`, `EXECUTOR`, or `ARBITER`. | Created with `User.objects.create_user()` and roles with `Role.objects.get_or_create()` / `UserRole.objects.create()`. |
+| Executor profile | `ExecutorProfile` with `profile_status=ACTIVE` and `verification_status=APPROVED` for eligible-worker scenarios; separate suspended, inactive, unapproved, or role-revoked users for negative cases. | Created per test. Tests deliberately vary profile and role state to validate authorization guards. |
+| Category and skill | Active/inactive `TaskCategory` and related skill catalogue records. | Created in test setup or loaded from the AI dataset/catalog snapshots. |
+| Task and locations | `Task` with title/description, category, integer IRR wage and purchase cap, duration, status, deadline/window timestamps, delivery criteria, and ordered `TaskLocation` records where relevant. | Created in `setUp()` or by helper methods; geospatial tests require PostGIS. |
+| Bid and assignment | `Bid` tied to an executor profile and task, with proposed wage/duration and a status such as ACTIVE or ACCEPTED. | Created directly for isolated later-stage tests, or submitted/accepted through API calls in workflow tests. |
+| Wallet and escrow | `Wallet` with available/reserved balances; `EscrowReservation`, `WalletTransaction`, `EscrowSettlement`, and idempotency records. | Financial tests call real reservation/settlement services and refresh persisted models. Do not replace these services with mocks in financial integration tests. |
+| Delivery and dispute | `TaskDelivery`, progress records, `Dispute`, status history, and evidence references. | Some tests seed a submitted delivery to isolate a later workflow stage; AT-06 also submits delivery through the API. |
+| Uploaded files | Small generated PNG/JPEG/PDF byte streams and `SimpleUploadedFile`. | `TemporaryDirectory`, `override_settings(PRIVATE_MEDIA_ROOT=...)`, and cleanup hooks keep private files out of persistent/shared storage. |
+| External service responses | Mock SMS responses, Google verification responses, AI provider/embedding responses, and selected gateway boundaries. | `unittest.mock.patch`, pytest `monkeypatch`, or mock response objects. The mock represents the boundary behavior, not a live provider test. |
 
-Observed PR #98 backend log excerpt:
+Many DRF API tests use `APIClient.force_authenticate()` to focus on business permissions and endpoint behavior. The separate authentication suite tests registration, password/OTP login, JWT issuance, refresh, expiry, and protected-endpoint token behavior. A test using `force_authenticate()` must not be described as proof of the JWT flow.
 
-```text
-Ran 634 tests in 171.291s
-OK
-Found 634 test(s).
-System check identified no issues (0 silenced).
+### 4.3 AI recommendation synthetic dataset
+
+The repository includes a deterministic M8 synthetic dataset under `backend/ai/datasets/`:
+
+| File | Purpose | Snapshot size |
+| --- | --- | ---: |
+| `categories.json` | Category catalogue snapshot with parent/child relationships. | 61 categories |
+| `skills.json` | Skill catalogue snapshot associated with categories. | 82 skills |
+| `workers.json` | Synthetic worker profiles, preferences, skills, service area, availability, and history summary. | 50 workers |
+| `tasks.json` | Synthetic task records, status, budget, location, required skills, and time windows. | 330 tasks |
+| `work_history.json` | Synthetic completed/cancelled task history and outcomes. | 855 records |
+| `relevance_labels.json` | Worker/task relevance and ineligibility labels. | 50 worker label sets |
+| `label_review.csv` | Expanded worker/task pair labels for audit and validation. | 16,500 pairs |
+| `metadata.json` | Dataset version, seed, fixed reference time, counts, catalogue hashes, and split metadata. | 1 metadata record |
+
+The metadata identifies this dataset as `vaka-m8-synthetic-v2`, generated with seed `406`, reference time `2026-12-14T07:00:00+03:30`, timezone `Asia/Tehran`, and coordinate order `[latitude, longitude]`. The recorded pair counts are 455 relevant, 4,651 eligible non-relevant, and 11,394 ineligible. The split contains 10 development workers and 40 evaluation workers.
+
+**Important limitation:** the metadata explicitly describes labels as a deterministic authored persona/scenario rubric, not human-reviewed or independent real-world ground truth. These records are suitable for repeatable functional and offline ranking tests; they do not establish real-world recommendation accuracy, fairness, or production performance.
+
+The separate `backend/ai/datasets/price_samples.json` contains 300 synthetic IRR wage samples in dataset version `vaka-pricing-demo-v2`. These are demonstration fixtures, not verified market prices.
+
+The dataset can be checked independently, without Django or a provider call, using:
+
+```powershell
+python ai/datasets/validate_dataset.py
 ```
 
-PR [#97](https://github.com/MaryamM84/VAKA-platform/pull/97) separately reports a local full suite of 634 tests in 199.492 seconds, OK. The T4-W2-07 local schema check supplied on 12 December 2026 reports 9 tests in 1.207 seconds, OK, and 0 schema errors / 35 warnings (27 unique). That focused result does not establish financial regression success on the documentation branch.
+### 4.4 Test data safety and reset policy
 
-Store or update the shared Sprint 4 report at `docs/evidence/sprint-4/test-report.md` once available (T4-W2-07). Keep one report rather than duplicating the full logs in multiple documents. Record the current branch's actual results after execution; no new run is claimed by this document.
+- Let the test runner create and manage its isolated test database.
+- Do not manually truncate or delete data in a production database.
+- Do not store `.env`, API keys, passwords, JWTs, or real user data in test fixtures or test logs.
+- Do not use real national identity documents or receipts for upload tests.
+- Keep any optional live-provider experiment separate from the default offline regression suite.
 
-## 7. QA coordination and defect reporting
+## 5. Known coverage limitations and reasons
 
-Proposed responsibility split (module ownership must be confirmed by the team; no individual assignment or defect closure is asserted):
-
-| Area | Responsible role | Evidence / action |
+| Area not fully covered | Reason in the supplied snapshot | Recommended follow-up |
 | --- | --- | --- |
-| Execution and delivery | Execution module owner | Reproduce and correct delivery/state/permission defects; rerun workspace tests |
-| Wallet, expense and settlement | Payments module owner | Check reconciliation, idempotency, ledger and rollback; rerun financial tests |
-| Dispute and arbitration | Reviews module owner | Verify role checks, evidence access, state and ruling behavior; rerun dispute tests |
-| CI and test documentation | QA/CI coordinator | Maintain test commands, acceptance matrix, run links and unresolved defects; coordinate regression runs |
-| Frontend | Frontend module owner | Reproduce UI/API integration defects and run helper tests, lint/build and smoke checks |
+| Live SMS provider behavior | Authentication/OTP tests mock the SMS sender and provider responses to keep tests deterministic. | Add a separately controlled provider sandbox/contract check if required; never make ordinary regression tests send real SMS. |
+| Live Google reCAPTCHA availability | Tests mock Siteverify responses and exercise success, invalid response, hostname mismatch, outage, and fallback logic. | Keep provider sandbox verification separate from the offline suite and use test keys/approved hostnames. |
+| Live AI provider quality and availability | Most AI tests use mock adapters, fixed responses, synthetic data, or monkeypatched provider calls. | Add opt-in sandbox smoke tests and a separately labelled, human-reviewed evaluation dataset before making quality claims. |
+| Production payment gateway and bank payout | Wallet/escrow tests validate internal ledger accounting and gateway boundaries; they do not prove a real external payout or bank settlement. | Add provider contract/sandbox tests when a real payout integration is implemented. Keep simulated deposits explicitly restricted to isolated demo/test environments. |
+| Browser-driven frontend journeys | The supplied archive contains backend code only. DRF `APIClient` tests do not exercise a browser, JavaScript UI, or cross-browser behavior. | Add browser E2E tests in the frontend/repository test layer and record browser/environment evidence separately. |
+| Full authentication journey inside every business test | Many API tests use `force_authenticate()` to isolate the business rule. JWT behavior is tested separately in `test_auth_api.py`. | Keep the dedicated auth suite mandatory for authentication changes; add a JWT-backed smoke journey when validating a complete user flow. |
+| Full upstream lifecycle before every dispute test | Dispute tests seed a submitted task, bid, delivery, and reservation to focus on the dispute stage. | Retain the focused tests; add a separate complete lifecycle journey if the product acceptance criteria require it. |
+| Distributed load, soak, and deployment-scale race behavior | Targeted concurrency tests cover selected database races (for example bid assignment and overlapping availability), not production-scale traffic or multi-instance contention. | Add a load/concurrency test plan against an isolated staging environment with agreed volumes and thresholds. |
+| Real-world AI relevance and price validity | M8 and pricing samples are synthetic; relevance labels are authored, not human-reviewed market ground truth. | Validate with a governed, consented, representative real-world dataset and human-reviewed labels before reporting model quality. |
+| Numeric code coverage and Codecov reporting | The supplied backend snapshot has no visible coverage configuration or CI workflow, and `coverage`/Codecov is not declared in `requirements.txt`. | Treat coverage percentage and CI upload as a separate CI/tooling task. Do not invent or infer a coverage percentage. |
+| Experimental AI scripts in the default test run | `pytest.ini` limits default discovery to `tests/`. Files under `ai/experiments/` are outside that path; some initialize live provider clients and require credentials/network access. | Run those experiments only as explicit, opt-in checks after reviewing their provider requirements. |
+| Duplicate nested test path | The archive contains `backend/backend/tests/test_executor_workspace.py`, outside the configured `testpaths=tests` root. | Treat `backend/tests/` as the configured default suite. Review/remove the duplicate separately if it is still present in the working repository. |
 
-For each defect, open or update a task/issue with acceptance ID, environment/commit, reproduction steps, expected vs actual result, sanitized evidence, severity, owner and fix PR. Module owners implement fixes on focused branches per [strategy.md](strategy.md). QA reruns the failing scenario and affected regressions, links the successful run, and closes the defect only after review. At least one other team member reviews each PR. Do not mark QA coordination complete until the actual owner assignments and retest evidence are recorded.
+## 6. Test evidence and reporting
 
-### Per-run reporting template
+For every test run used as acceptance evidence, record:
 
 ```markdown
-- Date/time (UTC):
-- Branch / commit:
-- Environment and versions:
-- Command / CI run URL:
-- Acceptance IDs exercised:
-- Tests found / run / passed / failed / skipped:
-- Duration / exit code:
-- Result (pass, fail, blocked, not run):
-- Sanitized log / artifact link:
-- Defects, owner and fix PR:
-- Retest evidence / reviewer:
+### Backend test evidence
+- Date/time and timezone:
+- Repository branch:
+- Commit SHA:
+- Python version:
+- PostgreSQL version / PostGIS availability:
+- Command:
+- Test scope / acceptance IDs:
+- Collected / passed / failed / skipped / xfailed:
+- Duration:
+- Exit code:
+- Result: PASS / FAIL / BLOCKED / NOT RUN
+- Log or CI run link:
+- Related defect/issue IDs:
+- Retest commit and reviewer:
 ```
 
-## 8. Uncovered areas and exit criteria
+A source-code inventory, a successful historical run, or a test name is not evidence that the current branch passed. Keep logs sanitized and never attach secrets, JWTs, real identity documents, or production data.
 
-| Gap / limitation | Reason | Follow-up |
-| --- | --- | --- |
-| Continuous AT-06 journey in a single automated test | Existing delivery and approval coverage is split; settlement fixture seeds SUBMITTED directly | Run section 3 and add a continuous API regression if strict automation is required |
-| Browser E2E and staging | DRF tests bypass the browser; PR #98 states independent staging is not established/verified | Record authorized browser smoke and staging evidence when available |
-| Real JWT flow in financial scenarios | `force_authenticate` focuses integration tests on business logic; auth has separate tests | Exercise login/token flow in smoke scenario; run auth regression for changes |
-| External payment/bank transfer | Settlement is internal wallet accounting; external payout is outside the reviewed workflow | Add provider sandbox/contract tests only when such integration exists |
-| Automated timeout release | No automatic escrow timeout-release scheduler in reviewed code | Existing aged-dispute test checks ordinary approval fails; scheduler exclusion test required if implemented |
-| Concurrent settlement requests and partial award with prior receipts | Reviewed suite covers replay and some transaction/assignment races; exact combined arbitration/reimbursement and simultaneous decision races not established by named cases | Add focused integration/concurrency tests if required; do not claim those exact scenarios passed |
-| Quantitative coverage and structured reports | Reviewed CI does not collect coverage/JUnit reports | Add a separately reviewed CI reporting improvement if required |
-| Existing schema warnings | Non-blocking serializer type hints, enum naming and operation ID collisions remain | Track separately from financial test success |
+## 7. Definition of done for this documentation scope
 
-Exit gate: required automated checks pass on the target PR; P0 failures resolved or explicitly blocked; AT-06/07/08 results linked with actual execution evidence; documentation and report committed; QA ownership and independent review recorded. This file satisfies the dedicated test-strategy documentation deliverable when added to the repository, but it does not by itself satisfy execution, coordination or staging acceptance.
+- [ ] The strategy and priority levels are documented and linked to existing test modules.
+- [ ] The local test environment, database requirements, and execution commands are documented in `TESTING.md`.
+- [ ] Synthetic fixtures, AI dataset structure, and test isolation are described.
+- [ ] Known gaps and the reasons for them are explicit, with follow-up actions.
+- [ ] No test pass count, coverage percentage, CI status, or staging result is claimed without current execution evidence.

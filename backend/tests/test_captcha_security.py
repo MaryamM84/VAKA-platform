@@ -779,17 +779,26 @@ class SecurityThrottleAndSentryTests(APITestCase):
         event = {
             "request": {
                 "method": "POST",
-                "url": "https://api.example.test/api/auth/register/",
+                "url": (
+                    "https://api.example.test/api/auth/register/"
+                    "?token=secret#private"
+                ),
                 "data": {"password": "secret-password", "phone": "09120000000"},
                 "query_string": "token=secret",
                 "headers": {
                     "Authorization": "Bearer abc.def.ghi",
                     "X-Captcha-Token": "captcha-proof",
                     "Content-Type": "application/json",
+                    "X-Forwarded-For": "192.0.2.1",
                 },
                 "cookies": {"sessionid": "session-secret"},
             },
-            "user": {"id": "private-user-id", "ip_address": "192.0.2.1"},
+            "user": {
+                "id": "private-user-id",
+                "email": "private@example.test",
+                "username": "private-user",
+                "ip_address": "192.0.2.1",
+            },
             "extra": {"password": "secret-password", "safe_context": "ok"},
         }
 
@@ -801,7 +810,15 @@ class SecurityThrottleAndSentryTests(APITestCase):
         self.assertEqual(cleaned["request"]["headers"]["Authorization"], "[Filtered]")
         self.assertEqual(cleaned["request"]["headers"]["X-Captcha-Token"], "[Filtered]")
         self.assertEqual(cleaned["request"]["headers"]["Content-Type"], "application/json")
-        self.assertNotIn("user", cleaned)
+        self.assertNotIn("X-Forwarded-For", cleaned["request"]["headers"])
+        self.assertEqual(
+            cleaned["user"],
+            {"id": "private-user-id"},
+        )
+        self.assertEqual(
+            cleaned["request"]["url"],
+            "https://api.example.test/api/auth/register/",
+        )
         self.assertEqual(cleaned["extra"]["password"], "[Filtered]")
         self.assertEqual(cleaned["extra"]["safe_context"], "ok")
 

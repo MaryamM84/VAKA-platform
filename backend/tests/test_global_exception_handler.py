@@ -1,4 +1,5 @@
 import json
+from unittest.mock import patch
 
 from django.http import Http404, HttpResponse, JsonResponse
 from django.test import Client, SimpleTestCase, override_settings
@@ -623,3 +624,31 @@ class GlobalAPIErrorHandlerTests(SimpleTestCase):
             len(payload["error"]["details"]),
             30,
         )
+
+    @patch("config.exception_handler.capture_unhandled_exception")
+    def test_unhandled_drf_exception_passes_request_to_sentry(self, mock_capture):
+        with override_settings(DEBUG=False):
+            response = self.client.get(
+                "/api/test/errors/failure/?token=must-not-be-sent"
+            )
+
+        self.assertEqual(response.status_code, 500)
+        mock_capture.assert_called_once()
+        captured_request = mock_capture.call_args.kwargs["request"]
+        self.assertEqual(captured_request.path, "/api/test/errors/failure/")
+
+    @patch("config.error_middleware.capture_unhandled_exception")
+    def test_unhandled_django_api_exception_passes_request_to_sentry(
+        self,
+        mock_capture,
+    ):
+        client = Client(raise_request_exception=False)
+        with override_settings(DEBUG=False):
+            response = client.get(
+                "/api/test/django-500/?token=must-not-be-sent"
+            )
+
+        self.assertEqual(response.status_code, 500)
+        mock_capture.assert_called_once()
+        captured_request = mock_capture.call_args.kwargs["request"]
+        self.assertEqual(captured_request.path, "/api/test/django-500/")

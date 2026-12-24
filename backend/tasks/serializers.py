@@ -382,6 +382,13 @@ class TaskLocationDiscoverySerializer(serializers.ModelSerializer):
 class TaskDiscoverySerializer(serializers.ModelSerializer):
     """Public representation of a discoverable task."""
 
+    employer_user_id = serializers.UUIDField(read_only=True)
+    employer_average_rating = serializers.FloatField(
+        read_only=True,
+        allow_null=True,
+    )
+    employer_rating_count = serializers.IntegerField(read_only=True)
+
     category_id = serializers.UUIDField(read_only=True)
 
     category_name = serializers.CharField(
@@ -404,6 +411,9 @@ class TaskDiscoverySerializer(serializers.ModelSerializer):
 
         fields = [
             "task_id",
+            "employer_user_id",
+            "employer_average_rating",
+            "employer_rating_count",
             "category_id",
             "category_name",
             "title",

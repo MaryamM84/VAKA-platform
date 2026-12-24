@@ -39,7 +39,10 @@ class APIErrorEnvelopeMiddleware:
         ):
             return None
 
-        capture_unhandled_exception(exception)
+        capture_unhandled_exception(
+            exception,
+            request=request,
+        )
         log_unhandled_api_exception(
             exception,
             {"request": request},

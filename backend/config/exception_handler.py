@@ -65,7 +65,10 @@ def custom_exception_handler(exc, context):
         return response
 
     # Unexpected exception: capture safely, log without payloads, and return a generic response.
-    capture_unhandled_exception(exc)
+    capture_unhandled_exception(
+        exc,
+        request=context.get("request"),
+    )
     log_unhandled_api_exception(exc, context)
 
     set_rollback()

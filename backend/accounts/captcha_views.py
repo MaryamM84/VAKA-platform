@@ -112,7 +112,7 @@ class CaptchaChallengeView(APIView):
                 try:
                     google_session = create_google_captcha_session(action)
                 except Exception as exc:
-                    capture_unhandled_exception(exc)
+                    capture_unhandled_exception(exc, request=request)
                     logger.warning("Google CAPTCHA session creation failed.")
                     raise CaptchaUnavailable() from None
                 response_data = {
@@ -128,7 +128,7 @@ class CaptchaChallengeView(APIView):
                 try:
                     response_data = _local_challenge_payload(action)
                 except Exception as exc:
-                    capture_unhandled_exception(exc)
+                    capture_unhandled_exception(exc, request=request)
                     logger.warning("CAPTCHA fallback challenge generation failed.")
                     raise CaptchaUnavailable() from None
             else:
@@ -145,7 +145,7 @@ class CaptchaChallengeView(APIView):
             try:
                 response_data = _local_challenge_payload(action)
             except Exception as exc:
-                capture_unhandled_exception(exc)
+                capture_unhandled_exception(exc, request=request)
                 logger.warning("CAPTCHA fallback challenge generation failed.")
                 raise CaptchaUnavailable() from None
         else:
@@ -226,7 +226,7 @@ class CaptchaVerifyView(APIView):
         except ServiceCaptchaInvalid:
             raise CaptchaInvalid() from None
         except Exception as exc:
-            capture_unhandled_exception(exc)
+            capture_unhandled_exception(exc, request=request)
             logger.warning("CAPTCHA verification failed unexpectedly.")
             raise CaptchaUnavailable() from None
 

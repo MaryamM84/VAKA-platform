@@ -20,9 +20,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminExecutorListResponse'
+              example:
+                count: 0
+                previous: null
+                next: null
+                results: []
           description: ''
         '403':
           description: Administrator role required.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/admin/worker-verifications/:
     get:
       operationId: admin_worker_verifications_list
@@ -40,7 +55,18 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/AdminWorkerVerificationList'
+              example: []
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/admin/worker-verifications/{executor_profile_id}/:
     get:
       operationId: admin_worker_verifications_retrieve
@@ -63,9 +89,61 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminWorkerVerificationDetail'
+              example:
+                verification_status: PENDING
+                application_submitted_at: '2026-12-10T12:00:00Z'
+                reviewed_at: null
+                approved_at: null
+                rejection_reason: null
+                documents:
+                - document_id: 00000000-0000-4000-8000-000000000043
+                  document_type: NATIONAL_CARD_FRONT
+                  original_file_name: front.jpg
+                  mime_type: image/jpeg
+                  size_bytes: 2048
+                  uploaded_at: '2026-12-10T12:00:00Z'
+                - document_id: 00000000-0000-4000-8000-000000000044
+                  document_type: NATIONAL_CARD_BACK
+                  original_file_name: back.jpg
+                  mime_type: image/jpeg
+                  size_bytes: 2048
+                  uploaded_at: '2026-12-10T12:00:00Z'
+                service_area_city: Tehran
+                service_area_region: Central
+                service_area_latitude: null
+                service_area_longitude: null
+                service_area_radius_km: null
+                executor_profile_id: 00000000-0000-4000-8000-000000000006
+                applicant:
+                  user_id: 00000000-0000-4000-8000-000000000005
+                  full_name: Sara Ahmadi
+                  phone: 09120000001
+                  email: sara@example.com
+                bio: Local courier.
+                work_interests:
+                - Delivery
+                reviewed_by_user: null
+                identity:
+                  first_name: Sara
+                  last_name: Ahmadi
+                  national_code: '1234567891'
+                  birth_date: '2000-01-15'
+                  iban: IR820540102680020817909002
+                  mobile: 09120000001
+                  updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '404':
           description: Application not found.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/admin/worker-verifications/{executor_profile_id}/approve/:
     post:
       operationId: admin_worker_verifications_approve_create
@@ -88,11 +166,61 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminWorkerVerificationDetail'
+              example:
+                verification_status: APPROVED
+                application_submitted_at: '2026-12-10T12:00:00Z'
+                reviewed_at: '2026-12-10T12:00:00Z'
+                approved_at: '2026-12-10T12:00:00Z'
+                rejection_reason: null
+                documents:
+                - document_id: 00000000-0000-4000-8000-000000000043
+                  document_type: NATIONAL_CARD_FRONT
+                  original_file_name: front.jpg
+                  mime_type: image/jpeg
+                  size_bytes: 2048
+                  uploaded_at: '2026-12-10T12:00:00Z'
+                - document_id: 00000000-0000-4000-8000-000000000044
+                  document_type: NATIONAL_CARD_BACK
+                  original_file_name: back.jpg
+                  mime_type: image/jpeg
+                  size_bytes: 2048
+                  uploaded_at: '2026-12-10T12:00:00Z'
+                service_area_city: Tehran
+                service_area_region: Central
+                service_area_latitude: null
+                service_area_longitude: null
+                service_area_radius_km: null
+                executor_profile_id: 00000000-0000-4000-8000-000000000006
+                applicant:
+                  user_id: 00000000-0000-4000-8000-000000000005
+                  full_name: Sara Ahmadi
+                  phone: 09120000001
+                  email: sara@example.com
+                bio: Local courier.
+                work_interests:
+                - Delivery
+                reviewed_by_user: 00000000-0000-4000-8000-000000000054
+                identity:
+                  first_name: Sara
+                  last_name: Ahmadi
+                  national_code: '1234567891'
+                  birth_date: '2000-01-15'
+                  iban: IR820540102680020817909002
+                  mobile: 09120000001
+                  updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '400':
           description: Application is not pending.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '404':
           description: Application not found.
+      description: No request body.
   /api/admin/worker-verifications/{executor_profile_id}/documents/{document_id}/download/:
     get:
       operationId: admin_worker_verifications_documents_download_retrieve
@@ -117,9 +245,45 @@ paths:
       - cookieAuth: []
       responses:
         '200':
-          description: Private verification document.
+          description: 'Example response: HTTP 200 with Content-Type: image/jpeg and
+            the original file bytes.'
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+              examples:
+                SampleFile:
+                  summary: Sample file
+                  externalValue: data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AL+AD//Z
+            image/png:
+              schema:
+                type: string
+                format: binary
+              examples:
+                SampleFile:
+                  summary: Sample file
+                  externalValue: data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mP4//8/AAX+Av4zEpUUAAAAAElFTkSuQmCC
+            image/webp:
+              schema:
+                type: string
+                format: binary
+              examples:
+                SampleFile:
+                  summary: Sample file
+                  externalValue: data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAUAmJaQAA3AA/vz0AAA=
         '404':
           description: Document not found.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/admin/worker-verifications/{executor_profile_id}/reject/:
     post:
       operationId: admin_worker_verifications_reject_create
@@ -154,16 +318,67 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminWorkerVerificationDetail'
+              example:
+                verification_status: REJECTED
+                application_submitted_at: '2026-12-10T12:00:00Z'
+                reviewed_at: '2026-12-10T12:00:00Z'
+                approved_at: null
+                rejection_reason: Document is unreadable.
+                documents:
+                - document_id: 00000000-0000-4000-8000-000000000043
+                  document_type: NATIONAL_CARD_FRONT
+                  original_file_name: front.jpg
+                  mime_type: image/jpeg
+                  size_bytes: 2048
+                  uploaded_at: '2026-12-10T12:00:00Z'
+                - document_id: 00000000-0000-4000-8000-000000000044
+                  document_type: NATIONAL_CARD_BACK
+                  original_file_name: back.jpg
+                  mime_type: image/jpeg
+                  size_bytes: 2048
+                  uploaded_at: '2026-12-10T12:00:00Z'
+                service_area_city: Tehran
+                service_area_region: Central
+                service_area_latitude: null
+                service_area_longitude: null
+                service_area_radius_km: null
+                executor_profile_id: 00000000-0000-4000-8000-000000000006
+                applicant:
+                  user_id: 00000000-0000-4000-8000-000000000005
+                  full_name: Sara Ahmadi
+                  phone: 09120000001
+                  email: sara@example.com
+                bio: Local courier.
+                work_interests:
+                - Delivery
+                reviewed_by_user: 00000000-0000-4000-8000-000000000054
+                identity:
+                  first_name: Sara
+                  last_name: Ahmadi
+                  national_code: '1234567891'
+                  birth_date: '2000-01-15'
+                  iban: IR820540102680020817909002
+                  mobile: 09120000001
+                  updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '400':
           description: Invalid rejection reason or application status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '404':
           description: Application not found.
   /api/admin/worker-verifications/applications/:
     get:
       operationId: admin_worker_verification_applications_list
-      description: Paginated applications by status, separate from the legacy pending
-        list.
+      description: |-
+        Paginated applications by status, separate from the legacy pending list.
+
+        No request body.
       summary: List pending, approved, rejected or all submitted applications
       parameters:
       - in: query
@@ -187,7 +402,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminVerificationApplicationPage'
+              example:
+                count: 0
+                previous: null
+                next: null
+                results: []
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/arbiter/disputes/:
     get:
       operationId: arbiter_disputes_list
@@ -317,6 +546,15 @@ paths:
                       code: permission_denied
                       message: You do not have permission to perform this action.
                       details: []
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
       description: 'Request example: GET the path using JWT Bearer authentication;
         no request body.'
   /api/arbiter/disputes/{dispute_id}/:
@@ -570,6 +808,15 @@ paths:
                       code: not_found
                       message: The requested resource was not found.
                       details: []
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
       description: 'Request example: GET the path using JWT Bearer authentication;
         no request body.'
   /api/arbiter/disputes/{dispute_id}/close/:
@@ -785,6 +1032,15 @@ paths:
                       message: The requested operation conflicts with the current
                         state.
                       details: []
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
       description: 'Request example: POST with the path UUID, JWT Bearer authentication,
         and Idempotency-Key when declared; send no request body.'
   /api/arbiter/disputes/{dispute_id}/decision/:
@@ -897,33 +1153,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                - error
-                properties:
-                  error:
-                    type: object
-                    required:
-                    - code
-                    - message
-                    - details
-                    properties:
-                      code:
-                        type: string
-                      message:
-                        type: string
-                      details:
-                        type: array
-                        items:
-                          type: object
-                          required:
-                          - field
-                          - message
-                          properties:
-                            field:
-                              type: string
-                            message:
-                              type: string
+                $ref: '#/components/schemas/ApiErrorEnvelope'
               examples:
                 Example:
                   value:
@@ -1206,6 +1436,15 @@ paths:
                       message: The requested operation conflicts with the current
                         state.
                       details: []
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
       description: 'Request example: POST with the path UUID, JWT Bearer authentication,
         and Idempotency-Key when declared; send no request body.'
   /api/auth/captcha/:
@@ -1238,9 +1477,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CaptchaChallengeResponse'
+              example:
+                provider: google_recaptcha_v2
+                action: register
+                challenge: 00000000-0000-4000-8000-000000000046
+                site_key: example-site-key
+                fallback_available: true
           description: ''
         '400':
           description: Unsupported action or provider.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '429':
           description: CAPTCHA configuration rate limit exceeded.
         '503':
@@ -1279,9 +1531,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CaptchaVerifyResponse'
+              example:
+                provider: google_recaptcha_v2
+                token: example-single-use-proof
+                expires_in: 300
           description: ''
         '400':
           description: Invalid or expired CAPTCHA token/challenge.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '429':
           description: CAPTCHA verification rate limit exceeded.
         '503':
@@ -1319,9 +1582,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OTPMessageResponse'
+              example:
+                detail: If this number has an eligible account, a verification code
+                  has been requested.
           description: ''
         '400':
           description: Invalid request or CAPTCHA proof.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '429':
           description: OTP request rate limit exceeded.
   /api/auth/login/otp/verify/:
@@ -1350,7 +1623,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthResponse'
+              example:
+                user:
+                  user_id: 00000000-0000-4000-8000-000000000005
+                  full_name: Sara Ahmadi
+                  phone: 09120000001
+                access: example-access-token
+                refresh: example-refresh-token
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/auth/login/password/:
     post:
       operationId: auth_login_password_create
@@ -1384,9 +1673,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthResponse'
+              example:
+                user:
+                  user_id: 00000000-0000-4000-8000-000000000005
+                  full_name: Sara Ahmadi
+                  phone: 09120000001
+                access: example-access-token
+                refresh: example-refresh-token
           description: ''
         '400':
           description: Invalid request or CAPTCHA proof.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '429':
           description: Password login rate limit exceeded.
         '401':
@@ -1424,9 +1727,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OTPMessageResponse'
+              example:
+                detail: If eligible, a verification code has been requested.
           description: ''
         '400':
           description: Invalid request or CAPTCHA proof.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '429':
           description: OTP resend rate limit exceeded.
   /api/auth/register/:
@@ -1462,9 +1774,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OTPPendingResponse'
+              example:
+                detail: Verification code requested.
+                requires_verification: true
           description: ''
         '400':
           description: Invalid request or CAPTCHA proof.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '429':
           description: Registration rate limit exceeded.
   /api/auth/register/verify-otp/:
@@ -1493,7 +1815,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthResponse'
+              example:
+                user:
+                  user_id: 00000000-0000-4000-8000-000000000005
+                  full_name: Sara Ahmadi
+                  phone: 09120000001
+                access: example-access-token
+                refresh: example-refresh-token
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/auth/token/refresh/:
     post:
       operationId: auth_token_refresh_create
@@ -1523,7 +1861,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TokenRefreshResponse'
+              example:
+                access: example-access-token
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/auth/token/verify/:
     post:
       operationId: auth_token_verify_create
@@ -1550,8 +1899,23 @@ paths:
       responses:
         '200':
           description: Token is valid.
+          content:
+            application/json:
+              schema:
+                type: object
+                maxProperties: 0
+              example: {}
         '401':
           description: Token is invalid or expired.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/discovery/recommendations/:
     get:
       operationId: my_task_recommendations
@@ -1574,11 +1938,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RecommendationResponse'
+              example:
+                status: disabled
+                data_source: disabled
+                is_demo: false
+                ranker_version: m8-hybrid-multi-interest
+                ranking_method: baseline
+                ai_available: false
+                as_of: '2026-12-10T12:00:00Z'
+                eligible_count: 0
+                recommendations: []
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/discovery/tasks/:
     get:
       operationId: discoverable_tasks_list
-      description: Select public, open, non-expired tasks and apply validated filters.
+      description: |-
+        Select public, open, non-expired tasks and apply validated filters.
+
+        No request body.
       summary: Browse open, non-expired tasks
       parameters:
       - in: query
@@ -1669,11 +2056,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedTaskDiscoveryList'
+              example:
+                count: 0
+                previous: null
+                next: null
+                results: []
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/discovery/tasks/{task_id}/:
     get:
       operationId: discoverable_task_detail
-      description: Select public, open, non-expired tasks and apply validated filters.
+      description: |-
+        Select public, open, non-expired tasks and apply validated filters.
+
+        No request body.
       summary: Details of an available task
       parameters:
       - in: path
@@ -1690,7 +2094,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TaskDiscovery'
+              example:
+                task_id: 00000000-0000-4000-8000-000000000001
+                category_id: 00000000-0000-4000-8000-000000000040
+                category_name: Delivery
+                title: Deliver a parcel
+                description: Collect the parcel and deliver it to the recipient.
+                estimated_duration_minutes: 60
+                wage_budget_amount: 1000000
+                currency_code: IRR
+                item_cost_cap_amount: 0
+                receipt_required: false
+                execution_window_start_at: '2026-12-12T09:00:00Z'
+                execution_window_end_at: '2026-12-12T10:00:00Z'
+                deadline_at: '2026-12-12T10:00:00Z'
+                proposal_deadline_at: '2026-12-11T18:00:00Z'
+                delivery_criteria: Obtain the recipient's signature.
+                created_at: '2026-12-10T12:00:00Z'
+                status: OPEN
+                published_at: '2026-12-10T12:00:00Z'
+                locations: []
+                required_skills: []
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/disputes/mine/:
     get:
       operationId: my_disputes_list
@@ -1781,6 +2215,15 @@ paths:
                       decided: 0
                       closed: 0
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
       description: 'Request example: GET the path using JWT Bearer authentication;
         no request body.'
   /api/employer/tasks/{task_id}/approve-delivery/:
@@ -1839,33 +2282,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                - error
-                properties:
-                  error:
-                    type: object
-                    required:
-                    - code
-                    - message
-                    - details
-                    properties:
-                      code:
-                        type: string
-                      message:
-                        type: string
-                      details:
-                        type: array
-                        items:
-                          type: object
-                          required:
-                          - field
-                          - message
-                          properties:
-                            field:
-                              type: string
-                            message:
-                              type: string
+                $ref: '#/components/schemas/ApiErrorEnvelope'
               examples:
                 Example:
                   value:
@@ -2065,6 +2482,15 @@ paths:
                       code: not_found
                       message: The requested resource was not found.
                       details: []
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
       description: 'Request example: GET the path using JWT Bearer authentication;
         no request body.'
   /api/employer/tasks/{task_id}/executor/:
@@ -2089,9 +2515,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EmployerAssignedExecutor'
+              example:
+                user_id: 00000000-0000-4000-8000-000000000005
+                full_name: Sara Ahmadi
+                avatar_type: null
+                avatar_id: null
+                avatar_url: null
+                completed_tasks_count: 0
+                active_tasks_count: 1
+                average_rating: 0.0
+                rating_count: 0
+                task_id: 00000000-0000-4000-8000-000000000001
+                task_status: ASSIGNED
+                accepted_bid_id: 00000000-0000-4000-8000-000000000041
+                executor_profile_id: 00000000-0000-4000-8000-000000000006
+                bio: Local courier.
+                verification_status: APPROVED
+                service_area_city: Tehran
+                service_area_region: Central
+                can_view_phone: false
+                phone: null
           description: ''
         '404':
           description: Task or assigned executor not found.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/employer/tasks/{task_id}/progress-reports/:
     get:
       operationId: employer_task_progress_reports_list
@@ -2168,6 +2624,15 @@ paths:
                       code: not_found
                       message: The requested resource was not found.
                       details: []
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
       description: 'Request example: GET the path using JWT Bearer authentication;
         no request body.'
   /api/executor/tasks/:
@@ -2191,7 +2656,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ExecutorTaskListResponse'
+              example:
+                count: 0
+                previous: null
+                next: null
+                results: []
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/executor/tasks/{task_id}/:
     get:
       operationId: executor_tasks_retrieve
@@ -2214,9 +2694,62 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ExecutorTaskDetail'
+              example:
+                task_id: 00000000-0000-4000-8000-000000000001
+                title: Deliver a parcel
+                description: Collect the parcel and deliver it to the recipient.
+                category_id: 00000000-0000-4000-8000-000000000040
+                category_name: Delivery
+                status: ASSIGNED
+                accepted_bid_id: 00000000-0000-4000-8000-000000000041
+                agreed_wage_amount: 1000000
+                currency_code: IRR
+                proposed_duration_minutes: 60
+                assigned_at: '2026-12-10T12:00:00Z'
+                started_at: null
+                execution_window_start_at: '2026-12-12T09:00:00Z'
+                execution_window_end_at: '2026-12-12T10:00:00Z'
+                due_at: '2026-12-12T10:00:00Z'
+                remaining_seconds: null
+                server_time: '2026-12-12T09:00:00Z'
+                progress_percent: 0
+                reports_count: 0
+                escrow_verified: true
+                secured_amount: 1100000
+                net_worker_amount: 950000
+                platform_fee_amount: 50000
+                can_start: true
+                can_report_progress: false
+                can_submit_delivery: false
+                can_view_private_details: false
+                employer:
+                  user_id: 00000000-0000-4000-8000-000000000004
+                  full_name: Ali Karimi
+                  avatar_type: null
+                  avatar_id: null
+                  avatar_url: null
+                  completed_tasks_count: 0
+                  average_rating: 0.0
+                  rating_count: 0
+                delivery_criteria: Obtain the recipient's signature.
+                item_cost_cap_amount: 0
+                receipt_required: false
+                required_skills: []
+                locations: []
+                version: 2
           description: ''
         '404':
           description: Not assigned
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/executor/tasks/{task_id}/delivery/:
     get:
       operationId: executor_delivery_retrieve
@@ -2290,6 +2823,15 @@ paths:
                       code: not_found
                       message: The requested resource was not found.
                       details: []
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
       description: 'Request example: GET the path using JWT Bearer authentication;
         no request body.'
     post:
@@ -2383,11 +2925,22 @@ paths:
                       message: The requested operation conflicts with the current
                         state.
                       details: []
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/executor/tasks/{task_id}/private-details/:
     get:
       operationId: executor_task_private_details
-      description: The encrypted exact-address field has no decryption implementation
-        in this backend and is never exposed.
+      description: |-
+        The encrypted exact-address field has no decryption implementation in this backend and is never exposed.
+
+        No request body.
       summary: Reveal employer phone and exact task points only after work starts
       parameters:
       - in: path
@@ -2407,9 +2960,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TaskPrivateDetails'
+              example:
+                task_id: 00000000-0000-4000-8000-000000000001
+                employer_user_id: 00000000-0000-4000-8000-000000000004
+                employer_name: Ali Karimi
+                employer_phone: 09120000002
+                locations: []
           description: ''
         '403':
           description: Not started yet
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/executor/tasks/{task_id}/progress-reports/:
     get:
       operationId: executor_progress_reports_list
@@ -2447,6 +3015,15 @@ paths:
                       task_id: 00000000-0000-4000-8000-000000000001
                       created_at: '2026-12-10T12:00:00Z'
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
       description: 'Request example: GET the path using JWT Bearer authentication;
         no request body.'
     post:
@@ -2539,6 +3116,15 @@ paths:
                       message: The requested operation conflicts with the current
                         state.
                       details: []
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/landing/recommendations/:
     post:
       operationId: landing_recommendations_create
@@ -2564,7 +3150,26 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LandingRecommendationOutput'
+              example:
+                category:
+                  category_id: 00000000-0000-4000-8000-000000000040
+                  name: Delivery
+                  description: Local delivery services.
+                  parent_category_id: null
+                  parent_category_name: null
+                tasks: []
+                mode_supported: true
+                reason: NO_MATCHING_TASKS
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/landing/stats/:
     get:
       operationId: landing_stats_retrieve
@@ -2577,7 +3182,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LandingStats'
+              example:
+                specialists_count: 4
+                published_tasks_count: 7
+                collaborations_count: 2
+                satisfaction_percent: null
+                period: ALL_TIME
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/manage/task-categories/:
     get:
       operationId: manage_task_categories_list
@@ -2595,7 +3216,23 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/TaskCategory'
+              example:
+              - category_id: 00000000-0000-4000-8000-000000000040
+                name: Delivery
+                description: Local delivery services.
+                parent_category_id: null
+                parent_category_name: null
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
     post:
       operationId: manage_task_categories_create
       summary: Create a category or subcategory (ADMIN only)
@@ -2622,7 +3259,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CategoryWrite'
+              example:
+                category_id: 00000000-0000-4000-8000-000000000040
+                name: Delivery
+                description: Local delivery services.
+                parent_category_id: null
+                is_active: true
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/manage/task-categories/{category_id}/:
     get:
       operationId: manage_task_categories_retrieve
@@ -2645,7 +3297,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TaskCategory'
+              example:
+                category_id: 00000000-0000-4000-8000-000000000040
+                name: Delivery
+                description: Local delivery services.
+                parent_category_id: null
+                parent_category_name: null
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
     put:
       operationId: manage_task_categories_update
       summary: Replace editable category fields (ADMIN only)
@@ -2679,7 +3347,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CategoryWrite'
+              example:
+                category_id: 00000000-0000-4000-8000-000000000040
+                name: Delivery
+                description: Local delivery services.
+                parent_category_id: null
+                is_active: true
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
     patch:
       operationId: manage_task_categories_partial_update
       summary: Partially edit or deactivate a category (ADMIN only)
@@ -2712,7 +3395,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CategoryWrite'
+              example:
+                category_id: 00000000-0000-4000-8000-000000000040
+                name: Delivery
+                description: Local delivery services.
+                parent_category_id: null
+                is_active: true
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/notifications/:
     get:
       operationId: notifications_list
@@ -2775,9 +3473,25 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NotificationListResponse'
+              example:
+                count: 0
+                previous: null
+                next: null
+                results: []
+                unread_count: 0
           description: ''
         '401':
           description: Authentication required.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/notifications/{notification_id}/read/:
     patch:
       operationId: notifications_mark_read
@@ -2799,11 +3513,26 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NotificationMarkReadResponse'
+              example:
+                notification_id: 00000000-0000-4000-8000-000000000047
+                is_read: true
+                read_at: '2026-12-10T12:00:00Z'
+                unread_count: 0
           description: ''
         '401':
           description: Authentication required.
         '404':
           description: Notification not found.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/notifications/read-all/:
     post:
       operationId: notifications_mark_all_read
@@ -2818,9 +3547,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NotificationMarkAllReadResponse'
+              example:
+                updated_count: 3
+                unread_count: 0
           description: ''
         '401':
           description: Authentication required.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/notifications/unread-count/:
     get:
       operationId: notifications_unread_count
@@ -2835,13 +3577,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NotificationUnreadCount'
+              example:
+                unread_count: 3
           description: ''
         '401':
           description: Authentication required.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/offers/bids/:
     get:
       operationId: my_bids_list
-      description: Returns all bids submitted by the authenticated executor.
+      description: |-
+        Returns all bids submitted by the authenticated executor.
+
+        No request body.
       summary: Get my bids
       tags:
       - Bidding
@@ -2856,7 +3613,31 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/BidRead'
+              example:
+              - bid_id: 00000000-0000-4000-8000-000000000041
+                status: ACTIVE
+                proposed_wage_amount: 1000000
+                proposed_duration_minutes: 60
+                message: I can deliver this parcel on time.
+                expires_at: '2026-12-11T18:00:00Z'
+                task_id: 00000000-0000-4000-8000-000000000001
+                task_title: Deliver a parcel
+                task_currency_code: IRR
+                executor_profile_id: 00000000-0000-4000-8000-000000000006
+                created_at: '2026-12-10T12:00:00Z'
+                employer_name: Ali Karimi
+                task_wage_budget_amount: 1000000
+                updated_at: '2026-12-10T12:00:00Z'
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
     post:
       operationId: submit_bid
       description: Allows an authenticated, approved and active executor to submit
@@ -2892,15 +3673,40 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BidRead'
+              example:
+                bid_id: 00000000-0000-4000-8000-000000000041
+                status: ACTIVE
+                proposed_wage_amount: 1000000
+                proposed_duration_minutes: 60
+                message: I can deliver this parcel on time.
+                expires_at: '2026-12-11T18:00:00Z'
+                task_id: 00000000-0000-4000-8000-000000000001
+                task_title: Deliver a parcel
+                task_currency_code: IRR
+                executor_profile_id: 00000000-0000-4000-8000-000000000006
+                created_at: '2026-12-10T12:00:00Z'
+                employer_name: Ali Karimi
+                task_wage_budget_amount: 1000000
+                updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '400':
           description: Invalid request or CAPTCHA proof.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '429':
           description: Bid submission rate limit exceeded.
   /api/offers/bids/{bid_id}/:
     get:
       operationId: my_bid_detail
-      description: Returns details of a bid belonging to the authenticated executor.
+      description: |-
+        Returns details of a bid belonging to the authenticated executor.
+
+        No request body.
       summary: Get my bid details
       parameters:
       - in: path
@@ -2920,7 +3726,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BidRead'
+              example:
+                bid_id: 00000000-0000-4000-8000-000000000041
+                status: ACTIVE
+                proposed_wage_amount: 1000000
+                proposed_duration_minutes: 60
+                message: I can deliver this parcel on time.
+                expires_at: '2026-12-11T18:00:00Z'
+                task_id: 00000000-0000-4000-8000-000000000001
+                task_title: Deliver a parcel
+                task_currency_code: IRR
+                executor_profile_id: 00000000-0000-4000-8000-000000000006
+                created_at: '2026-12-10T12:00:00Z'
+                employer_name: Ali Karimi
+                task_wage_budget_amount: 1000000
+                updated_at: '2026-12-10T12:00:00Z'
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
     patch:
       operationId: update_my_bid
       description: Updates an active bid before the task is assigned.
@@ -2954,10 +3784,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BidRead'
+              example:
+                bid_id: 00000000-0000-4000-8000-000000000041
+                status: ACTIVE
+                proposed_wage_amount: 1000000
+                proposed_duration_minutes: 60
+                message: I can deliver this parcel on time.
+                expires_at: '2026-12-11T18:00:00Z'
+                task_id: 00000000-0000-4000-8000-000000000001
+                task_title: Deliver a parcel
+                task_currency_code: IRR
+                executor_profile_id: 00000000-0000-4000-8000-000000000006
+                created_at: '2026-12-10T12:00:00Z'
+                employer_name: Ali Karimi
+                task_wage_budget_amount: 1000000
+                updated_at: '2026-12-10T12:00:00Z'
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
     delete:
       operationId: delete_my_bid
-      description: Withdraws an active bid before the task is assigned.
+      description: |-
+        Withdraws an active bid before the task is assigned.
+
+        No request body.
       summary: Delete my bid
       parameters:
       - in: path
@@ -2977,6 +3834,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BidRead'
+              example:
+                bid_id: 00000000-0000-4000-8000-000000000041
+                status: WITHDRAWN
+                proposed_wage_amount: 1000000
+                proposed_duration_minutes: 60
+                message: I can deliver this parcel on time.
+                expires_at: '2026-12-11T18:00:00Z'
+                task_id: 00000000-0000-4000-8000-000000000001
+                task_title: Deliver a parcel
+                task_currency_code: IRR
+                executor_profile_id: 00000000-0000-4000-8000-000000000006
+                created_at: '2026-12-10T12:00:00Z'
+                employer_name: Ali Karimi
+                task_wage_budget_amount: 1000000
+                updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '401':
           description: Authentication required.
@@ -2986,11 +3858,20 @@ paths:
           description: Bid not found.
         '400':
           description: Bid cannot be deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/offers/employer/bids/:
     get:
       operationId: employer_bids_list
-      description: Returns all bids submitted to tasks owned by the authenticated
-        employer.
+      description: |-
+        Returns all bids submitted to tasks owned by the authenticated employer.
+
+        No request body.
       summary: List employer received bids
       tags:
       - Employer Bidding
@@ -3005,12 +3886,24 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/EmployerBidList'
+              example: []
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/offers/employer/bids/{bid_id}/:
     get:
       operationId: employer_bid_detail
-      description: Returns bid details only if the related task belongs to the authenticated
-        employer.
+      description: |-
+        Returns bid details only if the related task belongs to the authenticated employer.
+
+        No request body.
       summary: Get employer bid details
       parameters:
       - in: path
@@ -3030,14 +3923,47 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EmployerBidDetail'
+              example:
+                bid_id: 00000000-0000-4000-8000-000000000041
+                status: ACTIVE
+                proposed_wage_amount: 1000000
+                proposed_duration_minutes: 60
+                message: I can deliver this parcel on time.
+                expires_at: '2026-12-11T18:00:00Z'
+                task_id: 00000000-0000-4000-8000-000000000001
+                task_title: Deliver a parcel
+                task_currency_code: IRR
+                executor_profile_id: 00000000-0000-4000-8000-000000000006
+                created_at: '2026-12-10T12:00:00Z'
+                executor_name: Sara Ahmadi
+                executor_bio: Local courier.
+                executor_verification_status: APPROVED
+                task_description: Collect the parcel and deliver it to the recipient.
+                task_status: OPEN
+                task_wage_budget_amount: 1000000
+                task_estimated_duration_minutes: 60
+                task_execution_window_start_at: '2026-12-12T09:00:00Z'
+                task_execution_window_end_at: '2026-12-12T10:00:00Z'
+                task_proposal_deadline_at: '2026-12-11T18:00:00Z'
+                task_delivery_criteria: Obtain the recipient's signature.
+                updated_at: '2026-12-10T12:00:00Z'
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/offers/employer/bids/{bid_id}/accept/:
     post:
       operationId: employer_bid_accept
-      description: Atomically reserves the employer's available wallet balance, records
-        the escrow hold and financial ledger entry, accepts the selected bid, rejects
-        competing active bids and assigns the task. An Idempotency-Key header is required
-        for safe retries.
+      description: |-
+        Atomically reserves the employer's available wallet balance, records the escrow hold and financial ledger entry, accepts the selected bid, rejects competing active bids and assigns the task. An Idempotency-Key header is required for safe retries.
+
+        No request body.
       summary: Atomically accept a bid and reserve escrow funds
       parameters:
       - in: header
@@ -3063,6 +3989,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BidAssignmentResponse'
+              example:
+                labor_amount: 1000000
+                expense_amount: 0
+                reserved_amount: 1100000
+                currency_code: IRR
+                platform_fee_rate_bps: 500
+                platform_fee_amount: 50000
+                employer_fee_rate_bps: 1000
+                employer_fee_amount: 100000
+                net_worker_labor_amount: 950000
+                total_platform_fee_amount: 150000
+                fee_payer: SPLIT
+                fee_included_in_reserved_amount: true
+                available_balance_after_reservation: 900000
+                reserved_balance_after_reservation: 1100000
+                bid_id: 00000000-0000-4000-8000-000000000041
+                task_id: 00000000-0000-4000-8000-000000000001
+                status: ACCEPTED
+                task_status: ASSIGNED
+                updated_at: '2026-12-10T12:00:00Z'
+                escrow_reservation_id: 00000000-0000-4000-8000-000000000007
+                escrow_public_reference: ESC-000001
+                escrow_status: HELD
+                task_title: Deliver a parcel
+                executor_name: Sara Ahmadi
+                wallet_total_balance: 2000000
           description: ''
         '401':
           description: Authentication required.
@@ -3072,15 +4024,22 @@ paths:
           description: Bid not found.
         '400':
           description: A valid Idempotency-Key header is required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '409':
           description: Insufficient balance or invalid bid/task state.
   /api/offers/employer/bids/{bid_id}/assignment-preview/:
     get:
       operationId: employer_bid_assignment_preview
-      description: Returns the selected task, executor, reservation breakdown and
-        current employer wallet balances. This is a read-only preview; it does not
-        reserve funds or change task/bid state. The accept endpoint revalidates all
-        values atomically.
+      description: |-
+        Returns the selected task, executor, reservation breakdown and current employer wallet balances. This is a read-only preview; it does not reserve funds or change task/bid state. The accept endpoint revalidates all values atomically.
+
+        No request body.
       summary: Preview bid assignment and escrow reservation
       parameters:
       - in: path
@@ -3100,6 +4059,67 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BidAssignmentPreview'
+              example:
+                task:
+                  task_id: 00000000-0000-4000-8000-000000000001
+                  title: Deliver a parcel
+                  description: Collect the parcel and deliver it to the recipient.
+                  category_name: Delivery
+                  status: OPEN
+                  currency_code: IRR
+                  receipt_required: false
+                  execution_window_start_at: '2026-12-12T09:00:00Z'
+                  execution_window_end_at: '2026-12-12T10:00:00Z'
+                  deadline_at: '2026-12-12T10:00:00Z'
+                  delivery_criteria: Obtain the recipient's signature.
+                  locations: []
+                bid:
+                  bid_id: 00000000-0000-4000-8000-000000000041
+                  status: ACTIVE
+                  proposed_wage_amount: 1000000
+                  proposed_duration_minutes: 60
+                  message: I can deliver this parcel on time.
+                  expires_at: '2026-12-11T18:00:00Z'
+                executor:
+                  user_id: 00000000-0000-4000-8000-000000000005
+                  full_name: Sara Ahmadi
+                  avatar_type: null
+                  avatar_id: null
+                  avatar_url: null
+                  completed_tasks_count: 0
+                  active_tasks_count: 1
+                  average_rating: 0.0
+                  rating_count: 0
+                  profile_id: 00000000-0000-4000-8000-000000000006
+                  verification_status: APPROVED
+                  bio: Local courier.
+                reservation_preview:
+                  labor_amount: 1000000
+                  expense_amount: 0
+                  reserved_amount: 1100000
+                  currency_code: IRR
+                  platform_fee_rate_bps: 500
+                  platform_fee_amount: 50000
+                  employer_fee_rate_bps: 1000
+                  employer_fee_amount: 100000
+                  net_worker_labor_amount: 950000
+                  total_platform_fee_amount: 150000
+                  fee_payer: SPLIT
+                  fee_included_in_reserved_amount: true
+                wallet:
+                  available_balance_after_reservation: 900000
+                  reserved_balance_after_reservation: 1100000
+                  wallet_id: 00000000-0000-4000-8000-000000000042
+                  currency_code: IRR
+                  total_balance: 2000000
+                  available_balance: 2000000
+                  reserved_balance: 0
+                  required_reservation_amount: 1100000
+                  shortfall_amount: 0
+                  has_sufficient_balance: true
+                  currency_matches: true
+                can_confirm: true
+                blocking_reason: null
           description: ''
         '401':
           description: Authentication required.
@@ -3109,6 +4129,15 @@ paths:
           description: Bid not found.
         '409':
           description: The bid, task or executor is no longer eligible.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/offers/employer/bids/{bid_id}/reject/:
     post:
       operationId: employer_bid_reject
@@ -3131,6 +4160,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BidDecisionResponse'
+              example:
+                bid_id: 00000000-0000-4000-8000-000000000041
+                task_id: 00000000-0000-4000-8000-000000000001
+                status: REJECTED
+                task_status: OPEN
+                updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '401':
           description: Authentication required.
@@ -3140,10 +4175,23 @@ paths:
           description: Bid not found.
         '409':
           description: Invalid bid or task state.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/offers/employer/tasks/{task_id}/bids/:
     get:
       operationId: employer_task_bids_list
-      description: Returns all bids for a task owned by the authenticated employer.
+      description: |-
+        Returns all bids for a task owned by the authenticated employer.
+
+        No request body.
       summary: List bids for employer task
       parameters:
       - in: path
@@ -3165,12 +4213,24 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/EmployerBidList'
+              example: []
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/profile/me/:
     get:
       operationId: profile_me_retrieve
-      description: Returns the personal information and optional worker profile information
-        of the authenticated user.
+      description: |-
+        Returns the personal information and optional worker profile information of the authenticated user.
+
+        No request body.
       summary: Get current user's profile
       tags:
       - Profile
@@ -3183,9 +4243,38 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MyProfile'
+              example:
+                user_id: 00000000-0000-4000-8000-000000000005
+                full_name: Sara Ahmadi
+                phone: 09120000001
+                avatar_key: preset:avatar_1
+                avatar_type: preset
+                avatar_id: avatar_1
+                avatar_url: null
+                completed_tasks_count: 0
+                active_tasks_count: 1
+                average_rating: 0.0
+                rating_count: 0
+                email: sara@example.com
+                birth_date: null
+                province_id: null
+                city_id: null
+                bio: Local courier.
+                verification_status: APPROVED
+                created_at: '2026-12-10T12:00:00Z'
+                updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '401':
           description: Authentication credentials were not provided.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
     patch:
       operationId: profile_me_partial_update
       summary: Update current user's profile
@@ -3211,9 +4300,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MyProfile'
+              example:
+                user_id: 00000000-0000-4000-8000-000000000005
+                full_name: Sara Ahmadi
+                phone: 09120000001
+                avatar_key: preset:avatar_1
+                avatar_type: preset
+                avatar_id: avatar_1
+                avatar_url: null
+                completed_tasks_count: 0
+                active_tasks_count: 1
+                average_rating: 0.0
+                rating_count: 0
+                email: sara@example.com
+                birth_date: null
+                province_id: null
+                city_id: null
+                bio: Local courier.
+                verification_status: APPROVED
+                created_at: '2026-12-10T12:00:00Z'
+                updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '400':
           description: Invalid profile information.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '401':
           description: Authentication credentials were not provided.
   /api/profile/me/availability/:
@@ -3231,7 +4347,26 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkerAvailabilityCollection'
+              example:
+                availability_timezone: Asia/Tehran
+                slots:
+                - availability_id: 00000000-0000-4000-8000-000000000045
+                  weekday: 0
+                  start_time: 09:00:00
+                  end_time: '17:00:00'
+                  created_at: '2026-12-10T12:00:00Z'
+                  updated_at: '2026-12-10T12:00:00Z'
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
     post:
       operationId: profile_me_availability_create
       summary: Add an availability slot
@@ -3258,9 +4393,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkerAvailabilityRead'
+              example:
+                availability_id: 00000000-0000-4000-8000-000000000045
+                weekday: 0
+                start_time: 09:00:00
+                end_time: '17:00:00'
+                created_at: '2026-12-10T12:00:00Z'
+                updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '400':
           description: Invalid or overlapping availability slot.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '401':
           description: Authentication required.
     patch:
@@ -3288,9 +4437,25 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkerAvailabilityCollection'
+              example:
+                availability_timezone: Asia/Tehran
+                slots:
+                - availability_id: 00000000-0000-4000-8000-000000000045
+                  weekday: 0
+                  start_time: 09:00:00
+                  end_time: '17:00:00'
+                  created_at: '2026-12-10T12:00:00Z'
+                  updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '400':
           description: Invalid timezone.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/profile/me/availability/{availability_id}/:
     patch:
       operationId: profile_me_availability_partial_update_2
@@ -3324,9 +4489,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkerAvailabilityRead'
+              example:
+                availability_id: 00000000-0000-4000-8000-000000000045
+                weekday: 0
+                start_time: 09:00:00
+                end_time: '17:00:00'
+                created_at: '2026-12-10T12:00:00Z'
+                updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '400':
           description: Invalid or overlapping availability slot.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '404':
           description: Availability slot not found.
     delete:
@@ -3346,9 +4525,19 @@ paths:
       - cookieAuth: []
       responses:
         '204':
-          description: Availability slot deleted successfully.
+          description: No Content. The response body is empty.
         '404':
           description: Availability slot not found.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/profile/me/avatar/:
     get:
       operationId: profile_me_avatar_retrieve
@@ -3357,6 +4546,8 @@ paths:
 
         This avoids throttling read-only GET requests on collection endpoints that
         also support POST, while keeping DRF's standard Retry-After behaviour.
+
+        No request body.
       summary: Get current profile avatar
       tags:
       - Profile
@@ -3369,7 +4560,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProfileAvatarRead'
+              example:
+                avatar_key: preset:avatar_1
+                avatar_type: preset
+                avatar_id: avatar_1
+                avatar_url: null
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
     post:
       operationId: profile_me_avatar_create
       description: |-
@@ -3382,13 +4587,7 @@ paths:
       - Profile
       requestBody:
         content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AvatarUploadRequest'
           multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/AvatarUploadRequest'
-          application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/AvatarUploadRequest'
         required: true
@@ -3401,9 +4600,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProfileAvatarRead'
+              example:
+                avatar_key: avatars/00000000-0000-4000-8000-000000000005/00000000000000000000000000000001.jpg
+                avatar_type: upload
+                avatar_id: null
+                avatar_url: https://example.com/media/avatars/00000000-0000-4000-8000-000000000005/00000000000000000000000000000001.jpg
           description: ''
         '400':
           description: Invalid image.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '401':
           description: Authentication required.
     patch:
@@ -3436,9 +4647,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProfileAvatarRead'
+              example:
+                avatar_key: preset:avatar_1
+                avatar_type: preset
+                avatar_id: avatar_1
+                avatar_url: null
           description: ''
         '400':
           description: Invalid avatar selection.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '401':
           description: Authentication required.
     delete:
@@ -3448,6 +4671,8 @@ paths:
 
         This avoids throttling read-only GET requests on collection endpoints that
         also support POST, while keeping DRF's standard Retry-After behaviour.
+
+        No request body.
       summary: Delete the current profile avatar
       tags:
       - Profile
@@ -3456,9 +4681,18 @@ paths:
       - cookieAuth: []
       responses:
         '204':
-          description: Avatar deleted.
+          description: No Content. The response body is empty.
         '401':
           description: Authentication required.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/profile/me/preferences/:
     get:
       operationId: profile_me_preferences_retrieve
@@ -3474,9 +4708,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkerPreferencesRead'
+              example:
+                work_interests:
+                - Delivery
+                preferred_categories: []
           description: ''
         '401':
           description: Authentication required.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
     patch:
       operationId: profile_me_preferences_partial_update
       summary: Update current worker preferences
@@ -3502,9 +4750,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkerPreferencesRead'
+              example:
+                work_interests:
+                - Delivery
+                preferred_categories: []
           description: ''
         '400':
           description: Invalid preference information.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '401':
           description: Authentication required.
   /api/profile/me/service-area/:
@@ -3522,7 +4781,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkerServiceArea'
+              example:
+                service_area_city: Tehran
+                service_area_region: Central
+                service_area_latitude: null
+                service_area_longitude: null
+                service_area_radius_km: null
+                covers_entire_city: true
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
     patch:
       operationId: profile_me_service_area_partial_update
       summary: Update current worker service area
@@ -3548,9 +4824,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkerServiceArea'
+              example:
+                service_area_city: Tehran
+                service_area_region: Central
+                service_area_latitude: null
+                service_area_longitude: null
+                service_area_radius_km: null
+                covers_entire_city: true
           description: ''
         '400':
           description: Invalid service area information.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '401':
           description: Authentication required.
   /api/profile/me/service-area/neighborhoods/:
@@ -3570,7 +4860,20 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/WorkerServiceNeighborhoodRead'
+              example:
+              - neighborhood_id: 00000000-0000-4000-8000-000000000048
+                name: Central
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
     post:
       operationId: profile_me_service_area_neighborhoods_create
       summary: Add a neighborhood to the current service-area city
@@ -3597,9 +4900,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkerServiceNeighborhoodRead'
+              example:
+                neighborhood_id: 00000000-0000-4000-8000-000000000048
+                name: Central
           description: ''
         '400':
           description: City missing, duplicate or invalid neighborhood.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '401':
           description: Authentication required.
   /api/profile/me/service-area/neighborhoods/{neighborhood_id}/:
@@ -3620,9 +4933,19 @@ paths:
       - cookieAuth: []
       responses:
         '204':
-          description: Neighborhood removed.
+          description: No Content. The response body is empty.
         '404':
           description: Neighborhood not found.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/profile/me/skills/:
     get:
       operationId: profile_me_skills_list
@@ -3640,7 +4963,30 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/WorkerSkillRead'
+              example:
+              - worker_skill_id: 00000000-0000-4000-8000-000000000049
+                skill:
+                  skill_id: 00000000-0000-4000-8000-000000000050
+                  name: Parcel handling
+                  description: Safe handling of parcels.
+                  category:
+                    category_id: 00000000-0000-4000-8000-000000000040
+                    name: Delivery
+                proficiency_level: INTERMEDIATE
+                experience_years: 2
+                created_at: '2026-12-10T12:00:00Z'
+                updated_at: '2026-12-10T12:00:00Z'
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
     post:
       operationId: profile_me_skills_create
       summary: Add a skill to current user's profile
@@ -3667,9 +5013,29 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkerSkillRead'
+              example:
+                worker_skill_id: 00000000-0000-4000-8000-000000000049
+                skill:
+                  skill_id: 00000000-0000-4000-8000-000000000050
+                  name: Parcel handling
+                  description: Safe handling of parcels.
+                  category:
+                    category_id: 00000000-0000-4000-8000-000000000040
+                    name: Delivery
+                proficiency_level: INTERMEDIATE
+                experience_years: 2
+                created_at: '2026-12-10T12:00:00Z'
+                updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '400':
           description: Invalid skill or duplicate skill.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '401':
           description: Authentication required.
   /api/profile/me/skills/{worker_skill_id}/:
@@ -3705,9 +5071,29 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkerSkillRead'
+              example:
+                worker_skill_id: 00000000-0000-4000-8000-000000000049
+                skill:
+                  skill_id: 00000000-0000-4000-8000-000000000050
+                  name: Parcel handling
+                  description: Safe handling of parcels.
+                  category:
+                    category_id: 00000000-0000-4000-8000-000000000040
+                    name: Delivery
+                proficiency_level: INTERMEDIATE
+                experience_years: 2
+                created_at: '2026-12-10T12:00:00Z'
+                updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '400':
           description: Invalid skill information.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '404':
           description: Skill not found.
     delete:
@@ -3727,9 +5113,19 @@ paths:
       - cookieAuth: []
       responses:
         '204':
-          description: Skill successfully deleted.
+          description: No Content. The response body is empty.
         '404':
           description: Skill not found.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/profile/me/statistics/:
     get:
       operationId: profile_me_statistics_retrieve
@@ -3745,7 +5141,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkerStatistics'
+              example:
+                average_rating: 0.0
+                rating_count: 0
+                completed_tasks_count: 0
+                received_offers_count: 0
+                submitted_bids_count: 1
+                profile_completion_percent: 80
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/profile/me/verification/:
     get:
       operationId: profile_me_verification_retrieve
@@ -3761,9 +5174,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkerVerificationStatus'
+              example:
+                verification_status: PENDING
+                application_submitted_at: '2026-12-10T12:00:00Z'
+                reviewed_at: null
+                approved_at: null
+                rejection_reason: null
+                documents:
+                - document_id: 00000000-0000-4000-8000-000000000043
+                  document_type: NATIONAL_CARD_FRONT
+                  original_file_name: front.jpg
+                  mime_type: image/jpeg
+                  size_bytes: 2048
+                  uploaded_at: '2026-12-10T12:00:00Z'
+                - document_id: 00000000-0000-4000-8000-000000000044
+                  document_type: NATIONAL_CARD_BACK
+                  original_file_name: back.jpg
+                  mime_type: image/jpeg
+                  size_bytes: 2048
+                  uploaded_at: '2026-12-10T12:00:00Z'
+                identity_saved: true
+                national_code_masked: '******7891'
+                iban_masked: IR********************9002
           description: ''
         '401':
           description: Authentication required.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/profile/me/verification/documents/:
     post:
       operationId: profile_me_verification_documents_create
@@ -3773,9 +5218,6 @@ paths:
       requestBody:
         content:
           multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/WorkerVerificationDocumentUploadRequest'
-          application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/WorkerVerificationDocumentUploadRequest'
         required: true
@@ -3788,9 +5230,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkerVerificationDocumentRead'
+              example:
+                document_id: 00000000-0000-4000-8000-000000000043
+                document_type: NATIONAL_CARD_FRONT
+                original_file_name: front.jpg
+                mime_type: image/jpeg
+                size_bytes: 2048
+                uploaded_at: '2026-12-10T12:00:00Z'
           description: ''
         '400':
           description: Unsupported image or invalid document type.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '401':
           description: Authentication required.
         '409':
@@ -3813,13 +5269,23 @@ paths:
       - cookieAuth: []
       responses:
         '204':
-          description: Document deleted.
+          description: No Content. The response body is empty.
         '401':
           description: Authentication required.
         '404':
           description: Document not found.
         '409':
           description: Verification is locked.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/profile/me/verification/identity/:
     get:
       operationId: profile_me_verification_identity_retrieve
@@ -3835,11 +5301,29 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkerVerificationIdentityRead'
+              example:
+                first_name: Sara
+                last_name: Ahmadi
+                national_code: '1234567891'
+                birth_date: '2000-01-15'
+                iban: IR820540102680020817909002
+                mobile: 09120000001
+                updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '401':
           description: Authentication required.
         '404':
           description: Identity form has not been saved.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
     put:
       operationId: profile_me_verification_identity_update
       summary: Validate and save identity form
@@ -3866,9 +5350,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkerVerificationIdentityRead'
+              example:
+                first_name: Sara
+                last_name: Ahmadi
+                national_code: '1234567891'
+                birth_date: '2000-01-15'
+                iban: IR820540102680020817909002
+                mobile: 09120000001
+                updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '400':
           description: Invalid identity fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '401':
           description: Authentication required.
         '409':
@@ -3888,17 +5387,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkerVerificationStatus'
+              example:
+                verification_status: PENDING
+                application_submitted_at: '2026-12-10T12:00:00Z'
+                reviewed_at: null
+                approved_at: null
+                rejection_reason: null
+                documents:
+                - document_id: 00000000-0000-4000-8000-000000000043
+                  document_type: NATIONAL_CARD_FRONT
+                  original_file_name: front.jpg
+                  mime_type: image/jpeg
+                  size_bytes: 2048
+                  uploaded_at: '2026-12-10T12:00:00Z'
+                - document_id: 00000000-0000-4000-8000-000000000044
+                  document_type: NATIONAL_CARD_BACK
+                  original_file_name: back.jpg
+                  mime_type: image/jpeg
+                  size_bytes: 2048
+                  uploaded_at: '2026-12-10T12:00:00Z'
+                identity_saved: true
+                national_code_masked: '******7891'
+                iban_masked: IR********************9002
           description: ''
         '400':
           description: Missing saved identity or documents.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '401':
           description: Authentication required.
         '409':
           description: Application already submitted.
+      description: No request body.
   /api/profile/saved-tasks/:
     get:
       operationId: profile_saved_tasks_list
-      description: Select public, open, non-expired tasks and apply validated filters.
+      description: |-
+        Select public, open, non-expired tasks and apply validated filters.
+
+        No request body.
       summary: List my currently discoverable saved tasks
       parameters:
       - name: page
@@ -3924,11 +5456,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedSavedTaskList'
+              example:
+                count: 0
+                previous: null
+                next: null
+                results: []
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/profile/saved-tasks/{task_id}/:
     put:
       operationId: profile_saved_tasks_update
-      description: Select public, open, non-expired tasks and apply validated filters.
+      description: |-
+        Select public, open, non-expired tasks and apply validated filters.
+
+        No request body.
       summary: Save an available task (idempotent)
       parameters:
       - in: path
@@ -3948,12 +5497,48 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SavedTask'
+              example:
+                task_id: 00000000-0000-4000-8000-000000000001
+                saved_at: '2026-12-10T12:00:00Z'
+                task:
+                  task_id: 00000000-0000-4000-8000-000000000001
+                  category_id: 00000000-0000-4000-8000-000000000040
+                  category_name: Delivery
+                  title: Deliver a parcel
+                  description: Collect the parcel and deliver it to the recipient.
+                  estimated_duration_minutes: 60
+                  wage_budget_amount: 1000000
+                  currency_code: IRR
+                  item_cost_cap_amount: 0
+                  receipt_required: false
+                  execution_window_start_at: '2026-12-12T09:00:00Z'
+                  execution_window_end_at: '2026-12-12T10:00:00Z'
+                  deadline_at: '2026-12-12T10:00:00Z'
+                  proposal_deadline_at: '2026-12-11T18:00:00Z'
+                  delivery_criteria: Obtain the recipient's signature.
+                  created_at: '2026-12-10T12:00:00Z'
+                  status: OPEN
+                  published_at: '2026-12-10T12:00:00Z'
+                  locations: []
+                  required_skills: []
           description: ''
         '404':
           description: Task unavailable
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
     delete:
       operationId: profile_saved_tasks_destroy
-      description: Select public, open, non-expired tasks and apply validated filters.
+      description: |-
+        Select public, open, non-expired tasks and apply validated filters.
+
+        No request body.
       summary: Remove my bookmark (idempotent)
       parameters:
       - in: path
@@ -3969,7 +5554,16 @@ paths:
       - cookieAuth: []
       responses:
         '204':
-          description: No response body
+          description: No Content. The response body is empty.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/profiles/:
     get:
       operationId: profiles_list
@@ -4010,7 +5604,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedPublicWorkerProfileList'
+              example:
+                count: 0
+                previous: null
+                next: null
+                results: []
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/profiles/{profile_id}/:
     get:
       operationId: profiles_retrieve
@@ -4031,13 +5640,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PublicWorkerProfile'
+              example:
+                avatar_key: preset:avatar_1
+                avatar_type: preset
+                avatar_id: avatar_1
+                avatar_url: null
+                completed_tasks_count: 0
+                active_tasks_count: 1
+                average_rating: 0.0
+                rating_count: 0
+                profile_id: 00000000-0000-4000-8000-000000000006
+                user_id: 00000000-0000-4000-8000-000000000005
+                full_name: Sara Ahmadi
+                bio: Local courier.
+                skills: []
+                province: Tehran
+                city: Tehran
+                verification_status: APPROVED
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/skills/:
     get:
       operationId: skills_list
-      description: Returns skills belonging to active categories and global skills.
-        Optionally filter by category_id. Global skills (category=null) remain available
-        when a category filter is supplied.
+      description: |-
+        Returns skills belonging to active categories and global skills. Optionally filter by category_id. Global skills (category=null) remain available when a category filter is supplied.
+
+        No request body.
       summary: List skills
       parameters:
       - in: query
@@ -4060,12 +5697,24 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Skill'
+              example: []
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/task-categories/:
     get:
       operationId: task_categories_list
-      description: Returns active task categories, including their parent category
-        when present.
+      description: |-
+        Returns active task categories, including their parent category when present.
+
+        No request body.
       summary: List active task categories
       tags:
       - Task Catalog
@@ -4077,7 +5726,22 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/TaskCategory'
+              example:
+              - category_id: 00000000-0000-4000-8000-000000000040
+                name: Delivery
+                description: Local delivery services.
+                parent_category_id: null
+                parent_category_name: null
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/task-categories/{category_id}/subcategories/:
     get:
       operationId: task_subcategories_list
@@ -4103,11 +5767,30 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/TaskCategory'
+              example:
+              - category_id: 00000000-0000-4000-8000-000000000040
+                name: Delivery
+                description: Local delivery services.
+                parent_category_id: null
+                parent_category_name: null
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/task-categories/{category_id}/tasks/:
     get:
       operationId: category_available_tasks_list
-      description: Select public, open, non-expired tasks and apply validated filters.
+      description: |-
+        Select public, open, non-expired tasks and apply validated filters.
+
+        No request body.
       summary: List available tasks directly in a category
       parameters:
       - in: path
@@ -4193,12 +5876,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedTaskDiscoveryList'
+              example:
+                count: 0
+                previous: null
+                next: null
+                results: []
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/tasks/:
     get:
       operationId: tasks_list
-      description: Returns all tasks created by the current authenticated user. Tasks
-        belonging to other users are never included.
+      description: |-
+        Returns all tasks created by the current authenticated user. Tasks belonging to other users are never included.
+
+        No request body.
       summary: List tasks created by the authenticated employer
       tags:
       - Tasks
@@ -4213,7 +5912,40 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/TaskRead'
+              example:
+              - task_id: 00000000-0000-4000-8000-000000000001
+                category_id: 00000000-0000-4000-8000-000000000040
+                category_name: Delivery
+                title: Deliver a parcel
+                description: Collect the parcel and deliver it to the recipient.
+                estimated_duration_minutes: 60
+                wage_budget_amount: 1000000
+                currency_code: IRR
+                item_cost_cap_amount: 0
+                receipt_required: false
+                execution_window_start_at: '2026-12-12T09:00:00Z'
+                execution_window_end_at: '2026-12-12T10:00:00Z'
+                deadline_at: '2026-12-12T10:00:00Z'
+                proposal_deadline_at: '2026-12-11T18:00:00Z'
+                delivery_criteria: Obtain the recipient's signature.
+                created_at: '2026-12-10T12:00:00Z'
+                status: DRAFT
+                employer_user_id: 00000000-0000-4000-8000-000000000004
+                urgency: NORMAL
+                published_at: null
+                saved_locations: []
+                updated_at: '2026-12-10T12:00:00Z'
+                required_skills: []
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
     post:
       operationId: tasks_create
       description: Creates an employer-owned task in DRAFT status. Returns advisory
@@ -4243,9 +5975,52 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TaskCreateResponse'
+              example:
+                task_id: 00000000-0000-4000-8000-000000000001
+                category_id: 00000000-0000-4000-8000-000000000040
+                category_name: Delivery
+                title: Deliver a parcel
+                description: Collect the parcel and deliver it to the recipient.
+                estimated_duration_minutes: 60
+                wage_budget_amount: 1000000
+                currency_code: IRR
+                item_cost_cap_amount: 0
+                receipt_required: false
+                execution_window_start_at: '2026-12-12T09:00:00Z'
+                execution_window_end_at: '2026-12-12T10:00:00Z'
+                deadline_at: '2026-12-12T10:00:00Z'
+                proposal_deadline_at: '2026-12-11T18:00:00Z'
+                delivery_criteria: Obtain the recipient's signature.
+                created_at: '2026-12-10T12:00:00Z'
+                status: DRAFT
+                employer_user_id: 00000000-0000-4000-8000-000000000004
+                urgency: NORMAL
+                published_at: null
+                saved_locations: []
+                updated_at: '2026-12-10T12:00:00Z'
+                ai_consistency:
+                  status: unavailable
+                  ai_available: false
+                  needs_review: false
+                  is_advisory: true
+                  message: بررسی هوشمند در حال حاضر در دسترس نیست. می‌توانید ثبت کار
+                    را ادامه دهید.
+                  title_description_consistent: null
+                  duration_is_reasonable: null
+                  suggested_duration_minutes: null
+                  reason: null
           description: ''
         '429':
           description: Task creation rate limit exceeded.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/tasks/{task_id}/:
     patch:
       operationId: employer_task_update
@@ -4279,9 +6054,40 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TaskRead'
+              example:
+                task_id: 00000000-0000-4000-8000-000000000001
+                category_id: 00000000-0000-4000-8000-000000000040
+                category_name: Delivery
+                title: Deliver a parcel
+                description: Collect the parcel and deliver it to the recipient.
+                estimated_duration_minutes: 60
+                wage_budget_amount: 1000000
+                currency_code: IRR
+                item_cost_cap_amount: 0
+                receipt_required: false
+                execution_window_start_at: '2026-12-12T09:00:00Z'
+                execution_window_end_at: '2026-12-12T10:00:00Z'
+                deadline_at: '2026-12-12T10:00:00Z'
+                proposal_deadline_at: '2026-12-11T18:00:00Z'
+                delivery_criteria: Obtain the recipient's signature.
+                created_at: '2026-12-10T12:00:00Z'
+                status: DRAFT
+                employer_user_id: 00000000-0000-4000-8000-000000000004
+                urgency: NORMAL
+                published_at: null
+                saved_locations: []
+                updated_at: '2026-12-10T12:00:00Z'
+                required_skills: []
           description: ''
         '400':
           description: Invalid task data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '401':
           description: Authentication required.
         '403':
@@ -4307,7 +6113,7 @@ paths:
       - cookieAuth: []
       responses:
         '204':
-          description: Task deleted successfully.
+          description: No Content. The response body is empty.
         '401':
           description: Authentication required.
         '403':
@@ -4316,6 +6122,16 @@ paths:
           description: Task not found.
         '409':
           description: Task cannot be deleted.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/tasks/{task_id}/cancel/:
     post:
       operationId: employer_task_cancel
@@ -4338,6 +6154,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TaskActionResponse'
+              example:
+                task_id: 00000000-0000-4000-8000-000000000001
+                status: CANCELLED
+                updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '401':
           description: Authentication required.
@@ -4347,6 +6167,16 @@ paths:
           description: Task not found.
         '409':
           description: Task cannot be cancelled.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/tasks/{task_id}/disputes/:
     get:
       operationId: task_disputes_list
@@ -4466,6 +6296,15 @@ paths:
                       code: not_found
                       message: The requested resource was not found.
                       details: []
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
     post:
       operationId: task_dispute_open
       description: Only the task employer or the accepted executor may open a dispute
@@ -4592,33 +6431,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                - error
-                properties:
-                  error:
-                    type: object
-                    required:
-                    - code
-                    - message
-                    - details
-                    properties:
-                      code:
-                        type: string
-                      message:
-                        type: string
-                      details:
-                        type: array
-                        items:
-                          type: object
-                          required:
-                          - field
-                          - message
-                          properties:
-                            field:
-                              type: string
-                            message:
-                              type: string
+                $ref: '#/components/schemas/ApiErrorEnvelope'
               examples:
                 Example:
                   value:
@@ -4863,6 +6676,15 @@ paths:
                       code: not_found
                       message: The requested resource was not found.
                       details: []
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
       description: 'Request example: GET the path using JWT Bearer authentication;
         no request body.'
   /api/tasks/{task_id}/disputes/{dispute_id}/evidence/:
@@ -5000,6 +6822,15 @@ paths:
                       details: []
         '429':
           description: File upload rate limit exceeded.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/tasks/{task_id}/disputes/{dispute_id}/evidence/{evidence_id}/:
     get:
       operationId: task_dispute_evidence_download
@@ -5033,24 +6864,41 @@ paths:
       - cookieAuth: []
       responses:
         '200':
-          description: Private evidence file
+          description: 'Example response: HTTP 200 with Content-Type: application/pdf
+            and the original file bytes.'
           content:
             application/pdf:
               schema:
                 type: string
                 format: binary
+              examples:
+                SampleFile:
+                  summary: Sample file
+                  externalValue: data:application/pdf;base64,JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9Db3VudCAxIC9LaWRzIFszIDAgUl0gPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAxMCAxMF0gL1Jlc291cmNlcyA8PCA+PiA+PgplbmRvYmoKeHJlZgowIDQKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDQgL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjIwMQolJUVPRgo=
             image/jpeg:
               schema:
                 type: string
                 format: binary
+              examples:
+                SampleFile:
+                  summary: Sample file
+                  externalValue: data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AL+AD//Z
             image/png:
               schema:
                 type: string
                 format: binary
+              examples:
+                SampleFile:
+                  summary: Sample file
+                  externalValue: data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mP4//8/AAX+Av4zEpUUAAAAAElFTkSuQmCC
             image/webp:
               schema:
                 type: string
                 format: binary
+              examples:
+                SampleFile:
+                  summary: Sample file
+                  externalValue: data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAUAmJaQAA3AA/vz0AAA=
         '404':
           description: Evidence not found.
           content:
@@ -5090,8 +6938,19 @@ paths:
                       code: not_found
                       message: The requested resource was not found.
                       details: []
-      description: 'Request example: authenticated GET with the resource UUIDs. Response
-        is a private file''s binary bytes, not JSON or a public storage URL.'
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: |-
+        Request example: authenticated GET with the resource UUIDs. Response is a private file's binary bytes, not JSON or a public storage URL.
+
+        No request body.
   /api/tasks/{task_id}/expense-claims/:
     get:
       operationId: tasks_expense_claims_list
@@ -5164,6 +7023,15 @@ paths:
                         size_bytes: 2048
                         url: https://example.com/api/tasks/00000000-0000-4000-8000-000000000001/expense-claims/00000000-0000-4000-8000-000000000012/receipts/00000000-0000-4000-8000-000000000013/
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
     post:
       operationId: tasks_expense_claims_create
       description: |-
@@ -5222,6 +7090,15 @@ paths:
                       size_bytes: 2048
                       url: https://example.com/api/tasks/00000000-0000-4000-8000-000000000001/expense-claims/00000000-0000-4000-8000-000000000012/receipts/00000000-0000-4000-8000-000000000013/
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/tasks/{task_id}/expense-claims/{claim_id}/approve/:
     post:
       operationId: tasks_expense_claims_approve_create
@@ -5281,33 +7158,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                - error
-                properties:
-                  error:
-                    type: object
-                    required:
-                    - code
-                    - message
-                    - details
-                    properties:
-                      code:
-                        type: string
-                      message:
-                        type: string
-                      details:
-                        type: array
-                        items:
-                          type: object
-                          required:
-                          - field
-                          - message
-                          properties:
-                            field:
-                              type: string
-                            message:
-                              type: string
+                $ref: '#/components/schemas/ApiErrorEnvelope'
               examples:
                 Example:
                   value:
@@ -5389,22 +7240,46 @@ paths:
       - cookieAuth: []
       responses:
         '200':
-          description: Private receipt image
+          description: 'Example response: HTTP 200 with Content-Type: image/jpeg and
+            the original file bytes.'
           content:
             image/jpeg:
               schema:
                 type: string
                 format: binary
+              examples:
+                SampleFile:
+                  summary: Sample file
+                  externalValue: data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AL+AD//Z
             image/png:
               schema:
                 type: string
                 format: binary
+              examples:
+                SampleFile:
+                  summary: Sample file
+                  externalValue: data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mP4//8/AAX+Av4zEpUUAAAAAElFTkSuQmCC
             image/webp:
               schema:
                 type: string
                 format: binary
-      description: 'Request example: authenticated GET with the resource UUIDs. Response
-        is a private file''s binary bytes, not JSON or a public storage URL.'
+              examples:
+                SampleFile:
+                  summary: Sample file
+                  externalValue: data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAUAmJaQAA3AA/vz0AAA=
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: |-
+        Request example: authenticated GET with the resource UUIDs. Response is a private file's binary bytes, not JSON or a public storage URL.
+
+        No request body.
   /api/tasks/{task_id}/expense-claims/{claim_id}/reject/:
     post:
       operationId: tasks_expense_claims_reject_create
@@ -5469,12 +7344,22 @@ paths:
                       size_bytes: 2048
                       url: https://example.com/api/tasks/00000000-0000-4000-8000-000000000001/expense-claims/00000000-0000-4000-8000-000000000012/receipts/00000000-0000-4000-8000-000000000013/
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/tasks/{task_id}/publish/:
     post:
       operationId: task_publish
-      description: Publishes a valid task draft owned by the authenticated employer.
-        The task transitions from DRAFT to OPEN. The server sets published_at and
-        records the status history.
+      description: |-
+        Publishes a valid task draft owned by the authenticated employer. The task transitions from DRAFT to OPEN. The server sets published_at and records the status history.
+
+        No request body.
       summary: Publish a task draft
       parameters:
       - in: path
@@ -5493,16 +7378,61 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TaskRead'
+                $ref: '#/components/schemas/TaskPublishResponse'
+              example:
+                task_id: 00000000-0000-4000-8000-000000000001
+                category_id: 00000000-0000-4000-8000-000000000040
+                category_name: Delivery
+                title: Deliver a parcel
+                description: Collect the parcel and deliver it to the recipient.
+                estimated_duration_minutes: 60
+                wage_budget_amount: 1000000
+                currency_code: IRR
+                item_cost_cap_amount: 0
+                receipt_required: false
+                execution_window_start_at: '2026-12-12T09:00:00Z'
+                execution_window_end_at: '2026-12-12T10:00:00Z'
+                deadline_at: '2026-12-12T10:00:00Z'
+                proposal_deadline_at: '2026-12-11T18:00:00Z'
+                delivery_criteria: Obtain the recipient's signature.
+                created_at: '2026-12-10T12:00:00Z'
+                status: OPEN
+                employer_user_id: 00000000-0000-4000-8000-000000000004
+                urgency: NORMAL
+                published_at: '2026-12-10T12:00:00Z'
+                saved_locations: []
+                updated_at: '2026-12-10T12:00:00Z'
+                required_skills: []
+                ai_consistency:
+                  status: unavailable
+                  ai_available: false
+                  needs_review: false
+                  is_advisory: true
+                  message: بررسی هوشمند در حال حاضر در دسترس نیست. می‌توانید ثبت کار
+                    را ادامه دهید.
+                  title_description_consistent: null
+                  duration_is_reasonable: null
+                  suggested_duration_minutes: null
+                  reason: null
           description: ''
         '429':
           description: Task publication rate limit exceeded.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/tasks/{task_id}/rating-eligibility/:
     get:
       operationId: task_rating_eligibility
-      description: Returns the eligible reviewer role, the other task party, and any
-        existing rating. A rating can be submitted only after the task is COMPLETED.
-        The reviewer and reviewee are derived by the server.
+      description: |-
+        Returns the eligible reviewer role, the other task party, and any existing rating. A rating can be submitted only after the task is COMPLETED. The reviewer and reviewee are derived by the server.
+
+        No request body.
       summary: Check whether the current task party can submit a rating
       parameters:
       - in: path
@@ -5522,6 +7452,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RatingEligibility'
+              example:
+                task_id: 00000000-0000-4000-8000-000000000001
+                task_status: IN_PROGRESS
+                can_rate: false
+                reason: TASK_NOT_COMPLETED
+                reviewer_role: EMPLOYER
+                target_user:
+                  user_id: 00000000-0000-4000-8000-000000000005
+                  full_name: Sara Ahmadi
+                  avatar_type: null
+                  avatar_id: null
+                  avatar_url: null
+                existing_rating: null
           description: ''
         '401':
           description: Authentication required.
@@ -5530,6 +7473,15 @@ paths:
             rating.
         '404':
           description: Task not found.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/tasks/{task_id}/ratings/:
     post:
       operationId: task_rating_create
@@ -5568,9 +7520,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RatingRead'
+              example:
+                rating_id: 00000000-0000-4000-8000-000000000051
+                task_id: 00000000-0000-4000-8000-000000000001
+                task_title: Deliver a parcel
+                reviewer_role: EMPLOYER
+                score: 5
+                comment: Delivered on time.
+                reviewer:
+                  user_id: 00000000-0000-4000-8000-000000000004
+                  full_name: Ali Karimi
+                  avatar_type: null
+                  avatar_id: null
+                  avatar_url: null
+                reviewee:
+                  user_id: 00000000-0000-4000-8000-000000000005
+                  full_name: Sara Ahmadi
+                  avatar_type: null
+                  avatar_id: null
+                  avatar_url: null
+                created_at: '2026-12-10T12:00:00Z'
           description: ''
         '400':
           description: Invalid score, comment or unexpected field.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '401':
           description: Authentication required.
         '403':
@@ -5618,33 +7597,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                - error
-                properties:
-                  error:
-                    type: object
-                    required:
-                    - code
-                    - message
-                    - details
-                    properties:
-                      code:
-                        type: string
-                      message:
-                        type: string
-                      details:
-                        type: array
-                        items:
-                          type: object
-                          required:
-                          - field
-                          - message
-                          properties:
-                            field:
-                              type: string
-                            message:
-                              type: string
+                $ref: '#/components/schemas/ApiErrorEnvelope'
               examples:
                 Example:
                   value:
@@ -5839,7 +7792,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TaskConsistencyOutcome'
+              example:
+                status: unavailable
+                ai_available: false
+                needs_review: false
+                is_advisory: true
+                message: بررسی هوشمند در حال حاضر در دسترس نیست. می‌توانید ثبت کار
+                  را ادامه دهید.
+                title_description_consistent: null
+                duration_is_reasonable: null
+                suggested_duration_minutes: null
+                reason: null
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/tasks/price-suggestion/:
     post:
       operationId: tasks_price_suggestion
@@ -5871,13 +7844,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PriceSuggestionResponse'
+              example:
+                status: disabled
+                data_source: null
+                sample_count: 0
+                historical_sample_count: 0
+                ai_min_amount: null
+                ai_max_amount: null
+                baseline_min_amount: null
+                baseline_max_amount: null
+                difficulty_level: null
+                ai_available: false
+                estimation_method: null
+                model_version: null
+                dataset_version: null
+                reason: پیشنهاد قیمت غیرفعال است؛ دستمزد را دستی تعیین کنید.
+                currency_code: IRR
+                is_advisory: true
+                price_estimate_id: null
+                persistence_status: not_applicable
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/users/{user_id}/reviews/:
     get:
       operationId: user_reviews_list
-      description: Returns public reviews for an active, phone-verified user, newest
-        first. Hidden reviews are excluded from both the list and the average/count
-        summary. The reviewer role can be used as an optional filter.
+      description: |-
+        Returns public reviews for an active, phone-verified user, newest first. Hidden reviews are excluded from both the list and the average/count summary. The reviewer role can be used as an optional filter.
+
+        No request body.
       summary: List visible reviews received by a user
       parameters:
       - in: query
@@ -5909,9 +7911,25 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RatingListResponse'
+              example:
+                count: 0
+                previous: null
+                next: null
+                results: []
+                average_rating: 0.0
+                rating_count: 0
           description: ''
         '404':
           description: User not found or not publicly available.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/wallet/deposit/:
     post:
       operationId: wallet_deposit_create
@@ -5950,15 +7968,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WalletDepositResponse'
+              example:
+                deposit_id: 00000000-0000-4000-8000-000000000053
+                status: PENDING
+                amount: 2000000
+                currency_code: IRR
+                payment_url: https://example.com/pay/example
+                expires_at: '2026-12-10T12:15:00Z'
           description: ''
         '200':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/WalletDepositResponse'
+              example:
+                deposit_id: 00000000-0000-4000-8000-000000000053
+                status: PENDING
+                amount: 2000000
+                currency_code: IRR
+                payment_url: https://example.com/pay/example
+                expires_at: '2026-12-10T12:15:00Z'
           description: ''
         '400':
           description: Invalid amount or Idempotency-Key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
         '401':
           description: Authentication required.
         '409':
@@ -5970,13 +8009,10 @@ paths:
   /api/wallet/summary/:
     get:
       operationId: wallet_summary
-      description: Free wallet deposits are credited in full after confirmation. At
-        bid acceptance, escrow holds gross agreed labor, purchase cap and 10% employer
-        labor commission for new reservations. The wallet summary separates remaining
-        labor, unreimbursed purchases and held employer fee. Use available_balance
-        for spendable funds and reserved_task_budget for the remaining task budget.
-        Display fields are not additional credit. Historical reservations keep their
-        original fee snapshots. All amounts are IRR.
+      description: |-
+        Free wallet deposits are credited in full after confirmation. At bid acceptance, escrow holds gross agreed labor, purchase cap and 10% employer labor commission for new reservations. The wallet summary separates remaining labor, unreimbursed purchases and held employer fee. Use available_balance for spendable funds and reserved_task_budget for the remaining task budget. Display fields are not additional credit. Historical reservations keep their original fee snapshots. All amounts are IRR.
+
+        No request body.
       summary: Get current user's wallet summary
       tags:
       - Wallet
@@ -5989,9 +8025,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WalletSummary'
+              example:
+                wallet_id: 00000000-0000-4000-8000-000000000042
+                currency_code: IRR
+                total_balance: 2000000
+                available_balance: 2000000
+                reserved_balance: 0
+                reserved_labor_amount: 0
+                reserved_disputed_amount: 0
+                reserved_expense_amount: 0
+                reserved_employer_fee_amount: 0
+                reserved_task_budget: 0
+                reserved_unclassified_amount: 0
+                balance_excluding_reserved_employer_fee: 2000000
+                updated_at: '2026-12-10T12:00:00Z'
           description: ''
         '401':
           description: Authentication required.
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
   /api/wallet/transactions/:
     get:
       operationId: wallet_transactions_list
@@ -6019,7 +8078,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedWalletTransactionList'
+              example:
+                count: 0
+                previous: null
+                next: null
+                results: []
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
   /api/wallet/transactions/{transaction_id}/:
     get:
       operationId: wallet_transactions_retrieve
@@ -6041,7 +8115,61 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WalletTransaction'
+              example:
+                transaction_id: 00000000-0000-4000-8000-000000000052
+                type: DEPOSIT
+                direction: CREDIT
+                amount: 2000000
+                currency_code: IRR
+                status: SUCCEEDED
+                title: Wallet deposit
+                description: Wallet deposit
+                task_id: null
+                created_at: '2026-12-10T12:00:00Z'
           description: ''
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
+  /api/health/:
+    get:
+      operationId: health_check
+      tags:
+      - Health
+      summary: Check API health
+      security: []
+      responses:
+        '200':
+          description: Service is running.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - status
+                properties:
+                  status:
+                    type: string
+                    enum:
+                    - ok
+              example:
+                status: ok
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorEnvelope'
+              examples:
+                BadRequest:
+                  $ref: '#/components/examples/BadRequest'
+      description: No request body.
 components:
   schemas:
     ActionEnum:
@@ -8366,18 +10494,23 @@ components:
         avatar_type:
           type: string
           readOnly: true
+          nullable: true
         avatar_id:
           type: string
           readOnly: true
+          nullable: true
         avatar_url:
           type: string
           readOnly: true
+          nullable: true
         completed_tasks_count:
-          type: string
+          type: integer
           readOnly: true
+          minimum: 0
         active_tasks_count:
-          type: string
+          type: integer
           readOnly: true
+          minimum: 0
         average_rating:
           type: number
           format: double
@@ -9096,12 +11229,15 @@ components:
         avatar_type:
           type: string
           readOnly: true
+          nullable: true
         avatar_id:
           type: string
           readOnly: true
+          nullable: true
         avatar_url:
           type: string
           readOnly: true
+          nullable: true
       required:
       - avatar_id
       - avatar_key
@@ -9210,12 +11346,15 @@ components:
         avatar_type:
           type: string
           readOnly: true
+          nullable: true
         avatar_id:
           type: string
           readOnly: true
+          nullable: true
         avatar_url:
           type: string
           readOnly: true
+          nullable: true
         bio:
           type: string
           readOnly: true
@@ -9235,11 +11374,13 @@ components:
           type: string
           readOnly: true
         completed_tasks_count:
-          type: string
+          type: integer
           readOnly: true
+          minimum: 0
         active_tasks_count:
-          type: string
+          type: integer
           readOnly: true
+          minimum: 0
         average_rating:
           type: number
           format: double
@@ -9345,12 +11486,15 @@ components:
         avatar_type:
           type: string
           readOnly: true
+          nullable: true
         avatar_id:
           type: string
           readOnly: true
+          nullable: true
         avatar_url:
           type: string
           readOnly: true
+          nullable: true
       required:
       - avatar_id
       - avatar_type
@@ -9480,12 +11624,15 @@ components:
         avatar_type:
           type: string
           readOnly: true
+          nullable: true
         avatar_id:
           type: string
           readOnly: true
+          nullable: true
         avatar_url:
           type: string
           readOnly: true
+          nullable: true
       required:
       - avatar_id
       - avatar_type
@@ -10283,6 +12430,113 @@ components:
       - employer_user_id
       - locations
       - task_id
+    TaskPublishResponse:
+      type: object
+      description: Published task with advisory AI consistency analysis.
+      properties:
+        task_id:
+          type: string
+          format: uuid
+          readOnly: true
+        employer_user_id:
+          type: string
+          format: uuid
+          readOnly: true
+        category_id:
+          type: string
+          format: uuid
+          readOnly: true
+        category_name:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          maxLength: 180
+        description:
+          type: string
+        urgency:
+          $ref: '#/components/schemas/UrgencyEnum'
+        status:
+          $ref: '#/components/schemas/Status7deEnum'
+        estimated_duration_minutes:
+          type: integer
+          maximum: 32767
+          minimum: -32768
+        wage_budget_amount:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        currency_code:
+          type: string
+          maxLength: 3
+        item_cost_cap_amount:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+        receipt_required:
+          type: boolean
+        execution_window_start_at:
+          type: string
+          format: date-time
+        execution_window_end_at:
+          type: string
+          format: date-time
+        deadline_at:
+          type: string
+          format: date-time
+          nullable: true
+        proposal_deadline_at:
+          type: string
+          format: date-time
+        delivery_criteria:
+          type: string
+        required_skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskRequiredSkillRead'
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        saved_locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/SavedTaskLocation'
+          readOnly: true
+        ai_consistency:
+          allOf:
+          - $ref: '#/components/schemas/TaskConsistencyOutcome'
+          readOnly: true
+      required:
+      - ai_consistency
+      - category_id
+      - category_name
+      - created_at
+      - delivery_criteria
+      - description
+      - employer_user_id
+      - estimated_duration_minutes
+      - execution_window_end_at
+      - execution_window_start_at
+      - proposal_deadline_at
+      - required_skills
+      - saved_locations
+      - task_id
+      - title
+      - updated_at
+      - wage_budget_amount
     TaskRead:
       type: object
       description: Representation returned when an employer lists their own tasks.
@@ -11192,6 +13446,34 @@ components:
       - rejection_reason
       - reviewed_at
       - verification_status
+    ApiErrorEnvelope:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          - details
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                type: object
+                required:
+                - field
+                - message
+                properties:
+                  field:
+                    type: string
+                  message:
+                    type: string
   securitySchemes:
     cookieAuth:
       type: apiKey
@@ -11201,3 +13483,11 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+  examples:
+    BadRequest:
+      summary: Invalid request
+      value:
+        error:
+          code: validation_error
+          message: The submitted request is invalid.
+          details: []

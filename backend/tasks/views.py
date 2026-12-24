@@ -182,7 +182,7 @@ class TaskListCreateView(WriteScopedThrottleMixin, ListCreateAPIView):
         ),
         request=None,
         responses={
-            200: TaskReadSerializer,
+            200: TaskPublishResponseSerializer,
             429: OpenApiResponse(description="Task publication rate limit exceeded."),
         },
     ),

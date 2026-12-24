@@ -1,5 +1,5 @@
 
-"""Central DRF exception handling and minimal, non-sensitive diagnostics."""
+"""Central DRF exception handling and server-side diagnostics."""
 
 import logging
 import traceback
@@ -25,19 +25,16 @@ def _safe_route(context):
 
 
 def log_unhandled_api_exception(exc, context):
-    frames = traceback.extract_tb(exc.__traceback__)
-    origin = (
-        f"{frames[-1].name}:{frames[-1].lineno}"
-        if frames
-        else "unknown"
-    )
-
-    # Never log exception messages, SQL, tokens or request bodies.
+    # Record the call path without formatting exception text, source or locals.
+    frames = [
+        f"{frame.f_globals.get('__name__', 'unknown')}.{frame.f_code.co_name}:{lineno}"
+        for frame, lineno in traceback.walk_tb(exc.__traceback__)
+    ]
     logger.error(
-        "Unhandled API exception type=%s route=%s origin=%s",
+        "API exception type=%s route=%s stack=%s",
         type(exc).__name__,
         _safe_route(context),
-        origin,
+        " -> ".join(frames) or "unknown",
     )
 
 
@@ -62,6 +59,9 @@ def custom_exception_handler(exc, context):
             response.data,
             exception=exc,
         )
+        if response.status_code >= 500:
+            log_unhandled_api_exception(exc, context)
+            response._api_exception_logged = True
         return response
 
     # Unexpected exception: capture safely, log without payloads, and return a generic response.

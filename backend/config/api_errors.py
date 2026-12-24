@@ -53,6 +53,18 @@ def _safe_code(value, fallback):
     return fallback
 
 
+def _field_message(field, value):
+    if _PRIVATE_FIELD_RE.search(field):
+        # Only literal, public validation instructions may describe sensitive fields.
+        if isinstance(value, str) and value in {
+            "This field is required.", "This field may not be blank.",
+            "This field may not be null.", "Passwords do not match.",
+        }:
+            return str(value)
+        return "Invalid value."
+    return _safe_message(value)
+
+
 def _flatten_validation(value, field="", limit=30):
     """Extract only public, bounded field validation messages."""
     output = []
@@ -81,11 +93,9 @@ def _flatten_validation(value, field="", limit=30):
             if not current:
                 current = "non_field_errors"
 
-            private = _PRIVATE_FIELD_RE.search(current)
-
             output.append({
                 "field": current,
-                "message": "Invalid value." if private else _safe_message(item),
+                "message": _field_message(current, item),
             })
 
     visit(value, field)
@@ -182,11 +192,7 @@ def error_payload(status_code, source=None, exception=None):
                     if re.fullmatch(r"[a-zA-Z0-9_.\-]{1,100}", field):
                         details.append({
                             "field": field,
-                            "message": (
-                                "Invalid value."
-                                if _PRIVATE_FIELD_RE.search(field)
-                                else _safe_message(item.get("message"))
-                            ),
+                            "message": _field_message(field, item.get("message")),
                         })
 
         return {
@@ -209,11 +215,14 @@ def error_payload(status_code, source=None, exception=None):
 
         reserved = {"code", "detail", "reason", "message", "error"}
 
-        details = _flatten_validation({
+        field_errors = {
             k: v
             for k, v in source.items()
             if k not in reserved
-        })
+        }
+        if isinstance(source.get("detail"), (list, tuple, dict)):
+            field_errors["non_field_errors"] = [source["detail"], field_errors.get("non_field_errors", [])]
+        details = _flatten_validation(field_errors)
 
     elif isinstance(source, (list, tuple)):
         details = _flatten_validation(source)

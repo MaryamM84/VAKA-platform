@@ -33,7 +33,7 @@ class RegisterSerializer(serializers.Serializer):
         validators=[
         UniqueValidator(
             queryset=User.objects.all(),
-            message="This phone number is already registered.",
+            message="Registration could not be completed with the supplied information.",
         )
     ],
     )

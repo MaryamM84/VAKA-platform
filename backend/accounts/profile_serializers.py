@@ -149,7 +149,7 @@ class MyProfileSerializer(serializers.Serializer):
 
         if queryset.exists():
             raise serializers.ValidationError(
-                "This email address is already in use."
+                "This email address cannot be used."
             )
 
         return value

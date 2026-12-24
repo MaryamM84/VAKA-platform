@@ -60,7 +60,7 @@ def save_worker_verification_identity(*, user, data):
                 obj.save(update_fields=[*values.keys(), "updated_at"])
     except IntegrityError:
         if WorkerVerificationIdentity.objects.filter(national_code_hash=digest).exclude(executor_profile=profile).exists():
-            raise ValidationError({"national_code": ["This national code is already registered."]})
+            raise ValidationError({"national_code": ["Invalid value."]})
         raise
     return obj
 

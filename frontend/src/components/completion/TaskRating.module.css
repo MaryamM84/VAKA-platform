@@ -68,3 +68,13 @@
 .stars strong {
   margin-inline-start: 8px;
 }
+.dialog { width: min(460px, calc(100vw - 28px)); margin: auto; border: 0; border-radius: 22px; background: transparent; padding: 0; }
+.dialog::backdrop { background: #193b3580; }
+.dialog .card { padding: 22px; background: radial-gradient(ellipse at 100% 0, #e4f4ed, transparent 55%), white; }
+.header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--vaka-border); }
+.header h2 { font-size: 1.05rem; font-weight: 800; }
+.header button { margin: 0; padding: 2px 8px; }
+.dialog .stars { justify-content: center; margin: 12px 0; }
+.dialog button[type="submit"] { width: 100%; }
+.success { text-align: center; }
+.successIcon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; margin: 0 auto 12px; background: #d3eee3; color: #17614f; font-size: 1.5rem; }

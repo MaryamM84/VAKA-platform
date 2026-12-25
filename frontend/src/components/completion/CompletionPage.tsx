@@ -18,7 +18,6 @@ const employerSteps = ["بررسی نتیجه کار", "آزادسازی‌ها�
 export default function CompletionPage({ taskId, mode }: Props) {
   const employer = mode === "employer";
   const encoded = encodeURIComponent(taskId);
-  const back = employer ? `/employer/tasks/${encoded}/tracking` : `/user/tasks/${encoded}`;
   const [finance, setFinance] = useState<CompletionFinance | null>(null);
   const [delivery, setDelivery] = useState<Delivery | null>(null);
   const [dispute, setDispute] = useState<Dispute | null>(null);
@@ -74,6 +73,8 @@ export default function CompletionPage({ taskId, mode }: Props) {
   }, [employer, mode, revision, taskId]);
 
   const state = finance?.task_status;
+  const back = employer ? `/employer/tasks/${encoded}/tracking`
+    : state === "IN_PROGRESS" || state === "ASSIGNED" ? `/user/tasks/${encoded}` : "/user/tasks";
   const canSubmit = !employer && state === "IN_PROGRESS" && !delivery;
   const canReview = employer && (state === "SUBMITTED" || state === "APPROVED") && !!delivery;
   const pending = finance?.pending ?? 0;
@@ -145,7 +146,7 @@ export default function CompletionPage({ taskId, mode }: Props) {
         <Finance finance={finance} employer={employer}/>
       </aside>
       <main className={styles.stack}>
-        {state === "COMPLETED" && <TaskRating key={taskId} taskId={taskId} />}
+        {state === "COMPLETED" && <TaskRating key={taskId} taskId={taskId} onRated={reload} />}
         <nav className={styles.tabs} aria-label="مراحل پایان کار">{(employer ? employerSteps : workerSteps).map((label, index) => <button key={label} type="button" aria-current={index === step ? "step" : undefined} onClick={() => setStep(index)}><WorkflowIcon name={index === 0 ? employer ? "check" : "report" : index === 1 ? "receipt" : "wallet"}/>{number(index + 1)}. {label}</button>)}</nav>
         {loadError && <div className={styles.danger} role="alert">{loadError} <button type="button" className="vaka-secondary-button" onClick={reload}>به‌روزرسانی</button></div>}
         {error && <p className={styles.danger} role="alert">{error}</p>}

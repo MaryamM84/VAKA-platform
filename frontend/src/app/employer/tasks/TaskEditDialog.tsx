@@ -1,5 +1,6 @@
 "use client";
 
+import TaskConsistency from "@/components/task-creation/TaskConsistency";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getTaskCategories, type TaskCategory } from "@/lib/task-api";
 import type { EmployerTaskApi, EmployerTaskUpdate } from "@/lib/employer-api";
@@ -268,6 +269,8 @@ export default function TaskEditDialog({ task, busy, error, onClose, onSave }: P
                 busy={busy}
               />
             </div>
+            <TaskConsistency key={JSON.stringify([values.title, values.description, values.estimated_duration_minutes])}
+              title={values.title} description={values.description} duration={values.estimated_duration_minutes} disabled={busy}/>
             <p className={styles.hint}>مهارت‌های قبلی بدون تغییر باقی می‌مانند.</p>
           </fieldset>
         </div>

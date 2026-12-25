@@ -2,6 +2,7 @@
 
 import { Suspense, use, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import ProfileSidebar from "@/components/layout/profile/ProfileSidebar";
 import { addPrivateDetails, getAssignedTask, getPrivateDetails, reportProgress, startTask, type AssignedTask } from "@/lib/assigned-tasks";
 import TaskLocations from "../TaskMap";
@@ -22,6 +23,7 @@ function TaskRoute({ params }: { params: Promise<{ taskId: string }> }) {
 }
 
 function TaskDetails({ taskId }: { taskId: string }) {
+  const router = useRouter();
   const [task, setTask] = useState<AssignedTask | null>(null);
   const [timerMeasuredAt, setTimerMeasuredAt] = useState(0);
   const [error, setError] = useState("");
@@ -39,6 +41,10 @@ function TaskDetails({ taskId }: { taskId: string }) {
       try {
         let result = await getAssignedTask(taskId);
         const measuredAt = Date.now();
+        if (["SUBMITTED", "APPROVED", "DISPUTED", "COMPLETED"].includes(result.status)) {
+          if (!cancelled) router.replace(`/user/tasks/${encodeURIComponent(taskId)}/completion${result.status === "COMPLETED" ? "#task-rating" : ""}`);
+          return;
+        }
         if (result.status !== "ASSIGNED" && result.status !== "IN_PROGRESS") throw new Error("این کار در مرحله قابل نمایش این صفحه نیست.");
         if (result.can_view_private_details && result.status === "IN_PROGRESS") {
           try { result = addPrivateDetails(result, await getPrivateDetails(taskId)); }
@@ -48,7 +54,7 @@ function TaskDetails({ taskId }: { taskId: string }) {
       } catch (reason) { if (!cancelled) setError(reason instanceof Error ? reason.message : "دریافت کار ناموفق بود."); }
     })();
     return () => { cancelled = true; };
-  }, [taskId]);
+  }, [router, taskId]);
 
   async function submit() {
     if (!task || !modal || submitting.current) return;

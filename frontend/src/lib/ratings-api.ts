@@ -21,9 +21,10 @@ export type Eligibility = {
 
 const taskPath = (id: string) => "/api/tasks/" + encodeURIComponent(id);
 
-export function getReviews(userId: string, page: number) {
-  return apiRequest<{ next: string | null; results: Review[] }>(
+export function getReviews(userId: string, page: number, signal?: AbortSignal) {
+  return apiRequest<{ next: string | null; results: Review[]; average_rating: number; rating_count: number }>(
     `/api/users/${encodeURIComponent(userId)}/reviews/?page=${page}&page_size=25`,
+    { signal },
   );
 }
 

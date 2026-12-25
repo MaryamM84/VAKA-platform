@@ -38,12 +38,20 @@ export default function DeadlineTimer({ taskId, deadline, remainingSeconds, serv
     const first = window.setTimeout(update, 0);
     const interval = window.setInterval(update, 1000);
     const poll = window.setInterval(() => void refreshDeadline(), 30000);
+    function onVisibilityChange() {
+      if (document.visibilityState === "visible") {
+        update();
+        void refreshDeadline();
+      }
+    }
+    document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       controller.abort();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.clearTimeout(first);
       window.clearInterval(interval);
       window.clearInterval(poll);
     };
   }, [taskId, deadline, remainingSeconds, serverTime, measuredAt]);
-  return <div className={styles.timer}><span className={styles.timerIcon}><TaskIcon name="timer"/></span><div className={styles.timerText}><small>زمان‌سنج مهلت تحویل کار</small><div className={styles.timerValue}><strong dir="ltr" role="timer" aria-label="زمان باقی‌مانده">{value ?? "—"}</strong><small>{value === "۰۰:۰۰:۰۰" ? "مهلت تحویل پایان یافته است" : "فرصت باقی‌مانده تا تحویل نهایی"}</small></div></div></div>;
+  return <div className={styles.timer}><span className={styles.timerIcon}><TaskIcon name="timer"/></span><div className={styles.timerText}><small>زمان‌سنج مهلت تحویل کار</small><div className={styles.timerValue}><strong dir="ltr" role="timer" aria-label="زمان باقی‌مانده">{value ?? "—"}</strong><small>{value === null ? "زمان باقی‌مانده در دسترس نیست" : value === "۰۰:۰۰:۰۰" ? "مهلت تحویل پایان یافته است" : "فرصت باقی‌مانده تا تحویل نهایی"}</small></div></div></div>;
 }

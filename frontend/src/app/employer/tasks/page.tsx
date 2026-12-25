@@ -1,6 +1,7 @@
 
 "use client";
 
+import TaskConsistency from "@/components/task-creation/TaskConsistency";
 import { useMemo, useState, useEffect } from "react";
 import Link from "next/link";
 import DashboardLayout from "@/components/layout/dashboard/DashboardLayout";
@@ -465,6 +466,12 @@ export default function MyTasksPage() {
                       )}
                     </div>
 
+                    {task.raw.status === "DRAFT" && <details>
+                      <summary className={styles.receivedBidsButton}>بررسی هوشمند پیش‌نویس</summary>
+                      <TaskConsistency title={task.raw.title} description={task.raw.description} duration={task.raw.estimated_duration_minutes}
+                        disabled={publishingTaskId === task.id} onContinue={() => void handlePublishTask(task)}/>
+                    </details>}
+                    {task.raw.status === "COMPLETED" && <Link className={styles.receivedBidsButton} href={`/employer/tasks/${encodeURIComponent(task.id)}/review#task-rating`}>ثبت امتیاز و نظر</Link>}
                     {task.raw.status === "DRAFT" && (
                       <button
                         type="button"

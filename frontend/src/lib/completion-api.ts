@@ -40,6 +40,7 @@ export interface CompletionFinance {
 
 export interface Dispute {
   dispute_id: string;
+  task_status?: string;
   task_title: string;
   employer_name: string;
   executor_name: string | null;

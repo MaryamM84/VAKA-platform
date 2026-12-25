@@ -1,4 +1,5 @@
 "use client";
+import { EmployerRating } from "@/components/completion/Reviews";
 import { rateLimitMessage } from "@/lib/request-errors";
 
 import React, { useEffect, useState } from "react";
@@ -19,6 +20,9 @@ type DiscoveryLocation = {
 };
 
 type DiscoveryTask = {
+  employer_user_id?: string;
+  employer_average_rating?: number | null;
+  employer_rating_count?: number | null;
   task_id: string;
   category_id: string;
   category_name: string;
@@ -40,6 +44,9 @@ type DiscoveryTask = {
 
 export type EmployerInfo = {
   name: string;
+  userId?: string;
+  averageRating?: number | null;
+  ratingCount?: number | null;
   joinedAt?: string;
   postedTasks?: number;
   completionRate?: number;
@@ -239,6 +246,9 @@ function adaptDetailTask(source: DiscoveryTask): Task {
     categoryName: source.category_name,
 
     title: source.title,
+    employerUserId: source.employer_user_id,
+    employerRating: source.employer_average_rating,
+    employerRatingCount: source.employer_rating_count,
     description: source.description,
     deliveryCriteria: source.delivery_criteria,
 
@@ -728,6 +738,9 @@ function TaskDetailView({ task, onBack, employer }: TaskDetailViewProps) {
 
               <div>
                 <strong>{employer?.name || "نام کارفرما ثبت نشده"}</strong>
+                <EmployerRating userId={employer?.userId ?? task.employerUserId}
+                  average={employer?.averageRating ?? task.employerRating}
+                  count={employer?.ratingCount ?? task.employerRatingCount}/>
 
                 <small>
                   {employer?.joinedAt

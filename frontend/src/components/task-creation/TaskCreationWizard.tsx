@@ -1,5 +1,6 @@
 "use client";
 
+import TaskConsistency from "@/components/task-creation/TaskConsistency";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Step1Details from "./steps/Step1Details";
@@ -7,7 +8,7 @@ import Step2Schedule from "./steps/Step2Schedule";
 import Step3Location from "./steps/Step3Location";
 import Step4Budget from "./steps/Step4Budget";
 import Step5Review from "./steps/Step5Review";
-import { createTask, apiRequest } from "@/lib/task-api";
+import { createTask } from "@/lib/task-api";
 import { publishEmployerTask } from "@/lib/employer-api";
 import { buildTaskCreatePayload, isValidDateTime } from "@/lib/task-payload";
 import { initialTaskFormData, type TaskFormData } from "./types";
@@ -251,19 +252,11 @@ export default function TaskCreationWizard() {
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
 
   const [pending, setPending] = useState<"draft" | "publish" | null>(null);
-  const [published, setPublished] = useState(false);
   const busy = useRef(false);
-  const draft = useRef<{ id: string; payload: string } | null>(null);
-  // کدام عملیات نهایی در حال انجام است: انتشار یا ذخیره پیش‌انتشار
-  const [submittingAction, setSubmittingAction] = useState<
-    "publish" | "draft" | null
-  >(null);
 
   // اگر کار در بک‌اند ساخته شده اما انتشار شکست خورده باشد، شناسه نگه داشته
   // می‌شود تا تلاش مجدد، کار تکراری نسازد و فقط مرحلهٔ انتشار تکرار شود.
   const [createdTaskId, setCreatedTaskId] = useState<string | null>(null);
-  const [createdStatus, setCreatedStatus] = useState("");
-  const [isCompleted, setIsCompleted] = useState(false);
 
   const [submitError, setSubmitError] = useState("");
 
@@ -353,9 +346,7 @@ export default function TaskCreationWizard() {
 
   function goToStep(index: number) {
     // اجازه رفتن به مراحل تکمیل‌نشده وجود ندارد.
-    if (busy.current || published || success !== null || index > currentStep)
-      return;
-    if (index > currentStep) return;
+    if (busy.current || success !== null || index > currentStep) return;
 
     if (createdTaskId && index !== currentStep) {
       notifyTaskAlreadyCreated();
@@ -370,13 +361,11 @@ export default function TaskCreationWizard() {
   function editStep(index: number) {
     if (
       busy.current ||
-      published ||
       success !== null ||
       index < 0 ||
       index >= currentStep
     )
       return;
-    if (index < 0 || index >= currentStep) return;
 
     if (createdTaskId) {
       notifyTaskAlreadyCreated();
@@ -395,20 +384,29 @@ export default function TaskCreationWizard() {
    *   (همان endpoint که صفحهٔ «کارهای من» برای انتشار پیش‌نویس استفاده می‌کند)
    */
   async function handleSubmitTask(action: "publish" | "draft") {
-    if (submittingAction || isCompleted) return;
+    if (busy.current || success) return;
 
-    setSubmittingAction(action);
+    busy.current = true;
+    setPending(action);
     setSubmitError("");
 
     try {
-      const payload = buildTaskCreatePayload(formData);
-      const createdTask = await createTask(payload);
+      let taskId = createdTaskId;
+      if (!taskId) {
+        const createdTask = await createTask(buildTaskCreatePayload(formData));
+        taskId = createdTask.task_id;
+        setCreatedTaskId(taskId);
+      }
+
+      if (action === "publish") await publishEmployerTask(taskId);
+      setSuccess(action);
     } catch (error) {
       setSubmitError(
-        error instanceof Error ? error.message : "انتشار تسک انجام نشد.",
+        error instanceof Error ? error.message : "ثبت کار انجام نشد.",
       );
     } finally {
-      setSubmittingAction(null);
+      setPending(null);
+      busy.current = false;
     }
   }
 
@@ -423,7 +421,6 @@ export default function TaskCreationWizard() {
               const isDisabled =
                 index > currentStep ||
                 pending !== null ||
-                published ||
                 success !== null;
 
               const iconPath = isCompleted ? "/icons/check.svg" : step.icon;
@@ -562,17 +559,22 @@ export default function TaskCreationWizard() {
                 onPublish={() => void handleSubmitTask("publish")}
                 onSaveDraft={() => void handleSubmitTask("draft")}
                 pending={pending}
-                published={published}
                 completed={success !== null}
-                isPublishing={submittingAction === "publish"}
-                isSavingDraft={submittingAction === "draft"}
                 isLocked={Boolean(createdTaskId)}
-                isCompleted={isCompleted}
                 submitError={submitError}
               />
             )}
           </div>
 
+          {currentStep < 2 && <div className="px-5 pb-5 sm:px-8">
+            {currentStep === 0 && <label className="mb-3 block text-sm">زمان تخمینی برای بررسی هوشمند (دقیقه)
+              <input className="vaka-panel ms-2 w-24 p-2" type="number" min={1} max={300} value={formData.estimatedDurationMinutes} onChange={event => handleFieldChange("estimatedDurationMinutes", event.target.value)}/>
+            </label>}
+            <TaskConsistency key={JSON.stringify([currentStep, formData.title, formData.description, formData.estimatedDurationMinutes])}
+              title={formData.title} description={formData.description} duration={formData.estimatedDurationMinutes}
+              focus={currentStep === 0 ? "details" : "schedule"}
+            />
+          </div>}
           {!isLastStep && (
             <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--vaka-border-soft)] px-5 py-5 sm:px-8">
               <button

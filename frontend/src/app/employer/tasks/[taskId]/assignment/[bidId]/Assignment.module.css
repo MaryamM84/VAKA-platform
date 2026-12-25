@@ -1,0 +1,23 @@
+.reservation { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 1.8fr); gap: 18px; align-items: start; }
+.payment { background: #144f46; color: #fff; border: 0; border-radius: 16px; }
+.payment h2 { margin-bottom: 12px; }
+.payment h2 svg { color: #f3bb84; }
+.payment > small { color: #c9e6de; }
+.total { display: block; font-size: clamp(1.25rem, 2.4vw, 1.6rem); margin-block: 4px 12px; }
+.breakdown, .taskFacts { display: grid; gap: 8px; margin: 0; }
+.breakdown { border-top: 1px solid #ffffff36; padding-block: 12px; }
+.breakdown div, .wallet { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; font-size: .79rem; }
+.breakdown dd, .taskFacts dd { margin: 0; font-weight: 750; }
+.wallet { padding: 10px; border-radius: 9px; background: #e4f2e9; color: #174e43; }
+.payment .warning { color: #ffe0bb; font-size: .8rem; }
+.payment .confirm { display: flex; width: 100%; gap: 7px; min-height: 42px; margin-top: 12px; background: #ffc184; color: #2a291f; }
+.confirm svg { width: 17px; height: 17px; }
+.back { display: block; text-align: center; margin-top: 10px; font-size: .77rem; color: #e4f2e9; }
+.details { box-shadow: none; }
+.taskFacts { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); margin-top: 14px; }
+.taskFacts div, .bidMessage { background: var(--vaka-surface-muted); padding: 9px 10px; border-radius: 9px; font-size: .78rem; }
+.taskFacts dt { color: var(--vaka-text-secondary); }
+@media (max-width: 700px) {
+  .reservation { grid-template-columns: 1fr; }
+  .payment { grid-row: 2; }
+}

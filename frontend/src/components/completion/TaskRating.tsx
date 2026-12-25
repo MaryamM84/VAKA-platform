@@ -5,14 +5,16 @@ import { ApiRequestError } from "@/lib/task-api";
 import { getEligibility, submitRating, type Eligibility } from "@/lib/ratings-api";
 import s from "./TaskRating.module.css";
 
-export default function TaskRating({ taskId }: { taskId: string }) {
+export default function TaskRating({ taskId, onRated }: { taskId: string; onRated?: () => void }) {
   const [data, setData] = useState<Eligibility>();
   const [attempt, setAttempt] = useState(0);
   const [score, setScore] = useState(0);
   const [comment, setComment] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const locked = useRef(false);
+  const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -41,6 +43,8 @@ export default function TaskRating({ taskId }: { taskId: string }) {
     try {
       const result = await submitRating(taskId, score, comment);
       setData({ ...data, can_rate: false, reason: "ALREADY_RATED", existing_rating: result });
+      setSubmitted(true);
+      onRated?.();
     } catch (e) {
       if (e instanceof ApiRequestError && e.status === 409) reload();
       else setError("ثبت امتیاز انجام نشد. دوباره تلاش کنید.");
@@ -63,18 +67,28 @@ export default function TaskRating({ taskId }: { taskId: string }) {
     );
   const previous = data.existing_rating;
   const name = data.target_user?.full_name;
-  if (previous)
+  if (previous && !submitted)
     return (
-      <section className={s.card} role="status">
+      <section id="task-rating" className={s.card} role="status">
         <strong>
           امتیاز شما به {name} ثبت شد · {previous.score.toLocaleString("fa-IR")} از ۵
         </strong>
         {previous.comment && <p dir="auto">{previous.comment}</p>}
       </section>
     );
-  if (!data.can_rate || !data.target_user) return null;
+  if (!data.target_user || (!data.can_rate && !submitted)) return null;
   return (
-    <form className={s.card} onSubmit={send}>
+    <section id="task-rating">
+    {submitted ? <p className={s.card} role="status">امتیاز شما به {name} ثبت شد.</p> :
+      <button type="button" className="vaka-primary-button" onClick={() => dialog.current?.showModal()}>ثبت امتیاز و نظر</button>}
+    <dialog ref={dialog} className={s.dialog} aria-labelledby="task-rating-title" onCancel={event => { if (busy) event.preventDefault(); }}>
+    {submitted ? <div className={`${s.card} ${s.success}`}>
+      <span className={s.successIcon} aria-hidden="true">✓</span>
+      <h2 id="task-rating-title">نظر شما با موفقیت ثبت شد</h2>
+      <p>امتیاز شما به {name} · {previous?.score.toLocaleString("fa-IR")} از ۵</p>
+      <button type="button" className="vaka-primary-button" onClick={() => dialog.current?.close()}>متوجه شدم</button>
+    </div> : <form className={s.card} onSubmit={send}>
+      <header className={s.header}><h2 id="task-rating-title">ثبت امتیاز و نظر</h2><button type="button" aria-label="بستن" disabled={busy} onClick={() => dialog.current?.close()}>×</button></header>
       <fieldset disabled={busy}>
         <legend>تجربهٔ همکاری با {name} چطور بود؟</legend>
         <div className={s.stars}>
@@ -109,6 +123,8 @@ export default function TaskRating({ taskId }: { taskId: string }) {
           {busy ? "در حال ثبت…" : "ثبت نهایی امتیاز"}
         </button>
       </fieldset>
-    </form>
+    </form>}
+    </dialog>
+    </section>
   );
 }

@@ -3,7 +3,7 @@
 from uuid import UUID
 import math
 
-from django.db.models import BooleanField, Exists, OuterRef, Prefetch, Q
+from django.db.models import Avg, BooleanField, Count, Exists, OuterRef, Prefetch, Q
 from django.db.models.expressions import RawSQL
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -486,6 +486,17 @@ class TaskDiscoveryQueryMixin:
             # An optional final deadline must not have passed either.
             .filter(Q(deadline_at__isnull=True) | Q(deadline_at__gt=now))
             .select_related("category")
+            .annotate(
+                employer_average_rating=Avg(
+                    "employer_user__received_ratings__score",
+                    filter=Q(employer_user__received_ratings__is_visible=True),
+                ),
+                employer_rating_count=Count(
+                    "employer_user__received_ratings__rating_id",
+                    filter=Q(employer_user__received_ratings__is_visible=True),
+                    distinct=True,
+                ),
+            )
             .prefetch_related(
                 "required_skills__skill",
                 Prefetch("locations", queryset=public_locations),

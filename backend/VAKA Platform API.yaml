@@ -10105,6 +10105,18 @@ components:
           type: string
           format: uuid
           readOnly: true
+        employer_user_id:
+          type: string
+          format: uuid
+          readOnly: true
+        employer_average_rating:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+        employer_rating_count:
+          type: integer
+          readOnly: true
         category_id:
           type: string
           format: uuid
@@ -10178,6 +10190,9 @@ components:
           format: date-time
           readOnly: true
       required:
+      - employer_user_id
+      - employer_average_rating
+      - employer_rating_count
       - category_id
       - category_name
       - created_at

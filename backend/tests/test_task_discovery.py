@@ -7,6 +7,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from accounts.models import ExecutorProfile, Role, UserRole
+from reviews.models import Rating, RatingReviewerRole
 from tasks.choices import TaskStatus
 from tasks.models import Task, TaskCategory
 from tests.test_tasks_api import APITestDataMixin
@@ -117,12 +118,15 @@ class TaskDiscoveryTests(APITestDataMixin, APITestCase):
         TaskCategory.objects.filter(pk=self.other_category.pk).update(is_active=False)
         self.assertFalse(any(r["task_id"] == str(task.pk) for r in self.results()))
 
-    def test_detail_does_not_leak_private_location_or_employer_id(self):
+    def test_detail_exposes_employer_id_and_empty_rating_summary(self):
         task = self.make_open_task()
         response = self.client.get(reverse("task-discovery-detail", kwargs={"task_id": task.pk}))
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         data = response.data
         self.assertEqual(data["task_id"], str(task.pk))
+        self.assertEqual(data["employer_user_id"], str(self.owner.pk))
+        self.assertIsNone(data["employer_average_rating"])
+        self.assertEqual(data["employer_rating_count"], 0)
         self.assertIn("locations", data)
         self.assertEqual(len(data["locations"]), 1)
         location = data["locations"][0]
@@ -133,9 +137,60 @@ class TaskDiscoveryTests(APITestDataMixin, APITestCase):
         self.assertEqual(location["stop_order"], 1)
         for private in (
             "exact_point", "approximate_point", "location_notes",
-            "exact_address_ciphertext", "employer_user_id", "latitude", "longitude",
+            "exact_address_ciphertext", "latitude", "longitude",
         ):
             self.assertNotIn(private, str(data))
+
+    def test_discovery_list_and_detail_include_visible_employer_rating_aggregates(self):
+        first = self.make_open_task(title="First rated task")
+        second = self.make_open_task(title="Second rated task")
+        hidden = self.make_open_task(title="Task with hidden rating")
+
+        executor = self.make_user("09128880004")
+        UserRole.objects.create(user=executor, role=self.executor_role)
+
+        Rating.objects.create(
+            task=first,
+            reviewer=executor,
+            reviewee=self.owner,
+            reviewer_role=RatingReviewerRole.EXECUTOR,
+            score=5,
+        )
+        Rating.objects.create(
+            task=second,
+            reviewer=executor,
+            reviewee=self.owner,
+            reviewer_role=RatingReviewerRole.EXECUTOR,
+            score=4,
+        )
+        Rating.objects.create(
+            task=hidden,
+            reviewer=executor,
+            reviewee=self.owner,
+            reviewer_role=RatingReviewerRole.EXECUTOR,
+            score=1,
+            is_visible=False,
+        )
+
+        response = self.client.get(self.list_url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        rows = {row["task_id"]: row for row in response.data["results"]}
+
+        for task in (first, second, hidden):
+            with self.subTest(task=task.pk):
+                row = rows[str(task.pk)]
+                self.assertEqual(row["employer_user_id"], str(self.owner.pk))
+                self.assertEqual(row["employer_average_rating"], 4.5)
+                self.assertEqual(row["employer_rating_count"], 2)
+                self.assertIsInstance(row["employer_average_rating"], float)
+                self.assertIsInstance(row["employer_rating_count"], int)
+
+        detail = self.client.get(
+            reverse("task-discovery-detail", kwargs={"task_id": first.pk})
+        )
+        self.assertEqual(detail.status_code, status.HTTP_200_OK, detail.data)
+        self.assertEqual(detail.data["employer_average_rating"], 4.5)
+        self.assertEqual(detail.data["employer_rating_count"], 2)
 
     def test_discovery_detail_returns_all_locations_in_stop_order(self):
         """Discovery detail returns public fields for every saved stop."""

@@ -125,7 +125,7 @@ export default function CaptchaWidget({
     return () => controller.abort();
   }, [action, revision, local]);
 
-  function refresh(message = "") {
+  const refresh = useCallback((message = "") => {
     setLoading(true);
     setError(message);
     setToken("");
@@ -133,7 +133,12 @@ export default function CaptchaWidget({
     setHelp(false);
     setPuzzle(null);
     setRevision((n) => n + 1);
-  }
+  }, []);
+
+  const useImageChallenge = useCallback(() => {
+    setLocal(true);
+    refresh();
+  }, [refresh]);
 
   function toggle(index: number) {
     setError("");
@@ -218,13 +223,17 @@ export default function CaptchaWidget({
       </div>
       {google && (
         <div className={styles.google}>
-          <GoogleCaptcha siteKey={puzzle.site_key} onChange={changeToken} />
+          <GoogleCaptcha
+            siteKey={puzzle.site_key}
+            onChange={changeToken}
+            onUnavailable={puzzle.fallback_available ? useImageChallenge : undefined}
+          />
           {puzzle.fallback_available && (
             <button
               type="button"
               className={styles.fallback}
               disabled={busy}
-              onClick={() => { setLocal(true); refresh(); }}
+              onClick={useImageChallenge}
             >
               استفاده از کپچای تصویری واکا
             </button>

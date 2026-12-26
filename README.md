@@ -6,9 +6,9 @@ micro-tasks**
 Repository:
 [MaryamM84/vaka-platform](https://github.com/MaryamM84/vaka-platform)
 
-> **Project status:** In design and development. This document describes
-> the project's intended goals and scope; it does not imply that every
-> listed feature has already been implemented.
+> **Project status:** Actively developed and deployed to a production
+> environment. The frontend, backend, and CI/CD infrastructure are
+> operational. Not all planned product features have been implemented.
 
 ## Project Overview
 
@@ -165,6 +165,16 @@ following engineering documentation:
 > Actual paths and files will be documented after the structure is
 > approved and the files are created. Listing a document here does not
 > mean it is already complete.
+
+### Deployment Documentation
+
+The production environment uses Docker Compose, Nginx, and GitHub Actions
+for application deployment.
+
+For details about the production server, infrastructure, security
+configuration, health checks, and deployment procedures, see:
+
+- [Production Deployment Guide](docs/DEPLOYMENT.md)
 
 ## Security and Privacy
 

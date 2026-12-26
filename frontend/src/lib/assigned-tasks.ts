@@ -100,7 +100,7 @@ export async function getAssignedTasks(): Promise<AssignedTask[]> {
     visited.add(path);
     const page: TaskListResponse = await apiRequest<TaskListResponse>(path);
     if (!Array.isArray(page.results)) throw new Error("پاسخ فهرست کارها معتبر نیست.");
-    tasks.push(...page.results.filter(task => task.status === "ASSIGNED" || task.status === "IN_PROGRESS").map(task => mapTask(task)));
+    tasks.push(...page.results.filter(task => ["ASSIGNED", "IN_PROGRESS", "SUBMITTED", "APPROVED", "DISPUTED", "COMPLETED"].includes(task.status)).map(task => mapTask(task)));
     if (!page.next) break;
     const next = new URL(page.next, `http://localhost${listPath}`);
     if (next.pathname !== listPath) throw new Error("مسیر صفحه بعدی کارها معتبر نیست.");

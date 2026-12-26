@@ -1,3 +1,4 @@
+import { RatingSummary } from "@/components/completion/Reviews";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { avatars } from "@/lib/profile-avatars";
@@ -38,7 +39,7 @@ export function Steps({stage, tracking = false, executionStarted = false}: {stag
 export function Card({children, className = ""}: {children: ReactNode; className?: string}) {
   return <section className={`vaka-card ${styles.card} ${className}`}>{children}</section>;
 }
-export function Worker({id, name, avatarId, avatarUrl, bio, verified, rating, completed, tracking = false}: {id: string; name: string; avatarId?: string | null; avatarUrl?: string | null; bio?: string | null; verified?: boolean; rating?: number | string | null; completed?: number | string | null; tracking?: boolean}) {
+export function Worker({id, name, avatarId, avatarUrl, bio, verified, rating, ratingCount, completed, tracking = false}: {id: string; name: string; avatarId?: string | null; avatarUrl?: string | null; bio?: string | null; verified?: boolean; rating?: number | string | null; ratingCount?: number | null; completed?: number | string | null; tracking?: boolean}) {
   const preset = avatars.find(item => item.id.replace("avatar-0", "avatar_") === avatarId);
   const src = avatarUrl || preset?.src;
   const avatar = src ? (
@@ -51,7 +52,7 @@ export function Worker({id, name, avatarId, avatarUrl, bio, verified, rating, co
     </div>
   );
   const profileLink = `/worker/${encodeURIComponent(id)}`;
-  const ratingText = rating != null ? `★ ${number(Number(rating))}` : null;
+  const ratingText = <RatingSummary average={rating} count={ratingCount}/>;
 
   if (tracking) {
     return (
@@ -62,7 +63,7 @@ export function Worker({id, name, avatarId, avatarUrl, bio, verified, rating, co
           <span className={styles.badge}>{verified ? "مجری احراز هویت شده" : "مجری"}</span>
         </div>
         <dl className={styles.workerStats}>
-          <div><dt>امتیاز مجری</dt><dd>{ratingText ?? "—"}</dd></div>
+          <div><dt>امتیاز مجری</dt><dd>{ratingText}</dd></div>
           <div><dt>کارهای انجام موفق</dt><dd>{completed != null ? `${number(Number(completed))} کار` : "—"}</dd></div>
         </dl>
         {bio && <p className={styles.muted}>{bio}</p>}
@@ -73,7 +74,7 @@ export function Worker({id, name, avatarId, avatarUrl, bio, verified, rating, co
     );
   }
 
-  return <><div className={styles.person}>{avatar}<div><h3>{name || "مجری"}</h3>{verified && <span className={styles.badge}>احراز هویت شده</span>}</div></div><p className={styles.muted}>{ratingText ?? "امتیاز ثبت نشده"}{completed != null && ` | ${number(Number(completed))} کار تکمیل شده`}</p>{bio && <p className={styles.muted}>{bio}</p>}<Link className="vaka-secondary-button" href={profileLink}>مشاهده پروفایل مجری</Link></>;
+  return <><div className={styles.person}>{avatar}<div><h3>{name || "مجری"}</h3>{verified && <span className={styles.badge}>احراز هویت شده</span>}</div></div><p className={styles.muted}>{ratingText}{completed != null && ` | ${number(Number(completed))} کار تکمیل شده`}</p>{bio && <p className={styles.muted}>{bio}</p>}<Link className="vaka-secondary-button" href={profileLink}>مشاهده پروفایل مجری</Link></>;
 }
 
 export function WorkflowIcon({name}: {name: "timer" | "check" | "play" | "report" | "wallet" | "phone" | "lock" | "receipt" | "user" | "image" | "upload" | "arrow" | "chat" | "close" | "shield" | "clip"}) {

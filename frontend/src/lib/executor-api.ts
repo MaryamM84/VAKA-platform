@@ -1,7 +1,7 @@
 import {apiRequest,readAllPages} from "./task-api";
 import type {ProgressReport} from "./employer-api";
 export interface ExecutorTaskCard {task_id:string;title:string;status:string;}
-export interface ExecutorTask extends ExecutorTaskCard {description:string;delivery_criteria:string;agreed_wage_amount:number;currency_code:string;due_at:string|null;progress_percent:number;can_start:boolean;can_report_progress:boolean;can_submit_delivery:boolean;can_view_private_details:boolean;}
+export interface ExecutorTask extends ExecutorTaskCard {description:string;delivery_criteria:string;agreed_wage_amount:number;currency_code:string;due_at:string|null;remaining_seconds?:number|null;server_time?:string|null;progress_percent:number;can_start:boolean;can_report_progress:boolean;can_submit_delivery:boolean;can_view_private_details:boolean;}
 export interface Delivery {delivery_id:string;summary:string;evidence_urls:string[];created_at:string;status:string;}
 export interface PrivateDetails {employer_name:string;employer_phone:string;locations:{task_location_id:string;city:string;region:string;latitude:number|null;longitude:number|null;location_notes:string|null;exact_address:string|null}[];}
 const path=(id:string)=>`/api/executor/tasks/${encodeURIComponent(id)}/`;

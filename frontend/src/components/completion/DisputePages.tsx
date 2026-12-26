@@ -8,6 +8,7 @@ import { WorkflowIcon, date, money, number } from "@/components/employer-workflo
 import { createDispute, disputeHref, getCompletionFinance, getDispute, getDisputeFile, getEmployerDelivery, getTaskDisputes, type CompletionFinance, type Dispute } from "@/lib/completion-api";
 import { Confirm, Evidence, Facts, Section, Upload, errorMessage } from "./CompletionParts";
 import styles from "./Completion.module.css";
+import TaskRating from "./TaskRating";
 
 const reasons = {
   INCOMPLETE: "انجام ناقص کار",
@@ -181,6 +182,7 @@ export function DisputeDetailsPage({ taskId, disputeId, submitted }: { taskId: s
             ]}/>
           </> : <p className={styles.notice}>رأی داور هنوز ثبت نشده است.</p>}
         </Section>
+        {data.task_status === "COMPLETED" && <TaskRating taskId={taskId}/>}
         <div className={styles.caseBack}><button type="button" className="vaka-secondary-button" onClick={() => {
           if (document.referrer && new URL(document.referrer).origin === window.location.origin) router.back();
           else router.push("/user/tasks");

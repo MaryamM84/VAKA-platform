@@ -2,6 +2,7 @@
 
 import { useEffect, useState, Suspense } from "react";
 import { useParams, useSearchParams } from "next/navigation";
+import { RatingSummary, ReviewList } from "@/components/completion/Reviews";
 import Link from "next/link";
 import DashboardLayout from "@/components/layout/dashboard/DashboardLayout";
 import styles from "./WorkerProfile.module.css";
@@ -110,8 +111,7 @@ function WorkerProfileContent() {
               <strong>{formatNumber(worker.active_tasks_count)}</strong><span>کار فعال</span>
             </div>
             <div className={styles.statItem}>
-              <strong className={styles.rating}>★ {worker.average_rating == null ? "—" : formatNumber(worker.average_rating)}</strong>
-              <span>{formatNumber(worker.rating_count)} امتیاز</span>
+              <RatingSummary average={worker.average_rating} count={worker.rating_count}/>
             </div>
           </div>
         </section>
@@ -127,6 +127,7 @@ function WorkerProfileContent() {
             </div>
           </section>
         </div>
+        {worker.user_id && <ReviewList key={worker.user_id} userId={worker.user_id}/>}
         <div className={styles.backLinkWrapper}>
           <Link href={backHref}>{backLabel}</Link>
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { apiRequest } from "@/lib/task-api";
+import TaskConsistency from "../TaskConsistency";
 import Link from "next/link";
 import type { TaskFormData } from "../types";
 
@@ -12,13 +12,9 @@ type Props = {
   onPublish: () => void;
   onSaveDraft: () => void;
   pending: "draft" | "publish" | null;
-  published: boolean;
-  isPublishing: boolean;
-  isSavingDraft: boolean;
   /** کار در بک‌اند ساخته شده؛ ویرایش مراحل قبل مجاز نیست */
   isLocked: boolean;
   /** عملیات نهایی تمام شده است */
-  isCompleted: boolean;
   submitError: string;
   completed: boolean;
 };
@@ -342,46 +338,15 @@ export default function Step5Review({
   onPublish,
   onSaveDraft,
   pending,
-  published,
-  isPublishing,
-  isSavingDraft,
   isLocked,
-  isCompleted,
   submitError,
   completed,
 }: Props) {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [feedback, setFeedback] = useState("");
-  const [checking, setChecking] = useState(false);
-  const [advice, setAdvice] = useState("");
-  const [checkError, setCheckError] = useState("");
-
-  async function checkConsistency() {
-    if (checking) return;
-    setChecking(true);
-    setAdvice("");
-    setCheckError("");
-    try {
-      const result = await apiRequest<{ message: string; reason: string | null }>(
-        "/api/tasks/ai-consistency/",
-        {
-          method: "POST",
-          body: JSON.stringify({
-            title: data.title,
-            description: data.description,
-            estimated_duration_minutes: Number(normalizeDigits(data.estimatedDurationMinutes)),
-          }),
-        },
-      );
-      setAdvice([result.message, result.reason].filter(Boolean).join(" "));
-    } catch (error) {
-      setCheckError(error instanceof Error ? error.message : "بررسی هوشمند انجام نشد.");
-    } finally {
-      setChecking(false);
-    }
-  }
-
-  const locked = pending !== null || published || completed;
+  const isPublishing = pending === "publish";
+  const isSavingDraft = pending === "draft";
+  const locked = pending !== null || completed;
 
   const isRoute = data.locationMode === "route";
   const needsGoods = data.goodsPurchaseRequired === "true";
@@ -655,15 +620,11 @@ export default function Step5Review({
         </div>
       </section>
 
-      <section className="rounded-xl border border-[var(--vaka-border-soft)] p-4 text-sm">
-        <button type="button" className="font-bold text-[var(--vaka-primary)] disabled:opacity-60"
-          disabled={locked || checking || isSavingDraft || isPublishing}
-          onClick={checkConsistency}>
-          {checking ? "در حال بررسی…" : "بررسی هوشمند عنوان، شرح و زمان کار (اختیاری)"}
-        </button>
-        {checkError && <p role="alert" className="mt-2 text-red-600">{checkError}</p>}
-        {advice && <p role="status" className="mt-2">{advice}</p>}
-      </section>
+      <TaskConsistency key={JSON.stringify([data.title, data.description, data.estimatedDurationMinutes])}
+        title={data.title} description={data.description} duration={data.estimatedDurationMinutes}
+        disabled={locked || isLocked} onEdit={onEditStep}
+        onContinue={() => document.getElementById("review-accept-terms")?.focus()}
+      />
 
       {/* ۵. تأیید شرایط */}
       <section className="rounded-xl border border-[var(--vaka-border-soft)] bg-[var(--vaka-primary-pale)] p-3 sm:p-4">
@@ -717,13 +678,13 @@ export default function Step5Review({
         <button
           type="button"
           onClick={onBack}
-          disabled={isLocked || isPublishing || isSavingDraft}
+          disabled={isLocked || locked}
           className="order-3 inline-flex items-center justify-center gap-2 rounded-full border border-[var(--vaka-border)] bg-[var(--vaka-surface)] px-5 py-3 text-xs font-semibold text-[var(--vaka-text)] transition hover:bg-[var(--vaka-primary-pale)] disabled:cursor-not-allowed disabled:opacity-50 sm:order-1"
         >
           بازگشت به بودجه و دستمزد
         </button>
 
-        {isCompleted ? (
+        {completed ? (
           <Link
             href="/employer/tasks"
             className="order-1 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--vaka-primary)] px-6 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[var(--vaka-primary-hover)] sm:order-3"
@@ -735,7 +696,7 @@ export default function Step5Review({
             <button
               type="button"
               onClick={onSaveDraft}
-              disabled={isSavingDraft || isPublishing}
+              disabled={locked}
               className="order-2 inline-flex items-center justify-center gap-2 rounded-full border border-[var(--vaka-border)] bg-[var(--vaka-surface)] px-5 py-3 text-xs font-semibold text-[var(--vaka-text)] transition hover:bg-[var(--vaka-primary-pale)] disabled:cursor-not-allowed disabled:opacity-50 sm:order-2"
             >
               <Icon name="file" />
@@ -754,7 +715,7 @@ export default function Step5Review({
 
                 onPublish();
               }}
-              disabled={isPublishing || isSavingDraft}
+              disabled={locked}
               className="order-1 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--vaka-primary)] px-6 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[var(--vaka-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50 sm:order-3"
             >
               {isPublishing

@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkerRating } from "@/components/completion/Reviews";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -310,6 +311,7 @@ function ReceivedProposalsContent() {
 
                       <div>
                         <h3>{proposal.executor_name || "مجری"}</h3>
+                        <WorkerRating profileId={proposal.executor_profile_id}/>
                       </div>
                     </div>
 

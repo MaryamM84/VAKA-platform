@@ -15,6 +15,7 @@ export interface MyProfile {
   bio: string | null;
   verification_status: string;
   average_rating?: number | null;
+  rating_count?: number;
   completed_tasks_count?: number | null;
   created_at: string;
   updated_at: string;
@@ -29,6 +30,7 @@ export interface ProfileAvatar {
 
 export interface PublicWorkerProfile {
   profile_id: string;
+  user_id?: string;
   full_name: string;
   avatar_key: string | null;
   avatar_type: string;
@@ -81,8 +83,8 @@ export function deleteMyAvatar(): Promise<void> {
   return apiRequest<void>("/api/profile/me/avatar/", { method: "DELETE" });
 }
 
-export function getPublicWorkerProfile(profileId: string): Promise<PublicWorkerProfile> {
-  return apiRequest<PublicWorkerProfile>(`/api/profiles/${encodeURIComponent(profileId)}/`);
+export function getPublicWorkerProfile(profileId: string, signal?: AbortSignal): Promise<PublicWorkerProfile> {
+  return apiRequest<PublicWorkerProfile>(`/api/profiles/${encodeURIComponent(profileId)}/`, { signal });
 }
 
 export function notifyProfileUpdated(profile: Partial<MyProfile>) {  if (typeof window !== "undefined") {

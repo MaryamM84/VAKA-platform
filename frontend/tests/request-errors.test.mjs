@@ -58,7 +58,7 @@ test("authentication passes the proof for protected actions only and handles exp
 });
 
 const local = {
-  provider: "vaka_image", action: "bid", challenge: "id", fallback_available: false,
+  provider: "vaka_image", action: "password", challenge: "id", fallback_available: false,
   kind: "bike", media: "data:image/jpeg;base64,YQ==",
 };
 
@@ -71,7 +71,7 @@ test("CAPTCHA sends action only and verifies sorted, unique row-major indexes", 
       : { ...local, action: JSON.parse(init.body).action });
   });
   const api = load("captcha-api", { "./auth-api": auth });
-  for (const action of ["register", "password", "otp", "resend", "bid"]) {
+  for (const action of ["register", "password", "otp", "resend"]) {
     const puzzle = await api.fetchCaptcha(action, new AbortController().signal);
     const proof = await api.verifyCaptcha(puzzle, [15, 2, 0, 2]);
     assert.equal(proof.token, "proof");
@@ -89,7 +89,7 @@ test("CAPTCHA sends action only and verifies sorted, unique row-major indexes", 
 
 test("CAPTCHA rejects malformed images and missing or expired proofs", async () => {
   const api = load("captcha-api", { "./auth-api": { postJson: async () => ({ ...local, media: "https://example.test" }) } });
-  await assert.rejects(api.fetchCaptcha("bid", new AbortController().signal), /تصویر کپچا/);
+  await assert.rejects(api.fetchCaptcha("password", new AbortController().signal), /تصویر کپچا/);
   await assert.rejects(api.verifyCaptcha(local, [0]), /تأیید کپچا/);
   for (const code of ["captcha_invalid", "captcha_expired", "captcha_required"]) {
     assert.throws(() => errors.checkCaptchaError({ error: { code } }), errors.CaptchaError);
@@ -149,10 +149,10 @@ test("explicit fallback supports all five image categories and rejects unknown d
   let result;
   const api = load("captcha-api", { "./auth-api": { postJson: async (_, body) => {
     assert.equal(body.provider, "vaka_image");
-    assert.equal(body.action, "bid");
+    assert.equal(body.action, "password");
     return result;
   } } });
-  const fetchLocal = () => api.fetchCaptcha("bid", undefined, true);
+  const fetchLocal = () => api.fetchCaptcha("password", undefined, true);
   for (const kind of ["light", "bike", "package", "laptop", "van"]) {
     for (const mime of ["jpeg", "png", "svg+xml"]) {
       result = { ...local, kind, media: "data:image/" + mime + ";base64,YQ==" };

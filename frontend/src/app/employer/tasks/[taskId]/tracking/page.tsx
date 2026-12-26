@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { taskCountdown, taskRemainingSeconds } from "@/lib/task-timer";
 import { useParams } from "next/navigation";
 import DashboardLayout from "@/components/layout/dashboard/DashboardLayout";
 import { getEmployerTasks, getTaskBids, getAssignedExecutor, getEmployerReports, type AssignedExecutor, type ProgressReport, type EmployerTaskApi, type EmployerBidListApi } from "@/lib/employer-api";
@@ -11,10 +12,6 @@ import styles from "@/components/employer-workflow/Workflow.module.css";
 
 type Snapshot = {task: EmployerTaskApi; bid: EmployerBidListApi; worker: AssignedExecutor | null; reports: ProgressReport[] | null; trackingError: string; contactError: string};
 
-function remainingTime(seconds: number) {
-  const h = Math.floor(seconds / 3600), m = Math.floor(seconds % 3600 / 60), s = seconds % 60;
-  return [h,m,s].map(v => new Intl.NumberFormat("fa-IR",{minimumIntegerDigits:2,useGrouping:false}).format(v)).join(":");
-}
 function TrackingContent() {
   const {taskId} = useParams<{taskId: string}>();
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
@@ -41,18 +38,24 @@ function TrackingContent() {
       } catch (err) { if (live) { setSnapshot(null); setError(err instanceof Error ? err.message : "دریافت تسک ممکن نشد."); } }
       finally {running = false; if (live) setLoading(false);}
     }
+    function onVisibilityChange() {
+      if (document.visibilityState === "visible") {
+        setNow(Date.now());
+        void load();
+      }
+    }
+    document.addEventListener("visibilitychange", onVisibilityChange);
     void load(true);
     const poll = window.setInterval(() => void load(), 30000);
     const tick = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => {live = false; controller.abort(); window.clearInterval(poll); window.clearInterval(tick);};
+    return () => {live = false; controller.abort(); document.removeEventListener("visibilitychange", onVisibilityChange); window.clearInterval(poll); window.clearInterval(tick);};
   }, [taskId,refresh]);
   const t = snapshot?.task, b = snapshot?.bid, w = snapshot?.worker, reports = snapshot?.reports;
   const status = w?.task_status || t?.status || "";
   const due = t?.deadline_at || t?.execution_window_end_at;
-  const serverNow = now; // employer API does not expose server time
   const phone = w?.can_view_phone ? w.phone : null;
   const progress = reports?.reduce((max, r) => Math.max(max, r.progress_percent), 0) ?? 0;
-  const remaining = due && Number.isFinite(Date.parse(due)) ? Math.max(0, Math.floor((Date.parse(due)-serverNow)/1000)) : null;
+  const remaining = taskRemainingSeconds({ deadline: due ?? null, remainingSeconds: null, serverTime: null }, now);
   const active = status === "IN_PROGRESS";
   const submitted = ["SUBMITTED","APPROVED","COMPLETED"].includes(status);
   const canOpenDelivery = submitted || status === "DISPUTED";
@@ -66,8 +69,8 @@ function TrackingContent() {
           <div className={styles.timerContent}>
             <p className={styles.timerLabel} title={due ? `مهلت تحویل: ${date(due)}` : "مهلت تحویل مشخص نشده"}>زمان‌سنج مهلت تحویل کار</p>
             <div className={styles.timerValue}>
-              <strong dir="ltr" role="timer" aria-label="زمان باقی‌مانده">{active && remaining !== null ? remainingTime(remaining) : "—"}</strong>
-              <span>{active ? remaining === 0 ? "مهلت تحویل پایان یافت" : "فرصت باقی‌مانده تا تحویل نهایی" : statusLabels[status] || status}</span>
+              <strong dir="ltr" role="timer" aria-label="زمان باقی‌مانده">{active && remaining !== null ? taskCountdown(remaining, 0) : "—"}</strong>
+              <span>{active ? remaining === null ? "مهلت تحویل مشخص نشده" : remaining < 1 ? "مهلت تحویل پایان یافت" : "فرصت باقی‌مانده تا تحویل نهایی" : statusLabels[status] || status}</span>
             </div>
           </div>
         </Card>
@@ -83,7 +86,7 @@ function TrackingContent() {
         </div>
         <aside className={styles.stack}>
           <Card className={styles.trackingWorker}>
-            <Worker tracking id={b.executor_profile_id} name={w?.full_name || b.executor_name} avatarId={w?.avatar_id} avatarUrl={w?.avatar_url} verified={b.executor_verification_status === "APPROVED"} rating={w?.average_rating} completed={w?.completed_tasks_count}/>
+            <Worker tracking id={b.executor_profile_id} name={w?.full_name || b.executor_name} avatarId={w?.avatar_id} avatarUrl={w?.avatar_url} verified={b.executor_verification_status === "APPROVED"} rating={w?.average_rating} ratingCount={w?.rating_count} completed={w?.completed_tasks_count}/>
           </Card>
           <Timeline status={status} hasReport={!!reports?.length}/>
           <Link className="vaka-secondary-button" href="/employer/tasks">بازگشت به تسک‌های من</Link>

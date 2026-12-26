@@ -4,6 +4,9 @@ export interface Task {
   categoryId?: string;
   categoryName: string;
   title: string;
+  employerUserId?: string;
+  employerRating?: number | null;
+  employerRatingCount?: number | null;
   description: string;
   deliveryCriteria: string;
 

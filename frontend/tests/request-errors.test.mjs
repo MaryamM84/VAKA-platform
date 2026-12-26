@@ -4,13 +4,13 @@ import test from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
 
-function load(name, imports = {}, fetch) {
+function load(name, imports = {}, fetch, env = {}) {
   const source = fs.readFileSync(new URL(`../src/lib/${name}.ts`, import.meta.url), "utf8");
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017 } }).outputText;
   const exports = {};
   vm.runInNewContext(code, {
     exports, fetch, Error, FormData, require: id => imports[id],
-    process: { env: { NEXT_PUBLIC_API_BASE_URL: "https://example.test" } },
+    process: { env: { NEXT_PUBLIC_API_BASE_URL: "https://example.test", ...env } },
   });
   return exports;
 }
@@ -130,6 +130,19 @@ test("Google verification exchanges the response for a server proof", async () =
   await assert.rejects(api.fetchCaptcha("password", undefined, true));
   google.site_key = "";
   await assert.rejects(api.fetchCaptcha("password"));
+});
+
+test("a configured public key overrides only the widget key, preserving the server challenge", async () => {
+  const challenge = {
+    provider: "google_recaptcha_v2", action: "otp", challenge: "session", fallback_available: true,
+  };
+  const api = load("captcha-api", {
+    "./auth-api": { postJson: async () => challenge },
+  }, undefined, { NEXT_PUBLIC_RECAPTCHA_SITE_KEY: " public-key " });
+  for (const site_key of ["other-key", "", undefined]) {
+    challenge.site_key = site_key;
+    assert.deepEqual({ ...await api.fetchCaptcha("otp") }, { ...challenge, site_key: "public-key" });
+  }
 });
 
 test("explicit fallback supports all five image categories and rejects unknown data", async () => {

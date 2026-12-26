@@ -53,7 +53,16 @@ function Details({ item, back, leave }: { item: Notice; back: () => void; leave?
   useEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
-    return () => dialog.close();
+    // A modal sits above every z-index. Put the landing cursor in the top layer last.
+    const cursor = document.querySelector<HTMLElement>("[data-vaka-cursor]");
+    if (cursor && "showPopover" in cursor) {
+      cursor.popover = "manual";
+      cursor.showPopover();
+    }
+    return () => {
+      cursor?.removeAttribute("popover");
+      dialog.close();
+    };
   }, []);
   return (
     <dialog

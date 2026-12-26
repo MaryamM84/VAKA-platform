@@ -173,7 +173,7 @@ class CaptchaVerifyView(APIView):
             "returns 503 with error.code=captcha_provider_unavailable; the "
             "frontend can request provider=vaka_image from POST /api/auth/captcha/ "
             "and verify that local challenge here. The resulting VAKA proof is "
-            "sent in X-Captcha-Token to the protected POST endpoint."
+            "sent in X-Captcha-Token to the protected authentication POST endpoint."
         ),
         request=CaptchaVerifyRequestSerializer,
         responses={

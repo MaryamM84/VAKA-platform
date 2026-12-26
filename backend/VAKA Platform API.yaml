@@ -1255,7 +1255,7 @@ paths:
         the endpoint returns 503 with error.code=captcha_provider_unavailable; the
         frontend can request provider=vaka_image from POST /api/auth/captcha/ and
         verify that local challenge here. The resulting VAKA proof is sent in X-Captcha-Token
-        to the protected POST endpoint.
+        to the protected authentication POST endpoint.
       summary: Verify Google reCAPTCHA or the local image fallback
       tags:
       - Authentication
@@ -2862,13 +2862,6 @@ paths:
       description: Allows an authenticated, approved and active executor to submit
         one bid for an open task.
       summary: Submit a bid
-      parameters:
-      - in: header
-        name: X-Captcha-Token
-        schema:
-          type: string
-        description: Single-use CAPTCHA proof for the bid action.
-        required: true
       tags:
       - Bidding
       requestBody:
@@ -2894,7 +2887,7 @@ paths:
                 $ref: '#/components/schemas/BidRead'
           description: ''
         '400':
-          description: Invalid request or CAPTCHA proof.
+          description: Invalid request.
         '429':
           description: Bid submission rate limit exceeded.
   /api/offers/bids/{bid_id}/:
@@ -6050,14 +6043,12 @@ components:
       - password
       - otp
       - resend
-      - bid
       type: string
       description: |-
         * `register` - Registration
         * `password` - Password login
         * `otp` - Request login OTP
         * `resend` - Resend OTP
-        * `bid` - Submit bid
     AdminExecutorList:
       type: object
       properties:
@@ -10190,9 +10181,6 @@ components:
           format: date-time
           readOnly: true
       required:
-      - employer_user_id
-      - employer_average_rating
-      - employer_rating_count
       - category_id
       - category_name
       - created_at
@@ -10200,6 +10188,9 @@ components:
       - deadline_at
       - delivery_criteria
       - description
+      - employer_average_rating
+      - employer_rating_count
+      - employer_user_id
       - estimated_duration_minutes
       - execution_window_end_at
       - execution_window_start_at

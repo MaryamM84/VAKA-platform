@@ -36,7 +36,6 @@ class APISchemaTests(APITestCase):
             "/api/auth/login/password/",
             "/api/auth/login/otp/send/",
             "/api/auth/otp/resend/",
-            "/api/offers/bids/",
         )
         for path in protected:
             with self.subTest(path=path):
@@ -51,6 +50,22 @@ class APISchemaTests(APITestCase):
                 )
                 self.assertIsNotNone(proof)
                 self.assertTrue(proof.get("required"))
+
+    def test_task_and_bid_submission_do_not_document_captcha_header(self):
+        response = self.client.get(reverse("schema"), {"format": "json"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        paths = response.json()["paths"]
+
+        for path in ("/api/tasks/", "/api/offers/bids/"):
+            with self.subTest(path=path):
+                parameters = paths[path]["post"].get("parameters", [])
+                self.assertFalse(
+                    any(
+                        item.get("name") == "X-Captcha-Token"
+                        and item.get("in") == "header"
+                        for item in parameters
+                    )
+                )
 
     def test_rating_and_review_apis_are_documented(self):
         response = self.client.get(reverse("schema"), {"format": "json"})
@@ -96,6 +111,9 @@ class APISchemaTests(APITestCase):
         self.assertIn("action", challenge_request["properties"])
         self.assertIn("provider", challenge_request["properties"])
         self.assertNotIn("audio", challenge_request["properties"])
+        action_ref = challenge_request["properties"]["action"]["$ref"]
+        action_enum = components[action_ref.rsplit("/", 1)[-1]]["enum"]
+        self.assertEqual(action_enum, ["register", "password", "otp", "resend"])
 
         challenge_response = paths["/api/auth/captcha/"]["post"]["responses"]["200"]
         challenge_ref = challenge_response["content"]["application/json"]["schema"]["$ref"]

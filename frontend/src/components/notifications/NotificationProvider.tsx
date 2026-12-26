@@ -13,6 +13,22 @@ function saved(key: string) {
   }
 }
 
+const serverSnapshot = {
+  key: "",
+  items: [] as Notice[],
+  read: new Set<string>(),
+  loading: true,
+  error: false,
+  more: false,
+  busy: false,
+  now: 0,
+};
+
+function getServerSnapshot() {
+  // Hydration can reach a suspended consumer after the browser feed has started.
+  return serverSnapshot;
+}
+
 function createFeed(key: string, admin: boolean, userId: string) {
   const { feeds, pages, reviewPages } = sources(admin, userId);
   const streams = [
@@ -22,14 +38,9 @@ function createFeed(key: string, admin: boolean, userId: string) {
   const listeners = new Set<() => void>();
   const cache = new Map<string, Awaited<ReturnType<Source>>>();
   let state = {
+    ...serverSnapshot,
     key,
-    items: [] as Notice[],
     read: new Set<string>(),
-    loading: true,
-    error: false,
-    more: false,
-    busy: false,
-    now: 0,
   };
   function update(patch: Partial<typeof state>) {
     state = { ...state, ...patch };
@@ -132,6 +143,6 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
 export function useNotifications() {
   const feed = useContext(Context)!;
-  const state = useSyncExternalStore(feed.subscribe, feed.snapshot, feed.snapshot);
+  const state = useSyncExternalStore(feed.subscribe, feed.snapshot, getServerSnapshot);
   return { ...state, mark: feed.mark, refresh: feed.refresh };
 }

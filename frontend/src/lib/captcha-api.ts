@@ -1,6 +1,6 @@
 import { postJson } from "./auth-api";
 
-export type CaptchaAction = "register" | "password" | "otp" | "resend" | "bid";
+export type CaptchaAction = "register" | "password" | "otp" | "resend";
 export type CaptchaProof = { token: string; expires_in: number };
 
 export const labels = {

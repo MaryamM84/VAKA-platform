@@ -664,7 +664,7 @@ function TaskDetailView({ task, onBack, employer }: TaskDetailViewProps) {
                   location: task.locationAddress || task.originAddress,
                   requestedDeliveryMinutes: task.estimatedDurationMinutes,
                 }}
-                onSubmit={async (draft, _task, captchaToken) => {
+                onSubmit={async (draft) => {
                   const currency = task.currencyCode?.toUpperCase();
                   if (currency !== "IRR" && currency !== "IRT") {
                     throw new Error("ثبت پیشنهاد برای واحد پول این تسک پشتیبانی نمی‌شود.");
@@ -679,7 +679,6 @@ function TaskDetailView({ task, onBack, employer }: TaskDetailViewProps) {
                   }
                   const bid = await apiRequest<WorkerBidApi>("/api/offers/bids/", {
                     method: "POST",
-                    headers: { "X-Captcha-Token": captchaToken },
                     body: JSON.stringify({
                       task_id: String(task.id),
                       proposed_wage_amount: wage,

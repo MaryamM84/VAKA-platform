@@ -8,41 +8,57 @@ import type { Task } from "@/components/TaskDetail/types";
 
 type Recommendation = { task_id: string; title: string; score: number; distance_km: number | null; match_reasons: string[] };
 type Result = { status: string; is_demo: boolean; recommendations: Recommendation[] };
+type State = { phase: "hidden" | "loading" } | { phase: "ready"; result: Result } | { phase: "error"; message: string };
 const format = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 });
 
+function failureMessage(error: unknown) {
+  if (error instanceof ApiRequestError) {
+    if (error.status === 429) return error.message;
+    if (error.status === 404) return "سرویس پیشنهاد مأموریت روی سرور در دسترس نیست.";
+    if (error.status === 400) return "سرور درخواست پیشنهاد مأموریت را نپذیرفت. تنظیمات سرویس باید بررسی شود.";
+  }
+  return "دریافت پیشنهادها انجام نشد. دوباره تلاش کنید.";
+}
+
 export default function RecommendedTasks({ tasks }: { tasks: Task[] }) {
-  const [result, setResult] = useState<Result>();
-  const [phase, setPhase] = useState<"hidden" | "loading" | "ready" | "error">("hidden");
+  const [state, setState] = useState<State>({ phase: "hidden" });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!getAccessToken()) return;
     const request = new AbortController();
-    const frame = requestAnimationFrame(() => setPhase("loading"));
-    void apiRequest<Result>("/api/discovery/recommendations/", { signal: request.signal }).then(response => {
-      if (request.signal.aborted) return;
-      cancelAnimationFrame(frame);
-      setResult(response);
-      setPhase("ready");
-    }).catch(error => {
-      if (request.signal.aborted) return;
-      cancelAnimationFrame(frame);
-      setPhase(error instanceof ApiRequestError && [401, 403].includes(error.status) ? "hidden" : "error");
+    const frame = requestAnimationFrame(() => {
+      setState({ phase: "loading" });
+      void apiRequest<Result>("/api/discovery/recommendations/", { signal: request.signal }).then(result => {
+        if (request.signal.aborted) return;
+        if (!Array.isArray(result?.recommendations)) {
+          setState({ phase: "error", message: "پاسخ سرویس پیشنهاد مأموریت معتبر نیست." });
+          return;
+        }
+        setState({ phase: "ready", result });
+      }).catch(error => {
+        if (request.signal.aborted) return;
+        setState(error instanceof ApiRequestError && [401, 403].includes(error.status)
+          ? { phase: "hidden" }
+          : { phase: "error", message: failureMessage(error) });
+      });
     });
     return () => { request.abort(); cancelAnimationFrame(frame); };
   }, [attempt]);
 
-  if (phase === "hidden") return null;
-  const items = result?.recommendations.slice(0, 5) ?? [];
+  if (state.phase === "hidden") return null;
+  const result = state.phase === "ready" ? state.result : undefined;
+  const unavailable = result?.status === "disabled" || result?.is_demo;
+  const items = unavailable ? [] : result?.recommendations.slice(0, 5) ?? [];
   return <section className="vaka-card mb-4 space-y-3 p-4" aria-label="مأموریت‌های پیشنهادی برای شما">
     <h2 className="font-bold text-[var(--vaka-primary)]">✧ مأموریت‌های پیشنهادی برای شما</h2>
     <p className="vaka-muted text-sm">بر اساس مهارت‌ها، موقعیت مکانی و زمان آزاد شما</p>
-    {phase === "loading" && <p role="status">در حال دریافت پیشنهادها…</p>}
-    {phase === "error" && <p role="status">دریافت پیشنهادها انجام نشد. <button type="button" className="vaka-secondary-button" onClick={() => setAttempt(value => value + 1)}>تلاش مجدد</button></p>}
-    {phase === "ready" && (!items.length || result?.is_demo) && <p role="status">
-      {result?.status === "disabled" ? "پیشنهادهای شخصی‌سازی‌شده فعلاً در دسترس نیستند." : "فعلاً مأموریت پیشنهادی در دسترس نیست. کارهای بازار را در ادامه ببینید."}
+    {state.phase === "loading" && <p role="status">در حال دریافت پیشنهادها…</p>}
+    {state.phase === "error" && <p role="status">{state.message} <button type="button" className="vaka-secondary-button" onClick={() => setAttempt(value => value + 1)}>تلاش مجدد</button></p>}
+    {state.phase === "ready" && !items.length && <p role="status">
+      {unavailable ? "پیشنهادهای شخصی‌سازی‌شده فعلاً در دسترس نیستند." : "فعلاً مأموریت پیشنهادی در دسترس نیست. کارهای بازار را در ادامه ببینید."}
     </p>}
-    {phase === "ready" && !result?.is_demo && items.map(item => {
+    {items.map(item => {
       const task = tasks.find(candidate => String(candidate.id) === item.task_id);
       const score = Math.round(Math.min(1, Math.max(0, item.score)) * 100);
       return <article className="vaka-panel space-y-2 p-3" key={item.task_id}>

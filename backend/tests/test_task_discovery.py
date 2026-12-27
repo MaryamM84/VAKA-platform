@@ -257,6 +257,26 @@ class TaskDiscoveryTests(APITestDataMixin, APITestCase):
                 self.assertEqual([row["task_id"] for row in rows], [str(task.pk)])
                 self.assertEqual(rows[0]["title"], label)
 
+    def test_location_write_and_search_send_city_as_a_bound_parameter(self):
+        city = "O'Brien Square"
+        statements = []
+
+        def record(execute, sql, params, many, context):
+            if "task_locations" in sql:
+                statements.append((sql, tuple(params or ())))
+            return execute(sql, params, many, context)
+
+        with connection.execute_wrapper(record):
+            self.make_open_task(locations=[self.location(1, city, "East", 35.7, 51.4)])
+            self.assertEqual(len(self.results(city=city)), 1)
+
+        self.assertTrue(any("INSERT INTO task_locations" in sql and city in params
+                            for sql, params in statements))
+        self.assertTrue(any("SELECT" in sql and f"%{city}%" in params
+                            for sql, params in statements))
+        for sql, _ in statements:
+            self.assertNotIn(city, sql)
+
     def test_text_filters_reject_null_characters(self):
         for field in ("search", "title", "description", "city", "region"):
             with self.subTest(field=field):

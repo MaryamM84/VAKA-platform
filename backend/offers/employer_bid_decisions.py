@@ -5,7 +5,6 @@ from rest_framework.exceptions import (
     APIException,
     NotFound,
     PermissionDenied,
-    ValidationError,
 )
 
 from accounts.models import ExecutorProfile, UserRole
@@ -21,6 +20,7 @@ from tasks.models import Task, TaskStatusHistory
 from .models import Bid, BidStatus, BidStatusHistory
 from tasks.lifecycle import transition_task_locked
 from payments.fees import quote_bid_fees
+from payments.idempotency import validate_idempotency_key
 from payments.lifecycle import EscrowStatus, VerifiedFinancialEvent
 from payments.models import FeePayer, Wallet
 from payments.services import reserve_funds_for_bid
@@ -256,15 +256,7 @@ def accept_employer_bid(*, user, bid_id, idempotency_key):
         bid_id=bid_id,
     )
 
-    if (
-        not isinstance(idempotency_key, str)
-        or not idempotency_key.strip()
-        or len(idempotency_key.strip()) > 128
-    ):
-        raise ValidationError({
-            "Idempotency-Key": "A non-empty Idempotency-Key of at most 128 characters is required."
-        })
-    idempotency_key = idempotency_key.strip()
+    idempotency_key = validate_idempotency_key(idempotency_key)
 
     # A retry of the exact successful request must return its original escrow
     # reservation rather than attempting a second assignment or ledger entry.

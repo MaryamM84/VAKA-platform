@@ -9,6 +9,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .idempotency import validate_idempotency_key
 from .models import WalletTransaction, WalletTransactionType
 from .pagination import WalletTransactionPagination
 from .serializers import (
@@ -153,11 +154,7 @@ class WalletDepositView(APIView):
         serializer = WalletDepositRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        idempotency_key = request.headers.get("Idempotency-Key", "").strip()
-        if not idempotency_key or len(idempotency_key) > 128:
-            raise ValidationError({
-                "Idempotency-Key": "A non-empty key of at most 128 characters is required."
-            })
+        idempotency_key = validate_idempotency_key(request.headers.get("Idempotency-Key"))
 
         deposit, created = initiate_wallet_deposit(
             user=request.user,

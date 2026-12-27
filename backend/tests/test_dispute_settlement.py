@@ -386,6 +386,13 @@ class DisputeSettlementAPITests(APITransactionTestCase):
         self.assertEqual(download["Cache-Control"], "private, no-store")
         download.close()
 
+    def test_dispute_search_rejects_null_characters(self):
+        for user, url in ((self.worker, "/api/disputes/mine/"), (self.arbiter, self.arbiter_url)):
+            with self.subTest(url=url):
+                self.client.force_authenticate(user=user)
+                response = self.client.get(url, {"search": "file\x00name"})
+                self.assertEqual(response.status_code, 400, response.data)
+
     def test_arbiter_can_review_and_apply_full_release_once(self):
         opened = self._open_dispute()
         dispute_id = opened.data["dispute_id"]
@@ -534,6 +541,13 @@ class DisputeSettlementAPITests(APITransactionTestCase):
             self._decide(dispute_id, "FULL_REFUND", "not-arbiter-key").status_code,
             403,
         )
+
+    def test_invalid_idempotency_key_is_rejected_before_settlement(self):
+        dispute_id = self._open_dispute().data["dispute_id"]
+        self._start_review(dispute_id)
+        response = self._decide(dispute_id, "FULL_REFUND", "case\x00number")
+        self.assertEqual(response.status_code, 400, response.data)
+        self.assertFalse(EscrowSettlement.objects.exists())
 
     def test_idempotency_key_cannot_be_reused_with_different_ruling(self):
         opened = self._open_dispute()

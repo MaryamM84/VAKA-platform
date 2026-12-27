@@ -244,6 +244,25 @@ class TaskDiscoveryTests(APITestDataMixin, APITestCase):
         self.assertEqual({r["task_id"] for r in self.results(search="Kitchen")},
                          {str(kitchen.pk), str(sofa.pk)})
 
+    def test_search_and_location_treat_special_characters_as_literal_data(self):
+        label = "O'Brien <north> 50%_"
+        task = self.make_open_task(
+            title=label, locations=[self.location(1, label, "East", 35.7, 51.4)],
+        )
+        other = label.replace("%_", "km")
+        self.make_open_task(title=other, locations=[self.location(1, other, "East", 35.7, 51.4)])
+        for field in ("search", "city"):
+            with self.subTest(field=field):
+                rows = self.results(**{field: label})
+                self.assertEqual([row["task_id"] for row in rows], [str(task.pk)])
+                self.assertEqual(rows[0]["title"], label)
+
+    def test_text_filters_reject_null_characters(self):
+        for field in ("search", "title", "description", "city", "region"):
+            with self.subTest(field=field):
+                response = self.client.get(self.list_url, {field: "east\x00west"})
+                self.assertEqual(response.status_code, 400, response.data)
+
     def test_category_and_budget_filters(self):
         small = self.make_open_task(title="Small", budget=100000)
         self.make_open_task(title="Other", category=self.other_category, budget=100000)

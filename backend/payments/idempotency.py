@@ -4,6 +4,7 @@ import json
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
 from .models import IdempotencyRecord, IdempotencyStatus
@@ -15,7 +16,10 @@ def validate_idempotency_key(value):
         raise ValidationError({
             "Idempotency-Key": "A non-empty key of at most 128 characters is required."
         })
-    return value.strip()
+    try:
+        return serializers.CharField(max_length=128).run_validation(value)
+    except ValidationError as exc:
+        raise ValidationError({"Idempotency-Key": exc.detail}) from exc
 
 
 def request_fingerprint(payload):

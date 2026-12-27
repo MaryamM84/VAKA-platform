@@ -53,3 +53,23 @@ test("dispute preview isolates plain text, supports PDFs and excludes active doc
     assert.doesNotMatch(render(type), /<iframe|<img|blob:/);
   }
 });
+
+test("task detail renders user-supplied title and description as text", () => {
+  const { default: TaskDetail } = loadComponent("../src/components/TaskDetail/TaskDetail.tsx", {
+    "next/navigation": { useRouter: () => ({}) },
+    "@/components/bids/BidSubmissionButton": { default: () => null },
+    "@/components/completion/Reviews": { EmployerRating: () => null },
+    "@/lib/request-errors": {},
+    "@/lib/task-api": {},
+    "@/lib/auth-api": {},
+  });
+  const task = {
+    id: "sample", title: "<em>north</em>", description: "<b>east & west</b>",
+    wageBudgetAmount: 100, estimatedDurationMinutes: 30,
+  };
+  const html = renderToStaticMarkup(createElement(TaskDetail, { task, onBack() {} }));
+  assert.ok(html.includes("&lt;em&gt;north&lt;/em&gt;"));
+  assert.ok(html.includes("&lt;b&gt;east &amp; west&lt;/b&gt;"));
+  assert.ok(!html.includes(task.title));
+  assert.ok(!html.includes(task.description));
+});

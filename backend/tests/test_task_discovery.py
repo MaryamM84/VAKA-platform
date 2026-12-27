@@ -277,6 +277,32 @@ class TaskDiscoveryTests(APITestDataMixin, APITestCase):
         for sql, _ in statements:
             self.assertNotIn(city, sql)
 
+    def test_stored_markup_is_data_in_json_and_escaped_in_browsable_api(self):
+        markup = '<em title="north & west">inspection marker</em>'
+        task = self.make_open_task(description=markup)
+        detail = reverse("task-discovery-detail", kwargs={"task_id": task.pk})
+
+        api = self.client.get(detail, HTTP_ACCEPT="application/json")
+        self.assertEqual(api.status_code, 200)
+        self.assertEqual(api.headers["Content-Type"].split(";")[0], "application/json")
+        self.assertEqual(api.headers["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(api.json()["description"], markup)
+
+        page = self.client.get(detail, HTTP_ACCEPT="text/html")
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "&lt;em")
+        self.assertContains(page, "inspection marker&lt;/em&gt;")
+        self.assertNotContains(page, markup)
+
+    def test_sql_syntax_in_text_search_and_ordering(self):
+        label = "SELECT 'sample'"
+        match = self.make_open_task(title=label)
+        self.make_open_task(title="sample")
+        self.assertEqual([row["task_id"] for row in self.results(search=label)], [str(match.pk)])
+
+        response = self.client.get(self.list_url, {"ordering": "title DESC"})
+        self.assertEqual(response.status_code, 400)
+
     def test_text_filters_reject_null_characters(self):
         for field in ("search", "title", "description", "city", "region"):
             with self.subTest(field=field):

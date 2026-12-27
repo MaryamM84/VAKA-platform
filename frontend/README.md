@@ -45,9 +45,11 @@ npm run build
 
 ## Environment Configuration
 
-The initial frontend setup does not require any custom environment variables.
+- Set `NEXT_PUBLIC_API_BASE_URL` to the backend origin without the `/api` path.
+- Optionally set `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` before building (or pass it as a Docker build argument) to override the public reCAPTCHA v2 checkbox key returned by the API. Rebuild after changing it. The key must match the server's verification secret. Register each frontend hostname, including `vaka.fpna.ir` and any development host, in the Google reCAPTCHA console.
+- If Google reports an error or fails to load, the widget requests a new image challenge only when the server allows fallback. Both providers require server verification.
 
-If environment variables are introduced in future development, document their names and purposes here. Do not commit secrets, credentials, or private environment files to Git.
+Never put a verification secret in a public variable or commit credentials or private environment files.
 
 ## Project Structure
 

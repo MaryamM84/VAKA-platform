@@ -10,7 +10,6 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { useCaptcha } from "@/components/auth/CaptchaWidget";
 import { createPortal } from "react-dom";
 import styles from "./BidSubmissionFlow.module.css";
 
@@ -45,7 +44,6 @@ export type BidSubmissionResult = {
 export type BidSubmissionHandler = (
   draft: BidDraft,
   task: BidTaskSummary,
-  captchaToken: string,
 ) => Promise<BidSubmissionResult>;
 
 type BidSubmissionFlowProps = {
@@ -251,7 +249,6 @@ function BidSubmissionFlowContent({
   const [validityDays, setValidityDays] = useState(2);
   const [validityInput, setValidityInput] = useState("۲");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const captcha = useCaptcha();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<BidSubmissionResult | null>(null);
@@ -441,9 +438,8 @@ function BidSubmissionFlowContent({
 
     try {
       const submissionResult = onSubmit
-        ? await captcha.run("bid", (token) => onSubmit(draft, task, token))
+        ? await onSubmit(draft, task)
         : await saveDemoBid(draft, task);
-      if (submissionResult === null) return;
 
       if (!submissionResult?.trackingCode) {
         throw new Error(
@@ -1034,7 +1030,7 @@ function BidSubmissionFlowContent({
     </div>
   );
 
-  return createPortal(<>{modal}{captcha.widget}</>, document.body);
+  return createPortal(modal, document.body);
 }
 
 export default function BidSubmissionFlow(

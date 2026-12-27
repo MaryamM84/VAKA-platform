@@ -61,7 +61,7 @@
 .contact { padding: 12px; margin-top: 10px; }
 @media(max-width: 650px) { .trackingGrid, .features { grid-template-columns: 1fr; } .card { padding: 16px; } .steps { font-size: .64rem; gap: 5px; } }
 /* Workflow-specific variations derived from the shared VAKA palette. */
-.trackingGrid > .timer {
+.timer {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;

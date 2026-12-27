@@ -4,13 +4,13 @@ import test from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
 
-function load(name, imports = {}, fetch) {
+function load(name, imports = {}, fetch, env = {}) {
   const source = fs.readFileSync(new URL(`../src/lib/${name}.ts`, import.meta.url), "utf8");
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017 } }).outputText;
   const exports = {};
   vm.runInNewContext(code, {
     exports, fetch, Error, FormData, require: id => imports[id],
-    process: { env: { NEXT_PUBLIC_API_BASE_URL: "https://example.test" } },
+    process: { env: { NEXT_PUBLIC_API_BASE_URL: "https://example.test", ...env } },
   });
   return exports;
 }
@@ -58,7 +58,7 @@ test("authentication passes the proof for protected actions only and handles exp
 });
 
 const local = {
-  provider: "vaka_image", action: "bid", challenge: "id", fallback_available: false,
+  provider: "vaka_image", action: "password", challenge: "id", fallback_available: false,
   kind: "bike", media: "data:image/jpeg;base64,YQ==",
 };
 
@@ -71,7 +71,7 @@ test("CAPTCHA sends action only and verifies sorted, unique row-major indexes", 
       : { ...local, action: JSON.parse(init.body).action });
   });
   const api = load("captcha-api", { "./auth-api": auth });
-  for (const action of ["register", "password", "otp", "resend", "bid"]) {
+  for (const action of ["register", "password", "otp", "resend"]) {
     const puzzle = await api.fetchCaptcha(action, new AbortController().signal);
     const proof = await api.verifyCaptcha(puzzle, [15, 2, 0, 2]);
     assert.equal(proof.token, "proof");
@@ -89,7 +89,7 @@ test("CAPTCHA sends action only and verifies sorted, unique row-major indexes", 
 
 test("CAPTCHA rejects malformed images and missing or expired proofs", async () => {
   const api = load("captcha-api", { "./auth-api": { postJson: async () => ({ ...local, media: "https://example.test" }) } });
-  await assert.rejects(api.fetchCaptcha("bid", new AbortController().signal), /تصویر کپچا/);
+  await assert.rejects(api.fetchCaptcha("password", new AbortController().signal), /تصویر کپچا/);
   await assert.rejects(api.verifyCaptcha(local, [0]), /تأیید کپچا/);
   for (const code of ["captcha_invalid", "captcha_expired", "captcha_required"]) {
     assert.throws(() => errors.checkCaptchaError({ error: { code } }), errors.CaptchaError);
@@ -132,14 +132,27 @@ test("Google verification exchanges the response for a server proof", async () =
   await assert.rejects(api.fetchCaptcha("password"));
 });
 
+test("a configured public key overrides only the widget key, preserving the server challenge", async () => {
+  const challenge = {
+    provider: "google_recaptcha_v2", action: "otp", challenge: "session", fallback_available: true,
+  };
+  const api = load("captcha-api", {
+    "./auth-api": { postJson: async () => challenge },
+  }, undefined, { NEXT_PUBLIC_RECAPTCHA_SITE_KEY: " public-key " });
+  for (const site_key of ["other-key", "", undefined]) {
+    challenge.site_key = site_key;
+    assert.deepEqual({ ...await api.fetchCaptcha("otp") }, { ...challenge, site_key: "public-key" });
+  }
+});
+
 test("explicit fallback supports all five image categories and rejects unknown data", async () => {
   let result;
   const api = load("captcha-api", { "./auth-api": { postJson: async (_, body) => {
     assert.equal(body.provider, "vaka_image");
-    assert.equal(body.action, "bid");
+    assert.equal(body.action, "password");
     return result;
   } } });
-  const fetchLocal = () => api.fetchCaptcha("bid", undefined, true);
+  const fetchLocal = () => api.fetchCaptcha("password", undefined, true);
   for (const kind of ["light", "bike", "package", "laptop", "van"]) {
     for (const mime of ["jpeg", "png", "svg+xml"]) {
       result = { ...local, kind, media: "data:image/" + mime + ";base64,YQ==" };

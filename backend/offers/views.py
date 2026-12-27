@@ -4,7 +4,6 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.captcha_permissions import CaptchaProofPermission
 from config.throttling import WriteScopedThrottleMixin
 
 from drf_spectacular.utils import (
@@ -43,8 +42,7 @@ from .services import (
 from tasks.permissions import IsEmployer
 
 class BidSubmissionView(WriteScopedThrottleMixin, APIView):
-    permission_classes = [IsAuthenticated, CaptchaProofPermission]
-    captcha_action = "bid"
+    permission_classes = [IsAuthenticated]
     throttle_scope = "bid_submit"
 
     @extend_schema(
@@ -56,18 +54,9 @@ class BidSubmissionView(WriteScopedThrottleMixin, APIView):
             "to submit one bid for an open task."
         ),
         request=BidSubmissionSerializer,
-        parameters=[
-            OpenApiParameter(
-                name="X-Captcha-Token",
-                type=str,
-                location=OpenApiParameter.HEADER,
-                required=True,
-                description="Single-use CAPTCHA proof for the bid action.",
-            ),
-        ],
         responses={
             201: BidReadSerializer,
-            400: OpenApiResponse(description="Invalid request or CAPTCHA proof."),
+            400: OpenApiResponse(description="Invalid request."),
             429: OpenApiResponse(description="Bid submission rate limit exceeded."),
         },
     )

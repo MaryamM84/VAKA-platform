@@ -1,6 +1,6 @@
 import { postJson } from "./auth-api";
 
-export type CaptchaAction = "register" | "password" | "otp" | "resend" | "bid";
+export type CaptchaAction = "register" | "password" | "otp" | "resend";
 export type CaptchaProof = { token: string; expires_in: number };
 
 export const labels = {
@@ -41,10 +41,12 @@ export async function fetchCaptcha(
     throw new Error("اطلاعات کپچا معتبر نیست. دوباره تلاش کنید.");
   }
   if (data.provider === "google_recaptcha_v2" && !local) {
-    if (typeof data.site_key !== "string" || !data.site_key.trim()) {
+    const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY?.trim() ||
+      (typeof data.site_key === "string" ? data.site_key.trim() : "");
+    if (!siteKey) {
       throw new Error("تنظیمات کپچای گوگل معتبر نیست.");
     }
-    return data;
+    return { ...data, site_key: siteKey };
   }
   if (
     data.provider !== "vaka_image" ||

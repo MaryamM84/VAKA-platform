@@ -177,7 +177,7 @@ class GoogleCaptchaAPITests(APITestCase):
             self.verify_url,
             {
                 "provider": "google_recaptcha_v2",
-                "action": "bid",
+                "action": "password",
                 "challenge": session_id,
                 "token": "google-token",
             },
@@ -539,13 +539,13 @@ class GoogleCaptchaAPITests(APITestCase):
 
     @override_settings(CAPTCHA_ENABLED=True)
     def test_local_fallback_proof_is_bound_to_action(self):
-        challenge, _media, answer = create_captcha_challenge("bid")
+        challenge, _media, answer = create_captcha_challenge("register")
 
         response = self.client.post(
             self.verify_url,
             {
                 "provider": "vaka_image",
-                "action": "register",
+                "action": "password",
                 "challenge": str(challenge.pk),
                 "answer": answer,
             },
@@ -633,14 +633,8 @@ class GoogleCaptchaAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         self.assertIn("access", response.data)
 
-    @override_settings(
-        CAPTCHA_ENABLED=True,
-        GOOGLE_RECAPTCHA_SITE_KEY="public-site-key",
-        GOOGLE_RECAPTCHA_SECRET_KEY="server-secret-key",
-        GOOGLE_RECAPTCHA_ALLOWED_HOSTNAMES=("frontend.example.test",),
-        DEBUG=False,
-    )
-    def test_bid_submission_accepts_google_proof(self):
+    @override_settings(CAPTCHA_ENABLED=True)
+    def test_bid_submission_does_not_require_captcha(self):
         from datetime import timedelta
 
         from accounts.models import ExecutorProfile
@@ -695,7 +689,6 @@ class GoogleCaptchaAPITests(APITestCase):
             published_at=now,
         )
 
-        proof = self._get_google_proof("bid")
         self.client.force_authenticate(user=executor)
 
         response = self.client.post(
@@ -707,7 +700,6 @@ class GoogleCaptchaAPITests(APITestCase):
                 "message": "I can complete this task.",
             },
             format="json",
-            HTTP_X_CAPTCHA_TOKEN=proof,
         )
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
@@ -728,22 +720,31 @@ class GoogleCaptchaAPITests(APITestCase):
                 )
 
     @override_settings(CAPTCHA_ENABLED=True)
-    def test_bid_submission_requires_bid_action_proof(self):
-        user = User.objects.create_user(
-            phone="09121112226",
-            full_name="Verified executor",
-            password="Strong-test-password-123!",
-            phone_verified_at=timezone.now(),
-        )
-        self.client.force_authenticate(user=user)
-
-        response = self.client.post(
-            "/api/offers/bids/",
-            {},
+    def test_bid_is_not_a_supported_captcha_action(self):
+        challenge_response = self.client.post(
+            self.challenge_url,
+            {"action": "bid"},
             format="json",
         )
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(response.json()["error"]["code"], "captcha_required")
+        self.assertEqual(
+            challenge_response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+        verify_response = self.client.post(
+            self.verify_url,
+            {
+                "provider": "google_recaptcha_v2",
+                "action": "bid",
+                "challenge": "00000000-0000-0000-0000-000000000000",
+                "token": "google-token",
+            },
+            format="json",
+        )
+        self.assertEqual(
+            verify_response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
 
 
 class SecurityThrottleAndSentryTests(APITestCase):

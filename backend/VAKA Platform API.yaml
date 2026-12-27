@@ -1507,7 +1507,7 @@ paths:
         the endpoint returns 503 with error.code=captcha_provider_unavailable; the
         frontend can request provider=vaka_image from POST /api/auth/captcha/ and
         verify that local challenge here. The resulting VAKA proof is sent in X-Captcha-Token
-        to the protected POST endpoint.
+        to the protected authentication POST endpoint.
       summary: Verify Google reCAPTCHA or the local image fallback
       tags:
       - Authentication
@@ -3643,13 +3643,6 @@ paths:
       description: Allows an authenticated, approved and active executor to submit
         one bid for an open task.
       summary: Submit a bid
-      parameters:
-      - in: header
-        name: X-Captcha-Token
-        schema:
-          type: string
-        description: Single-use CAPTCHA proof for the bid action.
-        required: true
       tags:
       - Bidding
       requestBody:
@@ -8178,14 +8171,12 @@ components:
       - password
       - otp
       - resend
-      - bid
       type: string
       description: |-
         * `register` - Registration
         * `password` - Password login
         * `otp` - Request login OTP
         * `resend` - Resend OTP
-        * `bid` - Submit bid
     AdminExecutorList:
       type: object
       properties:
@@ -12252,6 +12243,18 @@ components:
           type: string
           format: uuid
           readOnly: true
+        employer_user_id:
+          type: string
+          format: uuid
+          readOnly: true
+        employer_average_rating:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+        employer_rating_count:
+          type: integer
+          readOnly: true
         category_id:
           type: string
           format: uuid
@@ -12332,6 +12335,9 @@ components:
       - deadline_at
       - delivery_criteria
       - description
+      - employer_average_rating
+      - employer_rating_count
+      - employer_user_id
       - estimated_duration_minutes
       - execution_window_end_at
       - execution_window_start_at

@@ -19,12 +19,15 @@ import {
   Card,
   Steps,
   Worker,
+  WorkflowIcon,
   money,
   date,
   duration,
 } from "@/components/employer-workflow/shared";
 
 import styles from "@/components/employer-workflow/Workflow.module.css";
+
+import layout from "./Assignment.module.css";
 
 function AssignmentContent() {
   const { taskId, bidId } = useParams<{
@@ -238,34 +241,12 @@ function AssignmentContent() {
 
   return (
     <DashboardLayout
-      title="تسک‌های من"
-      description="کارهایی که ثبت کرده‌اید و وضعیت اجرای آن‌ها"
+      title="تأیید پیشنهاد و رزرو وجه"
+      description="پیشنهاد مجری و مبلغی که در صندوق امن رزرو می‌شود را بررسی کنید."
       variant="workflow"
       workflowSteps={<Steps stage={2} />}
     >
       <div className={styles.stack}>
-        <Card>
-          <div className={styles.row}>
-            <span className={styles.badge}>
-              مرحله پرداخت و رزرو امانی
-            </span>
-
-            <Link
-              href={back}
-              className={styles.muted}
-            >
-              بازگشت به پیشنهادها ←
-            </Link>
-          </div>
-
-          <h2>تأیید پیشنهاد و رزرو وجه امانی</h2>
-
-          <p className={styles.muted}>
-            پیش از پذیرش پیشنهاد، مبلغ رزرو و موجودی کیف پول
-            خود را بررسی کنید.
-          </p>
-        </Card>
-
         {loading && (
           <Card>
             <p role="status">
@@ -315,285 +296,49 @@ function AssignmentContent() {
         )}
 
         {preview && r && w && !accepted && (
-          <>
-            {/* Task information */}
-
-            <Card>
-              <div className={styles.header}>
-                <h2>تسک انتخاب شده کارفرما</h2>
-
-                <span className={styles.badge}>
-                  {preview.task.category_name}
-                </span>
-              </div>
-
-              <h3>{preview.task.title}</h3>
-
-              <p className={styles.muted}>
-                {preview.task.description}
-              </p>
-
-              <p className={styles.muted}>
-                {preview.task.locations
-                  .map((location) =>
-                    [location.city, location.region]
-                      .filter(Boolean)
-                      .join("، ")
-                  )
-                  .filter(Boolean)
-                  .join(" • ")}
-              </p>
-
-              <p className={styles.muted}>
-                بازه اجرا:{" "}
-                {date(preview.task.execution_window_start_at)}
-                {" تا "}
-                {date(preview.task.execution_window_end_at)}
-                {" | مهلت تحویل: "}
-                {date(
-                  preview.task.deadline_at ||
-                    preview.task.execution_window_end_at
-                )}
-              </p>
-
-              <span className={styles.badge}>
-                {preview.task.receipt_required
-                  ? "نیازمند فاکتور معتبر"
-                  : "فاکتور الزامی نیست"}
-              </span>
-            </Card>
-
-            {/* Selected worker */}
-
-            <Card>
-              <div className={styles.header}>
-                <h2>مشخصات مجری منتخب شما</h2>
-
-                <span className={styles.badge}>
-                  پیشنهاد انتخاب شده
-                </span>
-              </div>
-
-              <Worker
-                id={preview.executor.profile_id}
-                name={preview.executor.full_name}
-                avatarId={preview.executor.avatar_id}
-                avatarUrl={preview.executor.avatar_url}
-                bio={preview.executor.bio}
-                verified={
-                  preview.executor.verification_status ===
-                  "APPROVED"
-                }
-                rating={preview.executor.average_rating}
-                completed={
-                  preview.executor.completed_tasks_count
-                }
-              />
-
-              <p className={styles.muted}>
-                مدت پیشنهادی:{" "}
-                {duration(
-                  preview.bid.proposed_duration_minutes
-                )}
-              </p>
-
-              {preview.bid.message && (
-                <p>{preview.bid.message}</p>
-              )}
-            </Card>
-
-            {/* Escrow and wallet information */}
-
-            <Card>
-              <div className={styles.header}>
-                <h2>جزئیات و تفکیک مبالغ رزرو</h2>
-
-                <span className={styles.muted}>
-                  بر اساس محاسبه سرور
-                </span>
-              </div>
-
-              <dl className={styles.amounts}>
-                <div>
-                  <dt>دستمزد پیشنهادی مجری</dt>
-
-                  <dd>
-                    {money(
-                      r.labor_amount,
-                      r.currency_code
-                    )}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt>سقف هزینه خرید اقلام</dt>
-
-                  <dd>
-                    {money(
-                      r.expense_amount,
-                      r.currency_code
-                    )}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt>
-                    کارمزد پلتفرم (
-                    {r.fee_payer === "WORKER"
-                      ? "سهم مجری"
-                      : r.fee_payer === "EMPLOYER"
-                        ? "سهم کارفرما"
-                        : r.fee_payer}
-                    )
-                  </dt>
-
-                  <dd>
-                    {money(
-                      r.platform_fee_amount,
-                      r.currency_code
-                    )}
-                  </dd>
-                </div>
+          <div className={layout.reservation}>
+            <Card className={layout.payment}>
+              <h2 className={styles.iconHeading}><WorkflowIcon name="lock"/>رزرو وجه در صندوق امن</h2>
+              <small>مبلغ نهایی رزرو</small>
+              <strong className={layout.total}>{money(r.reserved_amount, r.currency_code)}</strong>
+              <dl className={layout.breakdown}>
+                <div><dt>دستمزد پیشنهادی مجری</dt><dd>{money(r.labor_amount, r.currency_code)}</dd></div>
+                <div><dt>سقف هزینه خرید</dt><dd>{money(r.expense_amount, r.currency_code)}</dd></div>
+                <div><dt>کارمزد پلتفرم {r.fee_included_in_reserved_amount ? "(در مبلغ رزرو)" : ""}</dt><dd>{money(r.platform_fee_amount, r.currency_code)}</dd></div>
               </dl>
-
-              <p className={styles.muted}>
-                {r.fee_included_in_reserved_amount
-                  ? "کارمزد در مبلغ رزرو لحاظ شده است."
-                  : "کارمزد به مبلغ رزرو اضافه نمی‌شود."}
-              </p>
-
-              <div
-                className={`vaka-panel ${styles.total}`}
-              >
-                <div>
-                  <b>
-                    مبلغ نهایی جهت بلوکه در صندوق امانی
-                  </b>
-
-                  <p className={styles.muted}>
-                    مبلغ از پاسخ پیش‌نمایش رزرو دریافت شده
-                    است.
-                  </p>
-                </div>
-
-                <strong>
-                  {money(
-                    r.reserved_amount,
-                    r.currency_code
-                  )}
-                </strong>
+              <div className={layout.wallet}>
+                <span>موجودی قابل برداشت</span><strong>{money(w.available_balance, w.currency_code)}</strong>
               </div>
-
-              <div className={styles.row}>
-                <p className={styles.muted}>
-                  موجودی قابل برداشت کیف پول:{" "}
-                  <b>
-                    {money(
-                      w.available_balance,
-                      w.currency_code
-                    )}
-                  </b>
-                </p>
-
-                <span
-                  className={`${styles.badge} ${
-                    !preview.can_confirm
-                      ? styles.warning
-                      : ""
-                  }`}
-                >
-                  {w.has_sufficient_balance &&
-                  w.currency_matches
-                    ? "موجودی کافی است"
-                    : "موجودی یا ارز نامعتبر است"}
-                </span>
-              </div>
-
-              {w.shortfall_amount > 0 && (
-                <p className={styles.error}>
-                  کسری موجودی:{" "}
-                  {money(
-                    w.shortfall_amount,
-                    r.currency_code
-                  )}
-                  {" — "}
-                  <Link href="/profile/wallet">
-                    افزایش موجودی
-                  </Link>
-                </p>
-              )}
-
-              {preview.blocking_reason && (
-                <p className={styles.error}>
-                  {preview.blocking_reason}
-                </p>
-              )}
+              {!preview.can_confirm && <p className={layout.warning} role="status">{w.shortfall_amount > 0
+                ? `کسری موجودی ${money(w.shortfall_amount, r.currency_code)}`
+                : preview.blocking_reason || "موجودی یا ارز کیف پول برای رزرو معتبر نیست."}</p>}
+              {w.shortfall_amount > 0 && <Link className="vaka-secondary-button" href="/profile/wallet">افزایش موجودی</Link>}
+              <button type="button" className={`vaka-primary-button ${layout.confirm}`} disabled={!preview.can_confirm || busy || !!result} onClick={() => void confirm()}>
+                <WorkflowIcon name="lock"/>تأیید و رزرو وجه امانی
+              </button>
+              <Link className={layout.back} href={back}>بازگشت به پیشنهادها</Link>
             </Card>
-
-            {/* Workflow features */}
-
-            <div className={styles.features}>
-              <div
-                className={`vaka-card ${styles.feature}`}
-              >
-                <b>♙ بلوکه شدن وجه</b>
-
-                <p>
-                  رزرو با تأیید سرور و بررسی موجودی انجام
-                  می‌شود.
-                </p>
-              </div>
-
-              <div
-                className={`vaka-card ${styles.feature}`}
-              >
-                <b>▤ فاکتور خرید</b>
-
-                <p>
-                  {preview.task.receipt_required
-                    ? "ارائه فاکتور برای این مأموریت الزامی است."
-                    : "فاکتور مطابق شرایط تسک بررسی می‌شود."}
-                </p>
-              </div>
-
-              <div
-                className={`vaka-card ${styles.feature}`}
-              >
-                <b>✓ پیگیری مأموریت</b>
-
-                <p>
-                  وضعیت اجرا و گزارش‌های مجری در تسک‌های من
-                  قابل مشاهده است.
-                </p>
-              </div>
+            <div className={styles.stack}>
+              <Card className={layout.details}>
+                <div className={styles.header}><h2>{preview.task.title}</h2><span className={styles.badge}>{preview.task.category_name}</span></div>
+                <p>{preview.task.description}</p>
+                <dl className={layout.taskFacts}>
+                  <div><dt>مهلت تحویل</dt><dd>{date(preview.task.deadline_at || preview.task.execution_window_end_at)}</dd></div>
+                  <div><dt>بازه اجرا</dt><dd>{date(preview.task.execution_window_start_at)} تا {date(preview.task.execution_window_end_at)}</dd></div>
+                  <div><dt>فاکتور خرید</dt><dd>{preview.task.receipt_required ? "الزامی" : "اختیاری"}</dd></div>
+                  {preview.task.locations.length > 0 && <div><dt>محل انجام کار</dt><dd>{preview.task.locations.map(location => [location.city, location.region].filter(Boolean).join("، ")).filter(Boolean).join(" • ") || "—"}</dd></div>}
+                </dl>
+              </Card>
+              <Card className={layout.details}>
+                <div className={styles.header}><h2>مجری منتخب</h2><span className={styles.badge}>{duration(preview.bid.proposed_duration_minutes)}</span></div>
+                <Worker id={preview.executor.profile_id} name={preview.executor.full_name}
+                  avatarId={preview.executor.avatar_id} avatarUrl={preview.executor.avatar_url} bio={preview.executor.bio}
+                  verified={preview.executor.verification_status === "APPROVED"}
+                  rating={preview.executor.average_rating} ratingCount={preview.executor.rating_count} completed={preview.executor.completed_tasks_count}/>
+                {preview.bid.message && <p className={layout.bidMessage}>{preview.bid.message}</p>}
+              </Card>
             </div>
-
-            {/* Confirmation buttons */}
-
-            <Card>
-              <div className={styles.actions}>
-                <button
-                  className="vaka-primary-button"
-                  type="button"
-                  disabled={
-                    !preview.can_confirm ||
-                    busy ||
-                    !!result
-                  }
-                  onClick={() => void confirm()}
-                >
-                  تأیید و رزرو وجه امانی ←
-                </button>
-
-                <Link
-                  href={back}
-                  className="vaka-secondary-button"
-                >
-                  انصراف و بازگشت به لیست پیشنهادها
-                </Link>
-              </div>
-            </Card>
-          </>
+          </div>
         )}
       </div>
 

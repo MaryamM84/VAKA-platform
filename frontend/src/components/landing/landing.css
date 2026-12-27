@@ -3867,6 +3867,12 @@ html.vaka-landing-active,
 :where(.vaka-landing) .vaka-cursor {
   position: fixed !important;
   z-index: 2500 !important;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
   left: 0 !important;
   top: 0 !important;
   width: 36px !important;
@@ -4597,6 +4603,8 @@ html.vaka-landing-active {
 
 html.vaka-landing-active:has(.vaka-landing.has-vaka-cursor)
   :is(.vaka-landing, [data-landing-header], .vaka-landing *, [data-landing-header] *),
+html.vaka-landing-active:has(.vaka-landing.has-vaka-cursor)
+  [data-landing-header] dialog::backdrop,
 html.vaka-landing-active:has(.vaka-landing.has-vaka-cursor)
   [data-landing-header] input::-webkit-search-cancel-button {
   cursor: none !important;

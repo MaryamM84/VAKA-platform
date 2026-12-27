@@ -12,6 +12,13 @@ CAPTCHA_PROVIDER_CHOICES = (
     (LOCAL_PROVIDER, "VAKA image fallback"),
 )
 
+AUTH_CAPTCHA_ACTION_CHOICES = (
+    (CaptchaChallenge.Action.REGISTER, "Registration"),
+    (CaptchaChallenge.Action.PASSWORD, "Password login"),
+    (CaptchaChallenge.Action.OTP, "Request login OTP"),
+    (CaptchaChallenge.Action.RESEND, "Resend OTP"),
+)
+
 
 class StrictCaptchaInputMixin:
     """Reject undocumented fields instead of silently ignoring client mistakes."""
@@ -32,7 +39,7 @@ class CaptchaChallengeRequestSerializer(
     StrictCaptchaInputMixin,
     serializers.Serializer,
 ):
-    action = serializers.ChoiceField(choices=CaptchaChallenge.Action.choices)
+    action = serializers.ChoiceField(choices=AUTH_CAPTCHA_ACTION_CHOICES)
     provider = serializers.ChoiceField(
         choices=CAPTCHA_PROVIDER_CHOICES,
         required=False,
@@ -45,7 +52,7 @@ class CaptchaChallengeRequestSerializer(
 
 class CaptchaChallengeResponseSerializer(serializers.Serializer):
     provider = serializers.ChoiceField(choices=CAPTCHA_PROVIDER_CHOICES)
-    action = serializers.ChoiceField(choices=CaptchaChallenge.Action.choices)
+    action = serializers.ChoiceField(choices=AUTH_CAPTCHA_ACTION_CHOICES)
     challenge = serializers.CharField()
     site_key = serializers.CharField(required=False)
     fallback_available = serializers.BooleanField()
@@ -64,7 +71,7 @@ class CaptchaVerifyRequestSerializer(
         choices=CAPTCHA_PROVIDER_CHOICES,
         default=GOOGLE_PROVIDER,
     )
-    action = serializers.ChoiceField(choices=CaptchaChallenge.Action.choices)
+    action = serializers.ChoiceField(choices=AUTH_CAPTCHA_ACTION_CHOICES)
     token = serializers.CharField(
         max_length=4096,
         required=False,

@@ -21,11 +21,12 @@ test("loads paginated assigned tasks and maps the API fields", async () => {
   const calls = [];
   const client = loadClient(async url => {
     calls.push(url);
-    return calls.length === 1 ? { results: [card], next: "https://api.example/api/executor/tasks/?page=2" } : { results: [{ ...card, task_id: "second", status: "IN_PROGRESS" }, { ...card, status: "COMPLETED" }], next: null };
+    return calls.length === 1 ? { results: [card], next: "https://api.example/api/executor/tasks/?page=2" } : { results: [{ ...card, task_id: "second", status: "IN_PROGRESS" }, { ...card, task_id: "completed", status: "COMPLETED" }], next: null };
   });
   const tasks = await client.getAssignedTasks();
   assert.deepEqual(calls, ["/api/executor/tasks/", "/api/executor/tasks/?page=2"]);
-  assert.equal(tasks.length, 2);
+  assert.equal(tasks.length, 3);
+  assert.equal(tasks[2].status, "COMPLETED");
   assert.equal(tasks[0].wage, 120);
   assert.equal(tasks[0].escrow_status, "FUNDED");
   assert.equal(tasks[1].status, "IN_PROGRESS");

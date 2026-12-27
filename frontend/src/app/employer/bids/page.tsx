@@ -2,6 +2,7 @@
 "use client";
 
 
+import { WorkerRating } from "@/components/completion/Reviews";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import DashboardLayout from "@/components/layout/dashboard/DashboardLayout";
@@ -214,6 +215,7 @@ export default function EmployerBidsPage() {
                           <h3>
                             {bid.executor_name || "مجری"}
                           </h3>
+                        <WorkerRating profileId={bid.executor_profile_id}/>
 
                           <Link
                             href={`/employer/tasks/${bid.task_id}/proposals`}

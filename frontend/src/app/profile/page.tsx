@@ -1,6 +1,7 @@
 
 "use client";
 
+import { RatingSummary } from "@/components/completion/Reviews";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import styles from "./ProfilePage.module.css";
@@ -209,12 +210,10 @@ export default function ProfilePage() {
             </span>
           </div>
 
-          {profile.average_rating != null && (
-            <div className={styles.infoRow} id="rating">
-              <span>میانگین امتیاز</span>
-              <strong>{Number(profile.average_rating).toLocaleString("fa-IR")} از ۵</strong>
-            </div>
-          )}
+          <div className={styles.infoRow} id="rating">
+            <span>امتیاز کاربران</span>
+            <RatingSummary average={profile.average_rating} count={profile.rating_count}/>
+          </div>
 
           {/* Wallet navigation button */}
           <Link

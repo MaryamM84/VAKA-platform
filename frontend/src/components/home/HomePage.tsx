@@ -1,4 +1,5 @@
 "use client";
+import { EmployerRating } from "@/components/completion/Reviews";
 import { rateLimitMessage } from "@/lib/request-errors";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -6,6 +7,7 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { createPortal } from "react-dom";
 import TaskDetail from "@/components/TaskDetail/TaskDetail";
+import RecommendedTasks from "./RecommendedTasks";
 import type { Task } from "@/components/TaskDetail/types";
 import { getAccessToken } from "@/lib/auth-api";
 import { getTaskCategories, type TaskCategory } from "@/lib/task-api";
@@ -21,6 +23,9 @@ type ApiLocation = {
 };
 
 type ApiTask = {
+  employer_user_id?: string;
+  employer_average_rating?: number | null;
+  employer_rating_count?: number | null;
   task_id: string;
   category_id: string;
   category_name: string;
@@ -212,6 +217,9 @@ function adaptTask(source: ApiTask): Task {
     categoryName: source.category_name,
 
     title: source.title,
+    employerUserId: source.employer_user_id,
+    employerRating: source.employer_average_rating,
+    employerRatingCount: source.employer_rating_count,
     description: source.description,
     deliveryCriteria: source.delivery_criteria,
 
@@ -1056,6 +1064,7 @@ export default function HomePage() {
             </aside>
 
             <section className={styles.mainContent}>
+              <RecommendedTasks tasks={tasks}/>
               <div className={styles.intro}>
                 <div className={styles.introText}>
                   <h1>کارهای مناسب مهارتتان را پیدا کنید</h1>
@@ -1182,6 +1191,7 @@ export default function HomePage() {
                         </div>
 
                         <h2>{task.title}</h2>
+                        <EmployerRating userId={task.employerUserId} average={task.employerRating} count={task.employerRatingCount}/>
 
                         <p className={styles.description}>{task.description}</p>
 

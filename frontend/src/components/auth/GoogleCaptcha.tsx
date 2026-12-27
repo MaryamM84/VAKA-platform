@@ -14,17 +14,20 @@ type Recaptcha = {
 };
 
 export default function GoogleCaptcha({
-  siteKey, onChange,
+  siteKey, onChange, onUnavailable,
 }: {
   siteKey: string;
+  onUnavailable?: () => void;
   onChange: (token: string, message?: string) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const widget = useRef<number | undefined>(undefined);
   const [ready, setReady] = useState(false);
   const unavailable = useCallback(() => {
-    if (host.current) onChange("", "اتصال به کپچای گوگل برقرار نشد. دوباره تلاش کنید.");
-  }, [onChange]);
+    if (!host.current) return;
+    if (onUnavailable) onUnavailable();
+    else onChange("", "کپچای گوگل در دسترس نیست. دوباره تلاش کنید.");
+  }, [onChange, onUnavailable]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {

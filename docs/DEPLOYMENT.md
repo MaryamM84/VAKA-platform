@@ -1,6 +1,6 @@
 # VAKA Platform – Production Deployment Guide
 
-**Last updated:** December 18, 2026
+**Last updated:** December 26, 2026
 
 ## 1. Overview
 
@@ -16,7 +16,52 @@ Docker Compose manages the application containers. Nginx runs on the host machin
 
 GitHub Actions is used for CI/CD. It runs tests, builds and publishes Docker images, and deploys the latest application images to the VPS through a self-hosted GitHub Actions runner.
 
-## 2. Production Architecture
+## 2. Server Environment and Access
+
+### Server Environment
+
+The production server runs the following software:
+
+| Component | Verified Configuration |
+|---|---|
+| Operating System | Ubuntu 24.04.5 LTS |
+| Docker Engine | 29.1.3 |
+| Docker Compose | 2.40.3 |
+| Git | 2.43.0 |
+| System Timezone | Etc/UTC |
+| Time Synchronization | NTP enabled and synchronized |
+
+These versions and settings were verified on December 26, 2026.
+
+### SSH Access
+
+Production server administration is performed through SSH using a dedicated non-root account.
+
+Connect using:
+
+```bash
+ssh <SSH_USER>@<SERVER_HOST>
+```
+
+The production SSH configuration enforces key-based authentication:
+
+| SSH Setting | Configuration |
+|---|---|
+| Public key authentication | Enabled |
+| Password authentication | Disabled |
+| Keyboard-interactive authentication | Disabled |
+| Direct root login | Disabled |
+
+The administrative account uses `sudo` for privileged operations.
+
+**Security requirements:**
+
+- Never commit private SSH keys or server credentials to the repository.
+- Store the production hostname/IP address and connection-specific information in an approved private team record.
+- Do not publish private network addresses or sensitive infrastructure details in this repository.
+- Keep private SSH keys securely stored on authorized administrator devices.
+
+## 3. Production Architecture
 
 The production environment consists of the following services:
 
@@ -48,7 +93,7 @@ The main application domains are accessible over HTTPS.
 
 The additional Nginx listeners on ports `3001` and `8001` are test routes. Their external dependencies and production requirements have not been fully verified. They should not be removed or repurposed without further investigation.
 
-## 3. Docker Compose
+## 4. Docker Compose
 
 The production environment is managed using `docker-compose.yml`.
 
@@ -86,22 +131,34 @@ Health-based service dependencies are configured:
 - Backend starts after the database becomes healthy.
 - Frontend starts after the backend becomes healthy.
 
-## 4. Environment Variables and Secrets
+## 5. Environment Variables and Secrets
 
-Sensitive configuration is stored in environment files and must not be committed to Git.
+The following variable names are used by the application configuration. Their actual values must remain in private environment files.
 
-The production environment uses:
+| Variable | Purpose |
+|---|---|
+| `DB_PASSWORD` | Database password used by Docker Compose |
+| `SECRET_KEY` | Django application secret |
+| `DEBUG` | Django debug-mode configuration |
+| `CSRF_TRUSTED_ORIGINS` | Trusted origins for CSRF protection |
+| `AVALAI_API_KEY` | API authentication for the AvalAI provider |
+| `AVALAI_BASE_URL` | AvalAI API endpoint |
+| `AVALAI_MODEL` | Selected AvalAI model |
+| `AVALAI_TIMEOUT_SECONDS` | API request timeout |
+| `FERZZ_API_TOKEN` | Authentication token for the Ferzz integration |
+| `FERZZ_SMS_CODE_FIELD` | SMS verification response field |
+| `VERIFICATION_PII_ENCRYPTION_KEY` | Encryption key for verification-related personal data |
+| `VERIFICATION_PII_HASH_KEY` | Hashing key for verification-related personal data |
+| `WALLET_PAYMENT_GATEWAY_ADAPTER` | Payment gateway adapter configuration |
+| `VAKA_ALLOW_SIMULATED_DEPOSITS` | Controls simulated deposit behavior |
+| `VAKA_MEDIA_ROOT` | Application media storage location |
+| `VAKA_PRICE_DATA_SOURCE` | Price data source selection |
+| `VAKA_PUBLIC_MEDIA_ORIGIN` | Public media origin configuration |
+| `VAKA_RUN_LIVE_PRICE_SMOKE` | Live price integration smoke-test flag |
 
-- Root `.env` for Docker Compose variables, including `DB_PASSWORD`.
-- `backend/.env` for backend application settings, including database credentials, `SECRET_KEY`, and `DEBUG`.
+Some variables are optional or feature-specific. Their exact values and secret material must never be included in this document.
 
-These files must remain private and must not be included in commits, logs, screenshots, or public documentation.
-
-Never store actual passwords, tokens, encryption keys, or secret values in this guide.
-
-Environment files should be backed up securely and separately from the public repository.
-
-## 5. Firewall Configuration (UFW)
+## 6. Firewall Configuration (UFW)
 
 The VPS firewall is managed using **UFW (Uncomplicated Firewall)**.
 
@@ -155,9 +212,7 @@ Verify listening network ports:
 sudo ss -lntp
 ```
 
-**Security note:** SSH is currently permitted on TCP port 22. Additional SSH hardening, such as key-only authentication, root-login restrictions, and intrusion-prevention configuration, should not be considered completed without separate verification.
-
-## 6. Health Checks and Monitoring
+## 7. Health Checks and Monitoring
 
 ### Check Docker Services
 
@@ -237,7 +292,7 @@ A successful frontend HTTP response and a successful backend health response ind
 
 The production frontend and backend health endpoints were verified successfully after the firewall configuration was applied.
 
-## 7. Automated Deployment (GitHub Actions)
+## 8. Automated Deployment (GitHub Actions)
 
 VAKA uses GitHub Actions for continuous integration and deployment.
 
@@ -311,7 +366,7 @@ The backend verification accepts HTTP `200` or `401`, since an unauthenticated r
 
 The self-hosted runner connection and deployment workflow were restored and verified through successful workflow reruns.
 
-## 8. Safe Restart Operations
+## 9. Safe Restart Operations
 
 To restart all application services:
 
@@ -335,7 +390,7 @@ Avoid destructive Docker commands, especially commands that remove volumes.
 
 For normal application updates, use the established CI/CD deployment workflow rather than manually rebuilding or replacing production containers.
 
-## 9. Nginx Management
+## 10. Nginx Management
 
 Nginx runs on the host machine and forwards incoming requests to the Docker-published localhost ports.
 
@@ -353,7 +408,7 @@ sudo systemctl reload nginx
 
 Do not remove the test listeners on ports `3001` and `8001` until their dependencies and requirements have been verified.
 
-## 10. Security Considerations
+## 11. Security Considerations
 
 The following production security measures are currently configured:
 
@@ -368,12 +423,11 @@ The following production security measures are currently configured:
 
 Additional security work must be tracked separately. In particular:
 
-- SSH authentication hardening has not been independently verified.
 - The need for additional firewall restrictions should be reviewed against actual network and Nginx requirements.
 - The test listeners on ports `3001` and `8001` require further review.
 - Secrets and database backups must remain protected and must never be published.
 
-## 11. Backup and Recovery
+## 12. Backup and Recovery
 
 The database uses persistent Docker storage through the `postgres_data` volume.
 
@@ -392,7 +446,7 @@ Recommended requirements:
 
 **Important:** Do not delete the `postgres_data` volume or existing database backups during routine deployment or cleanup.
 
-## 12. Current Deployment Status and Limitations
+## 13. Current Deployment Status and Limitations
 
 The production environment has been verified with the following components:
 
@@ -416,7 +470,6 @@ The following items remain outside the scope of verified completion:
 - A separate staging environment.
 - Automated and off-server database backup retention.
 - A tested database recovery procedure.
-- Additional SSH hardening.
 - Independent verification of the Nginx test routes and their external dependencies.
 
-This document describes the verified production deployment configuration as of December 18, 2026. It should be updated whenever the infrastructure, firewall rules, deployment workflow, or application architecture changes.
+This document describes the verified production deployment configuration as of December 26, 2026. It should be updated whenever the infrastructure, firewall rules, deployment workflow, or application architecture changes.

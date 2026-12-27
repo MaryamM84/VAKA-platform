@@ -37,7 +37,7 @@ class CaptchaProofPermission(BasePermission):
         if not getattr(settings, "CAPTCHA_ENABLED", True):
             return True
 
-        # BidSubmissionView also serves GET /api/offers/bids/; only POST is protected.
+        # CAPTCHA proofs are consumed only for protected POST requests.
         if request.method != "POST":
             return True
 

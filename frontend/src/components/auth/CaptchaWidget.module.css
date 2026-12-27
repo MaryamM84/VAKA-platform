@@ -308,7 +308,8 @@
 .googleLayer {
   position: fixed;
   inset: 0;
-  z-index: 2147483000;
+  /* Google mounts its challenge directly under body at z-index 2000000000. */
+  z-index: 1999999999;
   background: #102e2a72;
   backdrop-filter: blur(5px);
 }
@@ -316,6 +317,28 @@
   position: fixed;
   inset: 0;
   overflow: auto;
+}
+/* Override Google's inline anchor coordinates, preserving its visibility and sizing. */
+body:has(> .googleLayer) > div:has(> div > iframe[src*="/recaptcha/api2/bframe"]) {
+  position: fixed !important;
+  inset: 0 !important;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  max-width: 100vw;
+  max-height: 100dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  /* Keep Google's click-away layer active over the verification dialog. */
+  & > div:first-child {
+    background: #102e2a72 !important;
+    opacity: 1 !important;
+    backdrop-filter: blur(5px);
+  }
+  & > :global(.g-recaptcha-bubble-arrow) {
+    display: none;
+  }
 }
 .google > div {
   display: flex;

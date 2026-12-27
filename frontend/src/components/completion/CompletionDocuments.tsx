@@ -8,6 +8,17 @@ import styles from "./Completion.module.css";
 const imagePattern = /\.(avif|gif|jpe?g|png|webp)(?:[?#]|$)/i;
 const isImage = (url: string) => imagePattern.test(url);
 
+function evidenceLink(value: string): URL | null {
+  try {
+    if (!/^https:\/\//i.test(value)) return null;
+    const url = new URL(value);
+    if (url.username || url.password || url.href.length > 2048) return null;
+    return url;
+  } catch {
+    return null;
+  }
+}
+
 function documentName(url: string) {
   try {
     return decodeURIComponent(new URL(url).pathname.split("/").pop() || "مدرک تحویل");
@@ -25,7 +36,7 @@ export function CompletionDocuments({ links, onChange, compact = false }: {
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
   const [replacing, setReplacing] = useState("");
-  const safeLinks = links.filter(url => /^https:\/\//i.test(url));
+  const safeLinks = links.filter(url => evidenceLink(url) !== null);
   const images = safeLinks.filter(isImage);
   const documents = safeLinks.filter(url => !isImage(url));
   const editing = !!onChange;
@@ -39,22 +50,21 @@ export function CompletionDocuments({ links, onChange, compact = false }: {
 
   function add() {
     if (!onChange) return;
-    try {
-      const url = new URL(value.trim());
-      if (url.protocol !== "https:" || url.username || url.password || url.href.length > 2048) throw new Error();
-      if (kind === "image" && !isImage(url.href)) {
-        setError("لینک مستقیم تصویر را با پسوند JPG، PNG یا WebP وارد کنید.");
-        return;
-      }
-      if ((!replacing && links.length >= 10) || links.some(item => item === url.href && item !== replacing)) {
-        setError("حداکثر ۱۰ لینک متفاوت قابل ثبت است.");
-        return;
-      }
-      onChange(replacing ? links.map(item => item === replacing ? url.href : item) : [...links, url.href]);
-      setKind(null);
-    } catch {
+    const url = evidenceLink(value.trim());
+    if (!url) {
       setError("یک لینک HTTPS معتبر وارد کنید.");
+      return;
     }
+    if (kind === "image" && !isImage(url.href)) {
+      setError("لینک مستقیم تصویر را با پسوند JPG، PNG یا WebP وارد کنید.");
+      return;
+    }
+    if ((!replacing && links.length >= 10) || links.some(item => item === url.href && item !== replacing)) {
+      setError("حداکثر ۱۰ لینک متفاوت قابل ثبت است.");
+      return;
+    }
+    onChange(replacing ? links.map(item => item === replacing ? url.href : item) : [...links, url.href]);
+    setKind(null);
   }
 
   const imageTiles = images.map((url, index) => <div className={styles.mediaTile} key={url}>

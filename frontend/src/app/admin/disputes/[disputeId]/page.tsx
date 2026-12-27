@@ -17,7 +17,6 @@ import {
 } from "@/lib/dispute-api";
 
 import { date, number, errorText } from "@/components/admin/shared";
-import { FilePreview } from "./FilePreview";
 import styles from "../Disputes.module.css";
 
 const statusLabels: Record<string, string> = {
@@ -972,7 +971,23 @@ export default function DisputeDetailPage() {
                 </div>
               </header>
 
-              <FilePreview url={previewUrl} name={previewName} type={previewType} />
+              {previewType.startsWith("image/") ? (
+                <div className={styles.filePreviewBody}>
+                  <img src={previewUrl} alt={previewName} />
+                </div>
+              ) : previewType === "application/pdf" ||
+                previewType.startsWith("text/") ? (
+                <iframe
+                  className={styles.filePreviewFrame}
+                  src={previewUrl}
+                  title={previewName}
+                />
+              ) : (
+                <div className={styles.filePreviewUnsupported}>
+                  پیش‌نمایش این نوع فایل در مرورگر پشتیبانی نمی‌شود. از گزینه
+                  «دانلود فایل» استفاده کنید.
+                </div>
+              )}
             </section>
           </div>
         )}

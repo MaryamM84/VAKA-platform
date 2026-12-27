@@ -20,6 +20,10 @@ from .sentry import capture_unhandled_exception
 logger = logging.getLogger("vaka.api_errors")
 
 
+async def _async_error_body(body):
+    yield body
+
+
 class APIErrorEnvelopeMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
@@ -64,10 +68,6 @@ class APIErrorEnvelopeMiddleware:
         ):
             return response
 
-        if response.streaming:
-            # Do not consume streaming responses.
-            return response
-
         payload = getattr(
             response,
             "_api_error_payload",
@@ -78,7 +78,7 @@ class APIErrorEnvelopeMiddleware:
             source = None
             content_type = response.get("Content-Type", "")
 
-            if "json" in content_type.lower():
+            if not response.streaming and "json" in content_type.lower():
                 try:
                     if len(response.content) <= 64 * 1024:
                         source = json.loads(response.content)
@@ -116,18 +116,26 @@ class APIErrorEnvelopeMiddleware:
             )
 
         # Replace the HTTP response body with the canonical error envelope.
-        response.content = json.dumps(
+        body = json.dumps(
             payload,
             ensure_ascii=False,
             separators=(",", ":"),
         ).encode("utf-8")
 
+        if response.streaming:
+            # Replace the iterator without reading the original file or stream.
+            response.streaming_content = _async_error_body(body) if response.is_async else (body,)
+        else:
+            response.content = body
+
+        for header in ("Content-Disposition", "Content-Encoding", "Content-Range", "ETag", "Content-MD5"):
+            del response[header]
         response["Content-Type"] = "application/json; charset=utf-8"
         response["Cache-Control"] = "no-store"
 
         if response.has_header("Content-Length"):
             response["Content-Length"] = str(
-                len(response.content)
+                len(body)
             )
 
         return response

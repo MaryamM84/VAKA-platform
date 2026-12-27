@@ -1,11 +1,13 @@
 import json
+from io import BytesIO
 from unittest.mock import patch
 
-from django.http import Http404, HttpResponse, JsonResponse
-from django.test import Client, SimpleTestCase, override_settings
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse, StreamingHttpResponse
+from django.test import Client, RequestFactory, SimpleTestCase, override_settings
 from django.urls import path
 
 from rest_framework.exceptions import (
+    APIException,
     AuthenticationFailed,
     NotAuthenticated,
     NotFound,
@@ -18,6 +20,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from config.api_errors import error_payload
+from config.error_middleware import APIErrorEnvelopeMiddleware
 from tasks.lifecycle.errors import TaskTransitionConflict
 
 
@@ -69,6 +72,9 @@ class ErrorView(APIView):
             raise RuntimeError(
                 "SELECT password FROM private_table; token=secret"
             )
+
+        if kind == "service_failure":
+            raise APIException("Internal service diagnostic.")
 
         if kind == "unsafe400":
             raise ValidationError({
@@ -593,10 +599,13 @@ class GlobalAPIErrorHandlerTests(SimpleTestCase):
             log_unhandled_api_exception,
         )
 
-        try:
+        def failing_operation():
             raise RuntimeError(
                 "secret=hidden FROM accounts WHERE password"
             )
+
+        try:
+            failing_operation()
         except RuntimeError as exc:
             with self.assertLogs(
                 "vaka.api_errors",
@@ -610,8 +619,52 @@ class GlobalAPIErrorHandlerTests(SimpleTestCase):
         msg = "\n".join(log.output)
 
         self.assertIn("RuntimeError", msg)
+        self.assertIn("test_no_secret_or_raw_body_logging_in_exception_handler:", msg)
+        self.assertIn("failing_operation:", msg)
         self.assertNotIn("secret=hidden", msg)
         self.assertNotIn("password", msg)
+
+    @override_settings(DEBUG=False)
+    def test_handled_server_exception_logs_stack_once(self):
+        with self.assertLogs("vaka.api_errors", level="ERROR") as logs:
+            response = self.client.get("/api/test/errors/service_failure/")
+
+        self.assertEqual(response.json(), error_payload(500))
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn("stack=", logs.output[0])
+        self.assertIn("api-test-errors", logs.output[0])
+        self.assertNotIn("Internal service diagnostic", logs.output[0])
+
+    def test_file_error_replaces_body_and_private_file_headers(self):
+        file = BytesIO(b"private document")
+        response = FileResponse(file, filename="private.txt", status=503)
+        self.addCleanup(response.close)
+        response["Retry-After"] = "10"
+        middleware = APIErrorEnvelopeMiddleware(lambda request: response)
+
+        with self.assertLogs("vaka.api_errors", level="ERROR"):
+            result = middleware(RequestFactory().get("/api/download/"))
+
+        self.assertEqual(file.tell(), 0)
+        body = b"".join(result.streaming_content)
+        self.assertEqual(json.loads(body), error_payload(503))
+        self.assertEqual(result["Content-Length"], str(len(body)))
+        self.assertNotIn("Content-Disposition", result)
+        self.assertIsNone(result.file_to_stream)
+        self.assertEqual(result["Retry-After"], "10")
+
+    async def test_async_streaming_error_uses_public_envelope(self):
+        async def original_body():
+            self.fail("The original error stream should never be read")
+            yield b""
+
+        response = StreamingHttpResponse(original_body(), status=404)
+        middleware = APIErrorEnvelopeMiddleware(lambda request: response)
+        result = middleware(RequestFactory().get("/api/download/"))
+
+        self.assertTrue(result.is_async)
+        body = b"".join([chunk async for chunk in result.streaming_content])
+        self.assertEqual(json.loads(body), error_payload(404))
 
     # Test 24
     def test_error_detail_list_length_is_bounded(self):
@@ -624,6 +677,20 @@ class GlobalAPIErrorHandlerTests(SimpleTestCase):
             len(payload["error"]["details"]),
             30,
         )
+
+    def test_detail_list_and_private_field_instructions_remain_actionable(self):
+        payload = error_payload(400, {
+            "detail": ["Choose another time."],
+            "non_field_errors": ["Review the date."],
+            "password_confirm": ["Passwords do not match."],
+            "token": ["private-value"],
+        })
+        details = payload["error"]["details"]
+        self.assertIn({"field": "password_confirm", "message": "Passwords do not match."}, details)
+        self.assertIn({"field": "token", "message": "Invalid value."}, details)
+        self.assertIn({"field": "non_field_errors", "message": "Choose another time."}, details)
+        self.assertIn({"field": "non_field_errors", "message": "Review the date."}, details)
+        self.assertEqual(error_payload(400, payload), payload)
 
     @patch("config.exception_handler.capture_unhandled_exception")
     def test_unhandled_drf_exception_passes_request_to_sentry(self, mock_capture):

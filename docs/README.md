@@ -10,6 +10,7 @@ VAKA is a two-sided services platform where employers create tasks and executors
 | --- | --- |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | System components, data flow, technical decisions, and planned modules |
 | [API.md](API.md) | API entry points, authentication, task lifecycle, and worker profile endpoints |
+| [AI.md](AI.md) | Task consistency, wage suggestions and personalized recommendations, with demo steps and evaluation evidence |
 | [DATABASE.md](DATABASE.md) | Implemented models, relationships, migrations, location storage, and ERD status |
 | [BUSINESS_RULES.md](BUSINESS_RULES.md) | Current authorization and task/bid rules; proposed rules kept separate |
 | [TESTING.md](TESTING.md) | Local checks, test commands, test data, and PR verification |
@@ -17,8 +18,6 @@ VAKA is a two-sided services platform where employers create tasks and executors
 | [dispute-settlement-api.md](dispute-settlement-api.md) | Delivery, receipts and disputes API |
 | [staging-deployment.md](staging-deployment.md) | CI and staging verification status |
 | [Sprint 4 technical evidence](evidence/sprint-4/README.md) | Test report, API export and evidence index |
-
-The earlier `AI_USAGE.md` index entry pointed to a file not present in the reviewed baseline; restore the link if that document is added.
 
 ## Repository layout
 

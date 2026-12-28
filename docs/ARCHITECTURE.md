@@ -110,7 +110,7 @@ flowchart TD
 
 **Problem and rationale.** Publication, bid acceptance, delivery and dispute handling can all change the same task. A transition permitted during delivery can be invalid during bidding. Giving each source state its allowed destinations lets every caller use the same rules. The lifecycle engine adds checks that depend on the event, actor, deadline and recorded evidence.
 
-**Implementation.** `state_for(task.status)` selects a concrete `TaskState`. Its `validate(target)` checks the outgoing edge. On a locked task row inside a transaction, `transition_task_locked` validates the event, updates the status, increments the version and appends a `TaskStatusHistory` entry. The state classes encode the 18 transitions among 12 states specified in FS §7.2. [State classes](../backend/tasks/lifecycle/states.py) · [Transition engine](../backend/tasks/lifecycle/engine.py)
+**Implementation.** `state_for(task.status)` selects a concrete `TaskState`. Its `validate(target)` checks the outgoing edge. On a locked task row inside a transaction, `transition_task_locked` validates the event, updates the status, increments the version and appends a `TaskStatusHistory` entry. The 12 task states allow the 18 transitions listed below. [State classes](../backend/tasks/lifecycle/states.py) · [Transition engine](../backend/tasks/lifecycle/engine.py)
 
 | Current state | Permitted next states |
 | --- | --- |

@@ -8,34 +8,78 @@ The earlier T3-02 design is retained below; Sprint 4 source at `e5c4b58` integra
 
 ## System overview
 
+VAKA uses a **modular monolith** for its business logic. One Django project registers eight domain apps, exposes them through one URL configuration and deploys them together behind Gunicorn. The apps communicate through Python calls and share one transactional database. Next.js has a separate build and uses the API over HTTP. [System diagram](../README.md#architecture-and-repository-structure) · [Django settings](../backend/config/settings.py) · [Compose services](../docker-compose.yml)
+
+### Domain responsibilities
+
+| Module | Responsibility |
+| --- | --- |
+| `accounts` | Authentication, roles, profiles, skills, availability, service areas and identity verification |
+| `tasks` | Task catalog, publication, discovery queries and lifecycle transitions with status history |
+| `offers` | Bid submission, withdrawal and employer selection |
+| `execution` | Executor workspace, progress reports, delivery and employer monitoring |
+| `payments` | Wallets, escrow reservations, ledger entries, expenses and settlement |
+| `reviews` | Dispute cases, private evidence, arbitration and post-task ratings |
+| `discovery` | Public landing statistics and recommendations assembled from tasks, bids and profiles |
+| `notifications` | In-app notifications, unread counts, read status and task reminders |
+| `ai` | Python package called by task endpoints for recommendations, price suggestions and consistency checks |
+
+### Calls within the backend
+
 ```mermaid
-flowchart LR
-    U[Employer / Executor browser] --> F[Next.js + TypeScript frontend]
-    F -->|REST / JSON over HTTP| API[Django REST Framework API]
-    API --> AUTH[Accounts / JWT / permissions]
-    API --> TASKS[Tasks / catalog / discovery]
-    API --> BIDS[Offers / bidding]
-    API --> DB[(PostgreSQL with PostGIS functionality)]
-    AUTH --> DB
-    TASKS --> DB
-    BIDS --> DB
+flowchart TD
+    Discovery[discovery] -->|Public worker profiles| Accounts[accounts]
+    Discovery -->|Task discovery queries| Tasks[tasks]
+    Discovery -->|Bid data| Offers[offers]
+    Offers -->|Advance task state| Tasks
+    Offers -->|Reserve funds| Payments[payments]
+    Execution[execution] -->|Record delivery| Tasks
+    Execution -->|Notify participants| Notifications[notifications]
+    Reviews[reviews] -->|Dispute escrow hold| Payments
+    Reviews -->|Open dispute on task| Tasks
+    Tasks -->|Rank eligible tasks| AI[ai]
 ```
 
-The frontend uses the Next.js App Router (`frontend/src/app/`) and calls the backend with `NEXT_PUBLIC_API_BASE_URL`. The backend provides REST endpoints, Django models and migrations, JWT-based authentication, and Swagger/OpenAPI documentation through drf-spectacular.
+Accepting a bid locks the task and moves it from `OPEN` to `FUNDING_PENDING`. The offer service calls the payment module to reserve funds and uses the verified hold to complete assignment. Because the modules share a transaction, the bid decision, task history, escrow and wallet ledger commit together. [Bid acceptance](../backend/offers/employer_bid_decisions.py) · [Payment service](../backend/payments/services.py)
 
-## Backend applications
+### Technology choices
 
-| App | Present implementation / observed scope |
+| Area | Technology | Reason it fits this design |
+| --- | --- | --- |
+| Web interface | Next.js App Router, React and TypeScript | File-based routes organize employer and executor screens. Typed API helpers give screens a common representation of requests and responses. |
+| Business logic and API | Django, Django REST Framework and Gunicorn | Django groups models and migrations by domain. DRF handles serialization and permissions at the HTTP boundary. Gunicorn serves the shared WSGI application. |
+| Authentication and API contract | Simple JWT and drf-spectacular | Access and refresh tokens support the separate web client. The generated OpenAPI schema exposes endpoint contracts for integration. |
+| Persistence and location | PostgreSQL and PostGIS | Row locks and transactions coordinate task assignment with wallet movements. Spatial queries support nearby-task discovery using distances in metres. |
+| Uploaded files | Django storage and filesystem directories | Separate public and private roots allow avatar delivery and permission-checked access to verification documents and evidence. |
+| Recommendations | In-process Python services and provider adapters | Task endpoints reuse ranking logic locally and can opt into AvalAI model calls through configuration. |
+| Deployment | Docker Compose | Separate frontend, backend and database services reproduce the application topology with a persistent database volume. |
+
+See the [frontend dependencies](../frontend/package.json), [task API client](../frontend/src/lib/task-api.ts), [API routes](../backend/config/urls.py), [private storage](../backend/accounts/storage.py) and [AI adapters](../backend/ai/adapters/).
+
+## Frontend architecture
+
+The web application is a single Next.js App Router project. Routes under `src/app` organize navigation by workflow, including the marketplace, employer and worker workspaces, profiles and administration. The root layout sets Persian right-to-left rendering and mounts the header, footer, admin access context and notification provider across routes. [Routes](../frontend/src/app/) · [Root layout](../frontend/src/app/layout.tsx)
+
+| Responsibility | Implementation and rationale |
 | --- | --- |
-| `accounts` | User, roles, OTP/password authentication, executor profile, worker skills, preferences, service area, availability, verification |
-| `tasks` | Task/category data, CRUD and discovery, plus FS-based GoF State Pattern in `tasks/lifecycle/` (`states.py`, `engine.py`, `errors.py`) |
-| `offers` | Bid submission/update/withdrawal, employer decisions, and bid history; selection moves Task to `FUNDING_PENDING` before verified funding |
-| `execution` | Guarded execution start, executor workspace, persisted progress/delivery and employer monitoring |
-| `payments` | Escrow lifecycle, persisted wallet/ledger, expense reimbursement, employer approval and arbitration settlement |
-| `reviews` | Persisted dispute lifecycle, party and ARBITER APIs, private evidence and audit history |
-| `discovery`, `notifications` | Application scaffolds; actual task-discovery API is implemented in `tasks/views.py` in the inspected snapshot |
+| Rendering and interaction | Server Components can compose a page and export metadata, as on the home page. Interactive screens use React Client Components for browser events, effects and form state. Some route files implement this interaction directly, while others delegate it to feature components. |
+| Components and state | Feature folders in `src/components` group workflows such as task creation and verification. The task wizard owns its step, form data and validation errors. React Context gives multiple screens access to the same notification feed. |
+| HTTP integration | TypeScript modules in `src/lib` expose operations such as `createTask` and `publishEmployerTask`. Both use the task API helper to build requests against `NEXT_PUBLIC_API_BASE_URL`, attach the access token and handle API errors. Django checks permissions and persists task state. |
+| Presentation | Global CSS loads Tailwind and the Vazirmatn font and defines shared colors. CSS Modules scope styles to individual screens and components. |
 
-The later OpenAPI file also includes worker-neighborhood and worker-statistics endpoints. This may be ahead of the earlier backend ZIP, so confirm the target branch before release.
+### Example flow — creating and publishing a task
+
+```mermaid
+flowchart TD
+    Page["App Router page: /employer/tasks/create"] -->|Renders| Wizard["TaskCreationWizard · Client Component"]
+    Wizard -->|Form data| Create["task-api.ts · createTask"]
+    Create -->|POST /api/tasks/| API["Django REST API"]
+    API -->|Created task ID via client| Wizard
+    Wizard -->|Publish action and saved ID| Publish["employer-api.ts · publishEmployerTask"]
+    Publish -->|POST to task publish endpoint| API
+```
+
+Saving a draft stops after creation. Publishing uses the returned task ID for a second request. If publication fails, the wizard displays the error and keeps the ID so a retry from the same mounted form reuses the draft. [Route](../frontend/src/app/employer/tasks/create/page.tsx) · [Wizard](../frontend/src/components/task-creation/TaskCreationWizard.tsx) · [Task client](../frontend/src/lib/task-api.ts) · [Employer client](../frontend/src/lib/employer-api.ts)
 
 ## Authentication and authorization
 

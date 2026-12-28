@@ -80,11 +80,9 @@ Publication validation covers required text, active category, estimated duration
 
 [Open task lifecycle diagram](src/mermaid-diagram.png)
 
-![Tasks, Bids & Cancellation ERD](src/erd/03%20-%20Tasks%2C%20Bids%20%26%20Cancellation.svg)
+For the tables behind the lifecycle, see the [database design](DATABASE.md) and [editable ERD](src/VAKA-Database-ERD.drawio).
 
-[Open Tasks, Bids & Cancellation ERD](src/erd/03%20-%20Tasks%2C%20Bids%20%26%20Cancellation.svg)
-
-The SVG above is the visual reference. The authoritative transition list below is derived from FS Section 7.2. Keep the SVG synchronized with that list.
+The transition list below follows FS Section 7.2.
 
 ### Allowed task transitions
 
@@ -185,7 +183,7 @@ The supplied ERD includes assignment, escrow/ledger, dispute, reviews, recommend
 - `backend/payments/lifecycle.py`, `backend/reviews/dispute_lifecycle.py`, `backend/payments/settlement.py`, `backend/payments/strategies.py`, `backend/reviews/services.py`
 - `backend/tests/test_task_lifecycle_fs.py`
 - `frontend/src/app/`, `frontend/src/lib/`
-- Diagrams in this repository: `docs/src/mermaid-diagram.png` and `docs/src/erd/`
+- Diagrams in this repository: `docs/src/mermaid-diagram.png` and the [database ERD](src/VAKA-Database-ERD.drawio)
 - Supplied archive reference: `architecture/Technology-Stack.md` and `architecture/erd/`
 
 ## Sprint 4 — Execution and settlement architecture

@@ -1,0 +1,77 @@
+# Anonymous requests to each listed method must receive an authentication challenge.
+/api/admin/executors/ GET
+/api/admin/worker-verifications/ GET
+/api/admin/worker-verifications/{executor_profile_id}/ GET
+/api/admin/worker-verifications/{executor_profile_id}/approve/ POST
+/api/admin/worker-verifications/{executor_profile_id}/documents/{document_id}/download/ GET
+/api/admin/worker-verifications/{executor_profile_id}/reject/ POST
+/api/admin/worker-verifications/applications/ GET
+/api/arbiter/disputes/ GET
+/api/arbiter/disputes/{dispute_id}/ GET
+/api/arbiter/disputes/{dispute_id}/close/ POST
+/api/arbiter/disputes/{dispute_id}/decision/ POST
+/api/arbiter/disputes/{dispute_id}/start-review/ POST
+/api/discovery/recommendations/ GET
+/api/disputes/mine/ GET
+/api/employer/tasks/{task_id}/approve-delivery/ POST
+/api/employer/tasks/{task_id}/delivery/ GET
+/api/employer/tasks/{task_id}/executor/ GET
+/api/employer/tasks/{task_id}/progress-reports/ GET
+/api/executor/tasks/ GET
+/api/executor/tasks/{task_id}/ GET
+/api/executor/tasks/{task_id}/delivery/ GET POST
+/api/executor/tasks/{task_id}/private-details/ GET
+/api/executor/tasks/{task_id}/progress-reports/ GET POST
+/api/manage/task-categories/ GET POST
+/api/manage/task-categories/{category_id}/ GET PUT PATCH
+/api/notifications/ GET
+/api/notifications/{notification_id}/read/ PATCH
+/api/notifications/read-all/ POST
+/api/notifications/unread-count/ GET
+/api/offers/bids/ GET POST
+/api/offers/bids/{bid_id}/ GET PATCH DELETE
+/api/offers/employer/bids/ GET
+/api/offers/employer/bids/{bid_id}/ GET
+/api/offers/employer/bids/{bid_id}/accept/ POST
+/api/offers/employer/bids/{bid_id}/assignment-preview/ GET
+/api/offers/employer/bids/{bid_id}/reject/ POST
+/api/offers/employer/tasks/{task_id}/bids/ GET
+/api/profile/me/ GET PATCH
+/api/profile/me/availability/ GET POST PATCH
+/api/profile/me/availability/{availability_id}/ PATCH DELETE
+/api/profile/me/avatar/ GET POST PATCH DELETE
+/api/profile/me/preferences/ GET PATCH
+/api/profile/me/service-area/ GET PATCH
+/api/profile/me/service-area/neighborhoods/ GET POST
+/api/profile/me/service-area/neighborhoods/{neighborhood_id}/ DELETE
+/api/profile/me/skills/ GET POST
+/api/profile/me/skills/{worker_skill_id}/ PATCH DELETE
+/api/profile/me/statistics/ GET
+/api/profile/me/verification/ GET
+/api/profile/me/verification/documents/ POST
+/api/profile/me/verification/documents/{document_id}/ DELETE
+/api/profile/me/verification/identity/ GET PUT
+/api/profile/me/verification/submit/ POST
+/api/profile/saved-tasks/ GET
+/api/profile/saved-tasks/{task_id}/ PUT DELETE
+/api/tasks/ GET POST
+/api/tasks/{task_id}/ PATCH DELETE
+/api/tasks/{task_id}/cancel/ POST
+/api/tasks/{task_id}/disputes/ GET POST
+/api/tasks/{task_id}/disputes/{dispute_id}/ GET
+/api/tasks/{task_id}/disputes/{dispute_id}/evidence/ POST
+/api/tasks/{task_id}/disputes/{dispute_id}/evidence/{evidence_id}/ GET
+/api/tasks/{task_id}/expense-claims/ GET POST
+/api/tasks/{task_id}/expense-claims/{claim_id}/approve/ POST
+/api/tasks/{task_id}/expense-claims/{claim_id}/receipts/{receipt_id}/ GET
+/api/tasks/{task_id}/expense-claims/{claim_id}/reject/ POST
+/api/tasks/{task_id}/publish/ POST
+/api/tasks/{task_id}/rating-eligibility/ GET
+/api/tasks/{task_id}/ratings/ POST
+/api/tasks/{task_id}/start/ POST
+/api/tasks/ai-consistency/ POST
+/api/tasks/price-suggestion/ POST
+/api/wallet/deposit/ POST
+/api/wallet/summary/ GET
+/api/wallet/transactions/ GET
+/api/wallet/transactions/{transaction_id}/ GET

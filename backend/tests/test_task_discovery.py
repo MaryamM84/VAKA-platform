@@ -244,6 +244,111 @@ class TaskDiscoveryTests(APITestDataMixin, APITestCase):
         self.assertEqual({r["task_id"] for r in self.results(search="Kitchen")},
                          {str(kitchen.pk), str(sofa.pk)})
 
+    def test_search_and_location_treat_special_characters_as_literal_data(self):
+        label = "O'Brien <north> 50%_"
+        self.assert_literal_task_search(label, [label.replace("%_", "km")])
+
+    def test_search_and_location_escape_each_like_wildcard(self):
+        label = "O'Brien <north> 50%_discount"
+        self.assert_literal_task_search(label, [label.replace("%", "percent"), label.replace("_", "X")])
+
+    def test_sql_boolean_patterns_are_literal(self):
+        label = "بازرسی (east = west OR north = south)"
+        self.assert_literal_task_search(label, ["بازرسی east = west", "north = south"])
+
+    def test_sql_comment_patterns_are_literal(self):
+        label = """بازار "A" /* west */ -- O'Brien;"""
+        self.assert_literal_task_search(label, ['بازار "A" west', "O'Brien;"])
+
+    def assert_literal_task_search(self, label, other_labels):
+        task = self.make_open_task(
+            title=label, locations=[self.location(1, label, "East", 35.7, 51.4)],
+        )
+        for other in other_labels:
+            self.make_open_task(title=other, locations=[self.location(1, other, "East", 35.7, 51.4)])
+        for field in ("search", "city"):
+            with self.subTest(field=field):
+                rows = self.results(**{field: label})
+                self.assertEqual([row["task_id"] for row in rows], [str(task.pk)])
+                self.assertEqual(rows[0]["title"], label)
+
+    def test_location_write_and_search_send_city_as_a_bound_parameter(self):
+        city = "O'Brien Square"
+        statements = []
+
+        def record(execute, sql, params, many, context):
+            if "task_locations" in sql:
+                statements.append((sql, tuple(params or ())))
+            return execute(sql, params, many, context)
+
+        with connection.execute_wrapper(record):
+            self.make_open_task(locations=[self.location(1, city, "East", 35.7, 51.4)])
+            self.assertEqual(len(self.results(city=city)), 1)
+
+        self.assertTrue(any("INSERT INTO task_locations" in sql and city in params
+                            for sql, params in statements))
+        self.assertTrue(any("SELECT" in sql and f"%{city}%" in params
+                            for sql, params in statements))
+        for sql, _ in statements:
+            self.assertNotIn(city, sql)
+
+    def test_sql_patterns_remain_bound_parameters(self):
+        marker = "MapleDistrict"
+        label = f"{marker} /* O'Brien */ 50%_"
+        statements = []
+
+        def record(execute, sql, params, many, context):
+            self.assertNotIn(marker, sql)
+            statements.append((sql.lstrip().split()[0].upper(), tuple(params or ())))
+            return execute(sql, params, many, context)
+
+        with connection.execute_wrapper(record):
+            task = self.make_open_task(
+                title=label, locations=[self.location(1, label, "East", 35.7, 51.4)],
+            )
+            self.assertTrue(any(verb == "INSERT" and label in params for verb, params in statements))
+
+            pattern = f"%{connection.ops.prep_for_like_query(label)}%"
+            for field in ("search", "city"):
+                with self.subTest(field=field):
+                    statements.clear()
+                    rows = self.results(**{field: label})
+                    self.assertEqual([row["task_id"] for row in rows], [str(task.pk)])
+                    self.assertTrue(any(verb == "SELECT" and pattern in params
+                                        for verb, params in statements))
+
+    def test_stored_markup_is_data_in_json_and_escaped_in_browsable_api(self):
+        markup = '<em title="north & west">inspection marker</em>'
+        task = self.make_open_task(description=markup)
+        detail = reverse("task-discovery-detail", kwargs={"task_id": task.pk})
+
+        api = self.client.get(detail, HTTP_ACCEPT="application/json")
+        self.assertEqual(api.status_code, 200)
+        self.assertEqual(api.headers["Content-Type"].split(";")[0], "application/json")
+        self.assertEqual(api.headers["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(api.json()["description"], markup)
+
+        page = self.client.get(detail, HTTP_ACCEPT="text/html")
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "&lt;em")
+        self.assertContains(page, "inspection marker&lt;/em&gt;")
+        self.assertNotContains(page, markup)
+
+    def test_sql_syntax_in_text_search_and_ordering(self):
+        label = "SELECT 'sample'"
+        match = self.make_open_task(title=label)
+        self.make_open_task(title="sample")
+        self.assertEqual([row["task_id"] for row in self.results(search=label)], [str(match.pk)])
+
+        response = self.client.get(self.list_url, {"ordering": "title DESC"})
+        self.assertEqual(response.status_code, 400)
+
+    def test_text_filters_reject_null_characters(self):
+        for field in ("search", "title", "description", "city", "region"):
+            with self.subTest(field=field):
+                response = self.client.get(self.list_url, {field: "east\x00west"})
+                self.assertEqual(response.status_code, 400, response.data)
+
     def test_category_and_budget_filters(self):
         small = self.make_open_task(title="Small", budget=100000)
         self.make_open_task(title="Other", category=self.other_category, budget=100000)

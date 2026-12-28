@@ -13,6 +13,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from config.query_params import query_text
 from config.throttling import WriteScopedThrottleMixin
 
 from offers.models import BidStatus
@@ -91,7 +92,7 @@ class MyDisputeListView(APIView):
                 from rest_framework.exceptions import ValidationError
                 raise ValidationError({"status": "Unsupported dispute status."})
             queryset = queryset.filter(status=status_filter)
-        search = request.query_params.get("search", "").strip()
+        search = query_text(request.query_params, "search")
         if search:
             search_filter = (
                 Q(subject__icontains=search)
@@ -285,7 +286,7 @@ class ArbiterDisputeListView(APIView):
                 from rest_framework.exceptions import ValidationError
                 raise ValidationError({"status": "Unsupported dispute status."})
             queryset = queryset.filter(status=status_filter)
-        search = request.query_params.get("search", "").strip()
+        search = query_text(request.query_params, "search")
         if search:
             search_filter = (
                 Q(subject__icontains=search)

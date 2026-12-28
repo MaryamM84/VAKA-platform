@@ -60,6 +60,10 @@ jobs:
         working-directory: frontend
         run: npm ci
 
+      - name: Test frontend output escaping
+        working-directory: frontend
+        run: node --test tests/input-escaping.test.mjs
+
       - name: Frontend lint
         working-directory: frontend
         run: npm run lint

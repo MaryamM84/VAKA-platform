@@ -8,6 +8,7 @@ from django.db.models.expressions import RawSQL
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
+from config.query_params import query_text
 from config.throttling import WriteScopedThrottleMixin
 
 from rest_framework import serializers, status
@@ -548,17 +549,17 @@ class TaskDiscoveryQueryMixin:
     def apply_discovery_filters(self, queryset, *, allow_category=True):
         params = self.request.query_params
 
-        search = params.get("search", "").strip()
+        search = query_text(params, "search")
         if search:
             queryset = queryset.filter(
                 Q(title__icontains=search) | Q(description__icontains=search)
             )
 
-        title = params.get("title", "").strip()
+        title = query_text(params, "title")
         if title:
             queryset = queryset.filter(title__icontains=title)
 
-        description = params.get("description", "").strip()
+        description = query_text(params, "description")
         if description:
             queryset = queryset.filter(description__icontains=description)
 
@@ -606,8 +607,8 @@ class TaskDiscoveryQueryMixin:
             matching_locations = TaskLocation.objects.filter(
                 task_id=OuterRef("pk")
             )
-            city = params.get("city", "").strip()
-            region = params.get("region", "").strip()
+            city = query_text(params, "city")
+            region = query_text(params, "region")
             if city:
                 matching_locations = matching_locations.filter(city__icontains=city)
             if region:

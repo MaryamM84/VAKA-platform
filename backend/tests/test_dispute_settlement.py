@@ -386,6 +386,23 @@ class DisputeSettlementAPITests(APITransactionTestCase):
         self.assertEqual(download["Cache-Control"], "private, no-store")
         download.close()
 
+    def test_dispute_text_round_trips_through_party_and_arbiter_search(self):
+        subject = 'Tom & Jerry "Test"'
+        description = "Receipt from O'Brien for <strong>Test</strong>."
+        opened = self._open_dispute(payload={
+            "subject": subject, "description": description, "reason_code": "QUALITY",
+        })
+        self.assertEqual(opened.status_code, 201, opened.data)
+        for user, url in ((self.worker, "/api/disputes/mine/"), (self.arbiter, self.arbiter_url)):
+            with self.subTest(url=url):
+                self.client.force_authenticate(user=user)
+                response = self.client.get(url, {"search": subject}, HTTP_ACCEPT="application/json")
+                self.assertEqual(response.status_code, 200)
+                rows = response.json()["results"]
+                self.assertEqual([row["dispute_id"] for row in rows], [str(opened.data["dispute_id"])])
+                self.assertEqual(rows[0]["subject"], subject)
+                self.assertEqual(rows[0]["description"], description)
+
     def test_dispute_search_rejects_null_characters(self):
         for user, url in ((self.worker, "/api/disputes/mine/"), (self.arbiter, self.arbiter_url)):
             with self.subTest(url=url):

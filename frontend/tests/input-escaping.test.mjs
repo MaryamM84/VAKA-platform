@@ -33,12 +33,12 @@ const { FilePreview } = loadComponent("../src/app/admin/disputes/[disputeId]/Fil
 test("delivery document names render as text and only allowed URLs become links", () => {
   const label = "<b>north & west";
   const valid = "https://files.example/" + encodeURIComponent(label) + ".pdf";
-  const links = [valid, "ftp://files.example/omit.pdf", "https://guest@files.example/private.pdf"];
+  const links = [valid, "ftp://files.example/omit.pdf", "file://example/document", "https://guest@files.example/private.pdf"];
   for (const compact of [true, false]) {
     const html = renderToStaticMarkup(createElement(CompletionDocuments, { links, compact }));
     assert.ok(html.includes('href="' + valid + '"'));
     assert.ok(html.includes("&lt;b&gt;north &amp; west.pdf"));
-    assert.doesNotMatch(html, /<b>north|omit\.pdf|private\.pdf/);
+    assert.doesNotMatch(html, /<b>north|omit\.pdf|file:\/\/example|private\.pdf/);
   }
 });
 
@@ -64,12 +64,12 @@ test("task detail renders user-supplied title and description as text", () => {
     "@/lib/auth-api": {},
   });
   const task = {
-    id: "sample", title: "<em>north</em>", description: "<b>east & west</b>",
+    id: "sample", title: "<strong>Test</strong>", description: '<script type="text/plain">TEST</script> Tom & Jerry "Test"',
     wageBudgetAmount: 100, estimatedDurationMinutes: 30,
   };
   const html = renderToStaticMarkup(createElement(TaskDetail, { task, onBack() {} }));
-  assert.ok(html.includes("&lt;em&gt;north&lt;/em&gt;"));
-  assert.ok(html.includes("&lt;b&gt;east &amp; west&lt;/b&gt;"));
+  assert.ok(html.includes("&lt;strong&gt;Test&lt;/strong&gt;"));
+  assert.ok(html.includes("&lt;script type=&quot;text/plain&quot;&gt;TEST&lt;/script&gt; Tom &amp; Jerry &quot;Test&quot;"));
   assert.ok(!html.includes(task.title));
   assert.ok(!html.includes(task.description));
 });

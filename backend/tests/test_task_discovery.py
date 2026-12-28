@@ -245,12 +245,13 @@ class TaskDiscoveryTests(APITestDataMixin, APITestCase):
                          {str(kitchen.pk), str(sofa.pk)})
 
     def test_search_and_location_treat_special_characters_as_literal_data(self):
-        label = "O'Brien <north> 50%_"
+        label = "O'Brien <north> 50%_discount"
         task = self.make_open_task(
             title=label, locations=[self.location(1, label, "East", 35.7, 51.4)],
         )
-        other = label.replace("%_", "km")
-        self.make_open_task(title=other, locations=[self.location(1, other, "East", 35.7, 51.4)])
+        # Each decoy would match if either LIKE wildcard were left unescaped.
+        for other in (label.replace("%", "percent"), label.replace("_", "X")):
+            self.make_open_task(title=other, locations=[self.location(1, other, "East", 35.7, 51.4)])
         for field in ("search", "city"):
             with self.subTest(field=field):
                 rows = self.results(**{field: label})

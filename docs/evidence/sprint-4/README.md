@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | OpenAPI export | [`backend/VAKA Platform API.yaml`](../../../backend/VAKA%20Platform%20API.yaml) | Existing baseline contains routes; regenerate after adding Sprint 4 examples |
 | API reference | [API.md](../../API.md), [dispute-settlement-api.md](../../dispute-settlement-api.md) | Documentation update supplied; verify live schema |
-| Settlement design | [strategy-pattern.md](../../strategy-pattern.md) | Code-reviewed against PR #97 |
+| Settlement design | [Escrow settlement strategy](../../ARCHITECTURE.md#strategy) | Code-reviewed against PR #97 |
 | Backend test report and CI | [test-report.md](test-report.md) | Verified historical run; not a new test run of this documentation change |
 | Deployment/staging | [staging-deployment.md](../../staging-deployment.md) | CI production deployment verified; separate staging environment not verified |
 | Screenshots | [screenshots/README.md](screenshots/README.md) | Pending actual captures |

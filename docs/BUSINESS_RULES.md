@@ -85,7 +85,7 @@ These require explicit agreement before implementation:
 - Only active `ARBITER` users start review, decide and close. A ruling requires `UNDER_REVIEW` and dispute-locked funds. Full release/refund omit amounts; partial settlement requires positive integer IRR amounts whose sum equals server-computed remaining held funds. Arbitration awards are net executor credit with zero extra platform fee. A full refund cancels the task; release/partial completes it. Closing requires a recorded final settlement and a DECIDED case, with no second payout.
 - Financial retries with identical key and payload must not move funds twice; conflicting key reuse returns 409. Invalid state, mismatched totals, missing verified funding or pending claims must fail without partial writes.
 
-See [strategy-pattern.md](strategy-pattern.md) and [dispute-settlement-api.md](dispute-settlement-api.md).
+See [Escrow settlement strategy](ARCHITECTURE.md#strategy) and [dispute-settlement-api.md](dispute-settlement-api.md).
 
 ## Related references
 

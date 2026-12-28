@@ -1,92 +1,118 @@
-# VAKA — System Architecture
-
-## Scope and evidence
-
-This document combines the observed November 2026 VAKA backend/frontend snapshots with the T3-02 FS-aligned Task Lifecycle State Pattern implementation. For lifecycle rules, the authoritative source is **FS Software, Section 7.2 (Task State Machine, pages 10–11)**, supplemented by Sections 5, 6.5, 7.3 and 7.4. The ERD is a **secondary design reference**, not the source of permitted transitions.
-
-The earlier T3-02 design is retained below; Sprint 4 source at `e5c4b58` integrates internal wallet, escrow ledger and dispute persistence. See the Sprint 4 section and historical CI evidence; verify live deployment separately.
+# VAKA — Software architecture and design patterns
 
 ## System overview
 
-```mermaid
-flowchart LR
-    U[Employer / Executor browser] --> F[Next.js + TypeScript frontend]
-    F -->|REST / JSON over HTTP| API[Django REST Framework API]
-    API --> AUTH[Accounts / JWT / permissions]
-    API --> TASKS[Tasks / catalog / discovery]
-    API --> BIDS[Offers / bidding]
-    API --> DB[(PostgreSQL with PostGIS functionality)]
-    AUTH --> DB
-    TASKS --> DB
-    BIDS --> DB
-```
+VAKA uses a **modular monolith** for its business logic. One Django project registers eight domain apps, exposes them through one URL configuration and deploys them together behind Gunicorn. The apps communicate through Python calls and share one transactional database. This lets the platform record the selected executor, reserve funds and advance the task status in a single transaction. If any step fails, all three changes roll back. Next.js has a separate build and uses the API over HTTP. [System diagram](../README.md#architecture-and-repository-structure) · [Django settings](../backend/config/settings.py) · [Compose services](../docker-compose.yml)
 
-The frontend uses the Next.js App Router (`frontend/src/app/`) and calls the backend with `NEXT_PUBLIC_API_BASE_URL`. The backend provides REST endpoints, Django models and migrations, JWT-based authentication, and Swagger/OpenAPI documentation through drf-spectacular.
+### Domain responsibilities
 
-## Backend applications
-
-| App | Present implementation / observed scope |
+| Module | Responsibility |
 | --- | --- |
-| `accounts` | User, roles, OTP/password authentication, executor profile, worker skills, preferences, service area, availability, verification |
-| `tasks` | Task/category data, CRUD and discovery, plus FS-based GoF State Pattern in `tasks/lifecycle/` (`states.py`, `engine.py`, `errors.py`) |
-| `offers` | Bid submission/update/withdrawal, employer decisions, and bid history; selection moves Task to `FUNDING_PENDING` before verified funding |
-| `execution` | Guarded execution start, executor workspace, persisted progress/delivery and employer monitoring |
-| `payments` | Escrow lifecycle, persisted wallet/ledger, expense reimbursement, employer approval and arbitration settlement |
-| `reviews` | Persisted dispute lifecycle, party and ARBITER APIs, private evidence and audit history |
-| `discovery`, `notifications` | Application scaffolds; actual task-discovery API is implemented in `tasks/views.py` in the inspected snapshot |
+| `accounts` | Authentication, roles, profiles, skills, availability, service areas and identity verification |
+| `tasks` | Task catalog, publication, discovery queries and lifecycle transitions with status history |
+| `offers` | Bid submission, withdrawal and employer selection |
+| `execution` | Executor workspace, progress reports, delivery and employer monitoring |
+| `payments` | Wallets, escrow reservations, ledger entries, expenses and settlement |
+| `reviews` | Dispute cases, private evidence, arbitration and post-task ratings |
+| `discovery` | Public landing statistics and recommendations assembled from tasks, bids and profiles |
+| `notifications` | In-app notifications, unread counts, read status and task reminders |
+| `ai` | Python package called by task endpoints for recommendations, price suggestions and consistency checks |
 
-The later OpenAPI file also includes worker-neighborhood and worker-statistics endpoints. This may be ahead of the earlier backend ZIP, so confirm the target branch before release.
-
-## Authentication and authorization
-
-- Login is available via password or OTP, with JWT access/refresh endpoints.
-- Protected APIs expect `Authorization: Bearer <access_token>`; missing/invalid credentials produce `401`.
-- Role and verification checks may produce `403` after authentication.
-- The observed backend REST authentication configuration includes JWT and session authentication; Basic authentication is not enabled in the inspected settings.
-- `EMPLOYER` authorization governs task creation/publication. An approved, active executor is required for executor-specific discovery/bidding behavior.
-- Worker identity verification is distinct from basic phone verification; worker verification status does not imply employer identity-verification support.
-
-## Task lifecycle and data flow
+### Calls within the backend
 
 ```mermaid
 flowchart TD
-    A[Employer creates task] --> B[DRAFT + initial history]
-    B -->|publish| C[OPEN + published_at]
-    C --> D{Discovery eligibility}
-    D -->|Eligible| E[Listed in discovery]
-    D -->|Expired / filtered out| X[Not listed]
-    E --> F[Approved executor submits bid]
-    F --> G[Employer selects bid]
-    G --> H[FUNDING_PENDING]
-    H -->|Verified escrow HELD| I[ASSIGNED]
-    H -->|Verified funding failure| C
-    I --> J[IN_PROGRESS]
-    J --> K[SUBMITTED]
-    K --> L[APPROVED or DISPUTED]
+    Discovery[discovery] -->|Public worker profiles| Accounts[accounts]
+    Discovery -->|Task discovery queries| Tasks[tasks]
+    Discovery -->|Bid data| Offers[offers]
+    Offers -->|Advance task state| Tasks
+    Offers -->|Reserve funds| Payments[payments]
+    Execution[execution] -->|Record delivery| Tasks
+    Execution -->|Notify participants| Notifications[notifications]
+    Reviews[reviews] -->|Dispute escrow hold| Payments
+    Reviews -->|Open dispute on task| Tasks
+    Tasks -->|Rank eligible tasks| AI[ai]
 ```
 
-Task creation records a `DRAFT` and its initial history entry, and publishing follows the server-controlled `DRAFT -> OPEN` transition. Publication does **not** require administrator approval. The task lifecycle engine uses a locked database transaction and records each transition in `TaskStatusHistory`. Discovery is a separate GET request; publishing a task does not invoke discovery automatically.
+Accepting a bid locks the task and moves it from `OPEN` to `FUNDING_PENDING`. The offer service calls the payment module to reserve funds and uses the verified hold to complete assignment. Because the modules share a transaction, the bid decision, task history, escrow and wallet ledger commit together. [Bid acceptance](../backend/offers/employer_bid_decisions.py) · [Payment service](../backend/payments/services.py)
 
-Publication validation covers required text, active category, estimated duration of 1–300 minutes, non-negative wage values, execution-window ordering and proposal deadline. Discovery additionally filters out non-`OPEN` or expired tasks. Client applications must not set `Task.status` directly.
+### Technology choices
 
+| Area | Technology | Reason it fits this design |
+| --- | --- | --- |
+| Web interface | Next.js App Router, React and TypeScript | File-based routes organize employer and executor screens. Typed API helpers give screens a common representation of requests and responses. |
+| Business logic and API | Django, Django REST Framework and Gunicorn | Django groups models and migrations by domain. DRF handles serialization and permissions at the HTTP boundary. Gunicorn serves the shared WSGI application. |
+| Authentication and API contract | Simple JWT and drf-spectacular | Access and refresh tokens support the separate web client. The generated OpenAPI schema exposes endpoint contracts for integration. |
+| Persistence and location | PostgreSQL and PostGIS | Row locks and transactions coordinate task assignment with wallet movements. Spatial queries support nearby-task discovery using distances in metres. |
+| Uploaded files | Django storage and filesystem directories | Separate public and private roots allow avatar delivery and permission-checked access to verification documents and evidence. |
+| Recommendations | In-process Python services and provider adapters | Task endpoints reuse ranking logic locally and can opt into AvalAI model calls through configuration. |
+| Deployment | Docker Compose | Separate frontend, backend and database services reproduce the application topology with a persistent database volume. |
 
-## T3-02 — Task Lifecycle State Design Pattern (FS Section 7.2)
+See the [frontend dependencies](../frontend/package.json), [task API client](../frontend/src/lib/task-api.ts), [API routes](../backend/config/urls.py), [private storage](../backend/accounts/storage.py) and [AI adapters](../backend/ai/adapters/).
 
-**Source of truth:** FS Software, Section 7.2, pages 10–11. The GoF **State Pattern** isolates allowed outgoing edges in a concrete state class for each of the 12 `TaskStatus` values. The engine validates the state edge **and** the business event, actor, financial/dispute evidence and timing conditions.
+## Frontend architecture
 
-### Diagrams (tracked under `docs/src/`)
+The web application is a single Next.js App Router project. Routes under `src/app` organize navigation by workflow, including the marketplace, employer and worker workspaces, profiles and administration. The root layout sets Persian right-to-left rendering and mounts the header, footer, admin access context and notification provider across routes. [Routes](../frontend/src/app/) · [Root layout](../frontend/src/app/layout.tsx)
 
-![Task lifecycle state machine — FS Section 7.2](src/mermaid-diagram.png)
+| Responsibility | Implementation and rationale |
+| --- | --- |
+| Rendering and interaction | Server Components can compose a page and export metadata, as on the home page. Interactive screens use React Client Components for browser events, effects and form state. Some route files implement this interaction directly, while others delegate it to feature components. |
+| Components and state | Feature folders in `src/components` group workflows such as task creation and verification. The task wizard owns its step, form data and validation errors. React Context gives multiple screens access to the same notification feed. |
+| HTTP integration | TypeScript modules in `src/lib` expose operations such as `createTask` and `publishEmployerTask`. Both use the task API helper to build requests against `NEXT_PUBLIC_API_BASE_URL`, attach the access token and handle API errors. Django checks permissions and persists task state. |
+| Presentation | Global CSS loads Tailwind and the Vazirmatn font and defines shared colors. CSS Modules scope styles to individual screens and components. |
 
-[Open task lifecycle diagram](src/mermaid-diagram.png)
+### Example flow — creating and publishing a task
 
-For the tables behind the lifecycle, see the [database design](DATABASE.md) and [editable ERD](src/VAKA-Database-ERD.drawio).
+```mermaid
+flowchart TD
+    Page["App Router page: /employer/tasks/create"] -->|Renders| Wizard["TaskCreationWizard · Client Component"]
+    Wizard -->|Form data| Create["task-api.ts · createTask"]
+    Create -->|POST /api/tasks/| API["Django REST API"]
+    API -->|Created task ID via client| Wizard
+    Wizard -->|Publish action and saved ID| Publish["employer-api.ts · publishEmployerTask"]
+    Publish -->|POST to task publish endpoint| API
+```
 
-The transition list below follows FS Section 7.2.
+Saving a draft stops after creation. Publishing uses the returned task ID for a second request. If publication fails, the wizard displays the error and keeps the ID so a retry from the same mounted form reuses the draft. [Route](../frontend/src/app/employer/tasks/create/page.tsx) · [Wizard](../frontend/src/components/task-creation/TaskCreationWizard.tsx) · [Task client](../frontend/src/lib/task-api.ts) · [Employer client](../frontend/src/lib/employer-api.ts)
 
-### Allowed task transitions
+## Access, location and persistence
 
-| Source state | Allowed target states |
+The API accepts JWTs and Django sessions. Password and OTP login support the web client. Employers own task publication. Executor operations check the active profile and verification status. Protected endpoints check the caller's role and relationship to the record before allowing an operation. [Authentication settings](../backend/config/settings.py) · [Task permissions](../backend/tasks/permissions.py)
+
+A task can have several ordered stops. Discovery uses approximate coordinates for public results and supports distance filtering when latitude, longitude and radius are supplied together. A worker profile can record a service-area center, radius and selected neighborhoods. The database design documents the schema, spatial data and relationships. [Database design and current ERD](DATABASE.md)
+
+## Execution and settlement
+
+A verified executor submits delivery evidence before the task reaches `SUBMITTED`. The owning employer can approve delivery against a held reservation. Opening a dispute records a case and changes both the task and the hold to `DISPUTED`. Tasks and dispute cases each have a status history table. `EscrowReservation` stores the current hold status. Wallet transactions record how the funds move, and `EscrowSettlement` records the final allocation. [Financial models](../backend/payments/models.py) · [Execution services](../backend/execution/workspace_services.py) · [Dispute services](../backend/reviews/services.py)
+
+```mermaid
+flowchart TD
+    Delivery["Submitted delivery"] -->|Employer approves| Approval["Settle held reservation"]
+    Delivery -->|Participant opens case| Case["Dispute open and escrow disputed"]
+    Case -->|Arbiter starts review| Review["Case under review"]
+    Review -->|Arbiter rules| Decision["Calculate arbitration allocation"]
+    Approval --> Wallet["Post wallet and ledger movements"]
+    Decision --> Wallet
+    Wallet --> Task["Record final task and escrow states"]
+    Decision --> Decided["Case decided"]
+    Decided -->|Close case| Closed["Case closed"]
+```
+
+## Design patterns
+
+| Pattern | GoF category | Decision it owns |
+| --- | --- | --- |
+| [State](#state) | Behavioral | Which transitions are legal from the current task status? |
+| [Strategy](#strategy) | Behavioral | How should the remaining escrow be split for this ruling? |
+| [Adapter](#adapter) | Structural | How does an external model request become a domain-level advisory result? |
+
+### State
+
+**Problem and rationale.** Publication, bid acceptance, delivery and dispute handling can all change the same task. A transition permitted during delivery can be invalid during bidding. Giving each source state its allowed destinations lets every caller use the same rules. The lifecycle engine adds checks that depend on the event, actor, deadline and recorded evidence.
+
+**Implementation.** `state_for(task.status)` selects a concrete `TaskState`. Its `validate(target)` checks the outgoing edge. On a locked task row inside a transaction, `transition_task_locked` validates the event, updates the status, increments the version and appends a `TaskStatusHistory` entry. The 12 task states allow the 18 transitions listed below. [State classes](../backend/tasks/lifecycle/states.py) · [Transition engine](../backend/tasks/lifecycle/engine.py)
+
+| Current state | Permitted next states |
 | --- | --- |
 | `DRAFT` | `OPEN`, `CANCELLED` |
 | `OPEN` | `FUNDING_PENDING`, `CANCELLED`, `EXPIRED` |
@@ -94,129 +120,48 @@ The transition list below follows FS Section 7.2.
 | `ASSIGNED` | `IN_PROGRESS`, `CANCELLATION_REVIEW` |
 | `IN_PROGRESS` | `SUBMITTED`, `CANCELLATION_REVIEW` |
 | `SUBMITTED` | `APPROVED`, `DISPUTED` |
-| `APPROVED` | `COMPLETED` (only after verified settlement) |
-| `DISPUTED` | `COMPLETED`, `CANCELLED` (only after a recorded financial ruling) |
+| `APPROVED` | `COMPLETED` |
+| `DISPUTED` | `COMPLETED`, `CANCELLED` |
 | `CANCELLATION_REVIEW` | `CANCELLED`, `DISPUTED` |
-| `COMPLETED`, `CANCELLED`, `EXPIRED` | Terminal; no outgoing transitions |
+| `COMPLETED`, `CANCELLED`, `EXPIRED` | Terminal |
 
-This is **18 directed state-to-state edges** across **12 Task states**. New-task initialization is not counted as an edge. The engine rejects all other source/target combinations (for example, `OPEN -> ASSIGNED`, `ASSIGNED -> COMPLETED`, or reopening `CANCELLED`).
+**Example and verification.** Selecting a bid first moves the task to `FUNDING_PENDING`. Assignment requires a verified hold for that task. A failed funding event can return it to `OPEN`. The tests check the transition matrix, a successful assignment, rejected state skips and rejection of financial proof for another task. [Lifecycle tests](../backend/tests/test_task_lifecycle_fs.py)
 
-### Class and service responsibilities
+### Strategy
 
-```mermaid
-classDiagram
-    class TaskState {
-        <<abstract>>
-        +code
-        +allowed_targets()
-        +validate(target)
-    }
-    class DraftState
-    class OpenState
-    class FundingPendingState
-    class AssignedState
-    class InProgressState
-    class SubmittedState
-    class ApprovedState
-    class DisputedState
-    class CancellationReviewState
-    class CompletedState
-    class CancelledState
-    class ExpiredState
-    TaskState <|-- DraftState
-    TaskState <|-- OpenState
-    TaskState <|-- FundingPendingState
-    TaskState <|-- AssignedState
-    TaskState <|-- InProgressState
-    TaskState <|-- SubmittedState
-    TaskState <|-- ApprovedState
-    TaskState <|-- DisputedState
-    TaskState <|-- CancellationReviewState
-    TaskState <|-- CompletedState
-    TaskState <|-- CancelledState
-    TaskState <|-- ExpiredState
-```
+**Problem and rationale.** An arbiter may award all remaining funds to the executor, refund the employer, or split the balance. All three decisions need the same locking, ledger and audit rules. Making just the allocation interchangeable lets each ruling use the same transaction and lets the split be tested independently of the database.
 
-- `backend/tasks/lifecycle/states.py`: abstract `TaskState`, 12 concrete state classes and the allowed-state map (`state_for`).
-- `backend/tasks/lifecycle/engine.py`: checks source/target and event guards, ownership/role and financial evidence; persists `Task.status`, increments `Task.version`, and appends `TaskStatusHistory` in a transaction.
-- `backend/tasks/lifecycle/errors.py`: standardized `TaskTransitionConflict` (`409 Conflict`) for invalid domain transitions. Authorization failures are separate (`403`).
-- `backend/tasks/services.py`, `backend/tasks/task_management.py`, and `backend/offers/employer_bid_decisions.py`: should call the engine rather than modifying `Task.status` directly. Lock the task before related bids to avoid inconsistent concurrent updates.
+**Implementation.** `resolve_dispute` computes the remaining hold from the reservation minus previously approved expense claims. It calls `get_settlement_strategy(decision)` and delegates the arithmetic to `SettlementStrategy.calculate`. Each implementation returns an immutable `SettlementAllocation` whose release and refund add up to the server-calculated hold. Full strategies reject caller-supplied amounts. A partial ruling requires two positive integers. [Strategies](../backend/payments/strategies.py) · [Settlement service](../backend/payments/settlement.py)
 
-### Financial and dispute boundaries (FS Sections 7.2–7.4)
+**Example and verification.** For a remaining hold of 50,000,000 IRR, the following are alternative outcomes of a ruling.
 
-Task state, escrow state and dispute-case state are **independent domains**:
+| Strategy | Executor credit | Employer refund | Final escrow / task |
+| --- | ---: | ---: | --- |
+| `FullReleaseStrategy` | 50,000,000 | 0 | `RELEASED` / `COMPLETED` |
+| `FullRefundStrategy` | 0 | 50,000,000 | `REFUNDED` / `CANCELLED` |
+| `PartialSettlementStrategy` | 30,000,000 | 20,000,000 | `PARTIALLY_SETTLED` / `COMPLETED` |
 
-- **Task:** `tasks/lifecycle/` owns the 12 states in the table above.
-- **Escrow policy:** `payments/lifecycle.py` defines `INITIATED -> HELD` or `FAILED`, and `HELD -> DISPUTED`, `RELEASED`, `REFUNDED` or `PARTIALLY_SETTLED`; disputed holds may reach the three terminal settlement states. The payment services persist escrow/ledger changes.
-- **Dispute-case policy:** `reviews/dispute_lifecycle.py` defines the stages (`OPEN`, `UNDER_REVIEW`, `DECIDED`, `CLOSED`) exposed by the Sprint 4 dispute API.
+An active arbiter rules on a case under review with a disputed hold. The service locks the task, dispute, accepted bid, reservation and wallets, ordering the wallets by ID. It records the internal wallet movements, settlement, state transitions and idempotency response together. The ledger distinguishes a debit from reserved funds (`ARBITRATION_RELEASE`), a credit to the executor (`ARBITRATION_AWARD`) and a return to the employer (`ARBITRATION_REFUND`). Each reservation has at most one immutable settlement. Arbitration credits the award directly to the executor with zero additional platform fee. Ordinary employer approval applies the fees recorded at reservation. Settlement tests cover all three rulings, an invalid split, replay of a completed ruling and reuse of a key with a different request. [Settlement tests](../backend/tests/test_dispute_settlement.py)
 
-The flow `OPEN -> FUNDING_PENDING -> ASSIGNED` must not skip verified escrow funding. Likewise, `APPROVED -> COMPLETED` requires verified settlement; dispute outcomes require a recorded decision and financial evidence. A public API caller must not assert a financial confirmation. A task-state update does **not** itself release, reserve or refund money.
+### Adapter
 
-**Implementation limit:** T3-02 established the policy boundaries; Sprint 4 adds internal financial settlement and dispute persistence. External payout and automatic timeout release are not established by this implementation.
+**Problem and rationale.** Checking whether a task description fits its title and estimated duration requires a domain answer, even when the provider times out or returns malformed data. A provider-neutral contract keeps SDK payloads and errors in one place. It also lets the same workflow run against a deterministic test double.
 
-### Tests and traceability
-
-- `backend/tests/test_task_lifecycle_fs.py` checks the 12-state / 18-edge graph and representative event/authorization/finance guards. The transition-matrix test covers 144 source/target combinations (18 allowed, 126 rejected).
-- Existing task/offer/discovery regression suites should remain part of CI after the refactor.
-- The historical main CI run at `e5c4b58` passed 634 tests; see [test report](evidence/sprint-4/test-report.md).
-- For schema relationships and ERD evidence see [DATABASE.md](DATABASE.md).
-
-## Geospatial behavior
-
-- Task locations can have multiple ordered stops (`stop_order`).
-- The backend stores exact and approximate coordinates using PostgreSQL/PostGIS geography functions.
-- Discovery supports city/region and radius filters; `latitude`, `longitude`, and `radius_meters` must be supplied together for geospatial filtering.
-- A worker's service-area settings store city, region, center coordinates and radius in kilometres.
-- The later coverage feature stores selected neighborhood **names** and a `covers_entire_city` flag; it does not infer neighborhood polygons or automatically apply those preferences as task-matching constraints.
-
-## Proposed future design (not shipped in the reviewed backend snapshot)
-
-The supplied ERD includes assignment, escrow/ledger, dispute, reviews, recommendations and events. Sprint 4 implements internal financial and dispute records; other ERD entities and external integrations must still be verified individually. Treat unimplemented ERD entities as proposed until matching Django models, migrations, services and tests are available.
-
-## Important source locations
-
-- `backend/config/settings.py`, `backend/config/urls.py`
-- `backend/accounts/models.py`, `backend/accounts/profile_urls.py`
-- `backend/tasks/models.py`, `backend/tasks/services.py`, `backend/tasks/views.py`
-- `backend/tasks/lifecycle/states.py`, `engine.py`, `errors.py`
-- `backend/offers/models.py`, `backend/offers/views.py`, `backend/offers/employer_bid_decisions.py`
-- `backend/payments/lifecycle.py`, `backend/reviews/dispute_lifecycle.py`, `backend/payments/settlement.py`, `backend/payments/strategies.py`, `backend/reviews/services.py`
-- `backend/tests/test_task_lifecycle_fs.py`
-- `frontend/src/app/`, `frontend/src/lib/`
-- Diagrams in this repository: `docs/src/mermaid-diagram.png` and the [database ERD](src/VAKA-Database-ERD.drawio)
-- Supplied archive reference: `architecture/Technology-Stack.md` and `architecture/erd/`
-
-## Sprint 4 — Execution and settlement architecture
-
-The active backend routes execution and employer monitoring through `execution/`, financial operations through `payments/`, and dispute APIs through `reviews/`. The task State Pattern remains responsible for task transitions; settlement uses a distinct Strategy Pattern for allocation policy. Both use server-owned data and do not expose a public state setter.
+**Implementation.** `TaskConsistencyService` calls `AIAdapter.analyze_task` with the title, description and estimated minutes. `AvalAIAdapter` translates these fields into an OpenAI-compatible Responses API request and validates structured output. Its result contains two judgments, an optional suggested duration and a reason. `MockAIAdapter` implements the same contract. The factory selects the adapter using server-side configuration. [Contract](../backend/ai/adapters/base.py) · [AvalAI adapter](../backend/ai/adapters/avalai.py) · [Mock adapter](../backend/ai/adapters/mock.py) · [Factory](../backend/ai/adapters/factory.py)
 
 ```mermaid
-flowchart TD
-    E[Assigned verified executor] --> X[Execution workspace services]
-    X --> T[Task lifecycle engine]
-    M[Owning employer] --> P[Employer approval / settlement]
-    Q[Task party] --> D[Dispute services]
-    R[ARBITER] --> S[resolve_dispute]
-    D --> T
-    S --> K[SettlementStrategy]
-    K --> F[FullRelease / FullRefund / PartialSettlement]
-    S --> W[Wallet, ledger, escrow, immutable settlement]
-    P --> W
-    W --> T
-    T --> H[TaskStatusHistory]
-    D --> J[DisputeStatusHistory / evidence]
-    S --> J
+flowchart LR
+    Service["TaskConsistencyService"] -->|analyze_task| Contract["AIAdapter"]
+    Contract --> Live["AvalAIAdapter"]
+    Contract --> Mock["MockAIAdapter"]
+    Live -->|Structured request| Provider["AvalAI Responses API"]
+    Provider -->|Structured output| Live
 ```
 
-- `execution/workspace_services.py`: row-locked progress and delivery, accepted bid and verified active executor checks; delivery evidence is persisted before the task changes to `SUBMITTED`.
-- `payments/settlement.py`: normal employer approval and dispute settlement own transaction, reconciliation, idempotency, ledger and state transitions. `payments/strategies.py` calculates the arbitration allocation without performing I/O.
-- `reviews/services.py`: participant visibility, private evidence and review/close guards. `reviews/dispute_lifecycle.py` and `payments/lifecycle.py` represent separate state domains; their outcomes are persisted by services.
-- Financial lock order: Task, Dispute (when applicable), accepted Bid, EscrowReservation, then Wallets ordered by ID. Dispute ruling requires `UNDER_REVIEW` and a verified `DISPUTED` hold; normal approval requires `HELD`.
-- Task `IN_PROGRESS → SUBMITTED → APPROVED → COMPLETED` is the normal path; opening a dispute changes Task to `DISPUTED` and escrow to `DISPUTED`. A full refund ends in `CANCELLED`; full release and partial settlement end in `COMPLETED`. The dispute remains `DECIDED` until closed.
-- Scope is internal wallet accounting; automated timeout payout and external bank/payment-gateway payout are not implemented by PR #97. No staging deployment or frontend arbitration UI is asserted by this source review.
+| Provider setting | Behavior |
+| --- | --- |
+| `disabled` (default) | Preview reports that advice is unavailable without an external call. |
+| `avalai` | The backend supplies the key, model and base URL. The SDK uses a configurable timeout (8 seconds by default), zero automatic retries and `store=False` for task analysis. |
+| `mock` | Deterministic outcomes for development and testing. Factory selection requires debug mode. Tests can also inject the adapter directly. |
 
-See [strategy-pattern.md](strategy-pattern.md), [staging-deployment.md](staging-deployment.md), and [Sprint 4 technical evidence](evidence/sprint-4/README.md).
-
-## Update policy
-
-Update this document whenever component ownership, auth behavior, task state transitions, or service boundaries change. Verify changes against source code and generated OpenAPI, then review the relevant ERD as a separate design artifact.
+**Example and verification.** If the provider times out, the adapter translates the failure to `AIAdapterError`. The service returns `unavailable`. Preview leaves the task untouched. Create and publish run the advisory check after the domain write, so provider failure preserves the successful write, although the synchronous call can delay the response. A warning leaves the final decision with the user. Hard validation still enforces the 1–300 minute range. Tests cover provider response parsing, failure normalization and the create/publish paths. [Consistency service](../backend/ai/services/task_consistency.py) · [Adapter tests](../backend/tests/test_ai_avalai_adapter.py) · [Integration tests](../backend/tests/test_ai_task_integration.py) · [API contract](api/task-consistency.md)

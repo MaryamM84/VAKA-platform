@@ -108,63 +108,22 @@ older adults, or patients, medical services, prohibited or controlled
 items, and unauthorized access to private locations are also outside the
 MVP scope.
 
-## Technology Stack and Technical Decisions
-
-The team has selected **Next.js** for the frontend and **Django** for
-the backend. Other technical choices remain undecided until the team
-agrees on them and documents the decision.
-
-  Area                         Technology / Status
-  ---------------------------- ---------------------
-  Frontend                     **Next.js**
-  Backend                      **Django**
-  API framework / API design   To be decided
-  Database                     To be decided
-  Testing and deployment       To be decided
-  Cache / queue / storage      To be decided
-  Maps / notifications         To be decided
-
-The software requirements specification (FS) lists options such as
-TypeScript, Django REST Framework, PostgreSQL and PostGIS, Redis,
-RabbitMQ, a separate recommendation module, Docker Compose, and GitHub
-Actions. Apart from Next.js and Django, which have been selected, these
-options require team agreement before they are treated as final
-decisions.
-
 ## Architecture and Repository Structure
 
-The frontend and backend are maintained in the **same repository
-(monorepo)**. The following is the planned initial top-level structure;
-it describes the intended layout and does not claim that every directory
-has already been created.
+VAKA has a **modular monolith backend**. One Django deployment serves the domain modules and shares one PostgreSQL database. The Next.js frontend is deployed separately.
 
-``` text
-vaka-platform/
-├── frontend/       # Next.js
-├── backend/        # Django
-├── docs/           # Architecture, ERD, API, and strategy documentation
-│   └── strategy.md  # Branching, commits, PRs, issues, testing, and 
-├── .gitignore
-└── README.md
+```mermaid
+flowchart LR
+    Browser["User browser"] -->|Load web UI| Web["Next.js frontend"]
+    Browser -->|REST requests from web UI| API["Django REST Framework API"]
+    API -->|SQL and spatial queries| DB[("PostgreSQL + PostGIS")]
+    API -->|Read and write files| Files["Public avatars and private uploads"]
+    API -.->|OTP delivery| SMS["Ferzz SMS"]
+    API -.->|CAPTCHA verification| Captcha["Google reCAPTCHA"]
+    API -.->|Optional model calls| AI["AvalAI"]
 ```
 
-The internal structure of each application, testing tools, and setup
-files will be completed after the Next.js and Django projects are
-created and the remaining technical decisions are finalized.
-
-As development progresses, the repository is expected to include the
-following engineering documentation:
-
--   Software architecture documentation and C4 diagrams;
--   An ERD, including relationships, primary keys, and foreign keys;
--   Sequence diagrams for key flows;
--   API documentation;
--   Test execution instructions and coverage reports;
--   Setup and deployment guides.
-
-> Actual paths and files will be documented after the structure is
-> approved and the files are created. Listing a document here does not
-> mean it is already complete.
+The UI lives in `frontend/`, the API in `backend/`, and the project documentation in `docs/`. Dashed arrows show feature-specific external calls. See the [software architecture document](docs/ARCHITECTURE.md) for frontend and backend responsibilities, interactions and technology choices. The [design patterns](docs/ARCHITECTURE.md#design-patterns) section explains how VAKA applies State, Strategy and Adapter in code.
 
 ### Deployment Documentation
 

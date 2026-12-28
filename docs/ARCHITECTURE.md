@@ -2,7 +2,7 @@
 
 ## System overview
 
-VAKA uses a **modular monolith** for its business logic. One Django project registers eight domain apps, exposes them through one URL configuration and deploys them together behind Gunicorn. The apps communicate through Python calls and share one transactional database. Next.js has a separate build and uses the API over HTTP. [System diagram](../README.md#architecture-and-repository-structure) · [Django settings](../backend/config/settings.py) · [Compose services](../docker-compose.yml)
+VAKA uses a **modular monolith** for its business logic. One Django project registers eight domain apps, exposes them through one URL configuration and deploys them together behind Gunicorn. The apps communicate through Python calls and share one transactional database. This lets the platform record the selected executor, reserve funds and advance the task status in a single transaction. If any step fails, all three changes roll back. Next.js has a separate build and uses the API over HTTP. [System diagram](../README.md#architecture-and-repository-structure) · [Django settings](../backend/config/settings.py) · [Compose services](../docker-compose.yml)
 
 ### Domain responsibilities
 
@@ -83,7 +83,7 @@ A task can have several ordered stops. Discovery uses approximate coordinates fo
 
 ## Execution and settlement
 
-A verified executor submits delivery evidence before the task reaches `SUBMITTED`. The owning employer can approve delivery against a held reservation. Opening a dispute records a case and changes both the task and the hold to `DISPUTED`. Task, escrow and case each retain their own history. [Execution services](../backend/execution/workspace_services.py) · [Dispute services](../backend/reviews/services.py)
+A verified executor submits delivery evidence before the task reaches `SUBMITTED`. The owning employer can approve delivery against a held reservation. Opening a dispute records a case and changes both the task and the hold to `DISPUTED`. Tasks and dispute cases each have a status history table. `EscrowReservation` stores the current hold status. Wallet transactions record how the funds move, and `EscrowSettlement` records the final allocation. [Financial models](../backend/payments/models.py) · [Execution services](../backend/execution/workspace_services.py) · [Dispute services](../backend/reviews/services.py)
 
 ```mermaid
 flowchart TD

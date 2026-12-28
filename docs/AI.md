@@ -68,6 +68,96 @@ Sign in as an active user with the EXECUTOR role and an approved, active executo
 
 **Demo without marketplace history.** Set `VAKA_RECOMMENDER_DATA_SOURCE=synthetic`, restart and call `GET /api/discovery/recommendations/?demo_worker_id=W001` in Swagger with an approved executor's token. The response uses the fixture clock and marks the IDs with `is_demo=true`. The marketplace panel sends no fixture ID and displays only real tasks. The live endpoint derives the worker from the token and rejects a demo ID. Responses carry `Cache-Control: private, no-store`. [API tests](../backend/tests/test_ai_recommendation_api.py)
 
+## API response reference
+
+Use `Authorization: Bearer <access_token>` for all three endpoints and `Content-Type: application/json` for the two POST requests. In Swagger, the operation IDs are `tasks_ai_consistency_preview`, `tasks_price_suggestion` and `my_task_recommendations`. All three return HTTP 200 for valid advisory requests, including a disabled service or a provider fallback. HTTP 400 indicates a request to correct, 401 requires authentication, 403 requires the appropriate role/profile, and 429 means the caller reached the endpoint's throttle.
+
+### Task consistency response
+
+The preview returns this object at the root. Create and publish include the same object under `ai_consistency`. This is an illustrative review of the inventory-counting example. The suggested minutes and model explanation can vary.
+
+```json
+{
+  "status": "needs_review",
+  "ai_available": true,
+  "needs_review": true,
+  "is_advisory": true,
+  "message": "لطفاً عنوان، توضیحات یا مدت زمان کار را بازبینی کنید.",
+  "title_description_consistent": true,
+  "duration_is_reasonable": false,
+  "suggested_duration_minutes": 180,
+  "reason": "پنج دقیقه برای شمارش و ثبت ۲۰۰ محصول کافی به نظر نمی‌رسد."
+}
+```
+
+| Status | What the client can conclude |
+| --- | --- |
+| `consistent` | Both judgments are true, `ai_available=true` and `needs_review=false`. |
+| `needs_review` | AI returned a usable analysis with at least one false or unknown judgment. Show the explanation and any suggested duration. The employer chooses whether to edit. |
+| `unavailable` | `ai_available=false`, `needs_review=false`. Both judgments, suggested duration and reason are null. Show the service's `message` and let the employer proceed. |
+
+Render explanations as plain text and discard stale previews after edits. Save any changes to an existing draft before calling publish. An optional preview has no persistence or reuse token. Its throttle applies separately from ordinary create and publish. [Response serializer](../backend/tasks/ai_serializers.py)
+
+### Wage suggestion response
+
+For the synthetic flower-delivery example above, a successful baseline estimate has this response shape. The UUID is illustrative.
+
+```json
+{
+  "status": "available",
+  "data_source": "synthetic",
+  "sample_count": 15,
+  "historical_sample_count": 0,
+  "ai_min_amount": null,
+  "ai_max_amount": null,
+  "baseline_min_amount": 2500000,
+  "baseline_max_amount": 3500000,
+  "difficulty_level": null,
+  "ai_available": false,
+  "estimation_method": "baseline",
+  "model_version": "vaka-price-baseline-v1",
+  "dataset_version": "vaka-pricing-demo-v2",
+  "reason": "این تخمین بر اساس داده‌های مصنوعی دمو است و قیمت واقعی بازار نیست. بازه پایه از دستمزد نمونه‌های مشابه محاسبه شده؛ تحلیل AI در دسترس نیست.",
+  "currency_code": "IRR",
+  "is_advisory": true,
+  "price_estimate_id": "00000000-0000-4000-8000-000000000001",
+  "persistence_status": "saved"
+}
+```
+
+- `estimation_method=ai` selects both AI amounts. The baseline pair is also available for comparison. The model guard accepts positive, ordered integer bounds within approximately half the lowest and twice the highest duration-normalized sample wage, capped at the database integer limit. `difficulty_level` can be null even when the model returns a range.
+- With `insufficient_data`, `disabled` or `unavailable`, the amount fields, method and estimate ID are null and `persistence_status=not_applicable`. The sample count explains a shortfall. `historical_sample_count` is zero for demo data. The historical source never substitutes demo samples when a new employer has too little history.
+- `persistence_status=unavailable` with `status=available` means the range was calculated but the separate record could not be saved. Show the range and leave the ID null.
+- Clients submit only the documented task attributes. A task ID, existing wage budget or source override is rejected. When integrating the budget form, label synthetic results visibly, invalidate estimates after edits, and apply a suggested wage only on the employer's action. [Price validation](../backend/ai/adapters/price_analysis.py) · [HTTP contract](../backend/tasks/ai_pricing.py)
+
+### Task recommendations response
+
+This example shows the full envelope when the server has disabled recommendations. The timestamp is illustrative.
+
+```json
+{
+  "status": "disabled",
+  "data_source": "disabled",
+  "is_demo": false,
+  "ranker_version": "m8-hybrid-multi-interest",
+  "ranking_method": "baseline",
+  "ai_available": false,
+  "as_of": "2026-12-14T07:00:00+03:30",
+  "eligible_count": 0,
+  "recommendations": []
+}
+```
+
+For an active source, `status=available` even when no task qualifies. `as_of` is the ranking clock, `eligible_count` counts every eligible candidate, and `recommendations` contains at most five. Each item has a string `task_id`, `title`, numeric `score`, numeric `distance_km`, a `components` object (category, distance, availability, history, plus semantic for hybrid), and a list of Persian `match_reasons`. `ai_available=true` means semantic vectors contributed to this ranking. Cached vectors can satisfy a request without contacting AvalAI. A baseline result can still contain five usable tasks.
+
+A synthetic request authenticates a real executor, then reads a fictional worker and tasks from the fixture. A missing or unknown fixture ID gives 400 in synthetic mode. Historical mode rejects fixture IDs and uses the authenticated executor. Unsupported query parameters give 400. [Recommendation view](../backend/tasks/ai_recommendations.py)
+
+**Verify the optional synthetic cache.** With the cache provisioned, submit the same synthetic worker twice. Compare ordered IDs and scores. Disable the provider and restart to exercise baseline fallback even with a warm cache. The shared cache alias is `m8_embeddings`. Its keys distinguish text, provider endpoint, model, dimensions and format revision. To clear only this cache in a local test environment, run the following from `backend/` with the cache enabled. [Cache tests](../backend/tests/test_ai_embedding_persistence.py)
+
+```powershell
+python manage.py shell -c "from django.core.cache import caches; caches['m8_embeddings'].clear()"
+```
+
 ## Backend setup and provider boundaries
 
 Use the project's [local setup](README.md#local-development-windows--powershell) and a migrated PostgreSQL/PostGIS database. Set the variables in the backend environment and restart Django. In Swagger at `/api/docs/`, authorize with the appropriate user's access token. The three standalone advice endpoints each throttle at 20 requests per hour per authenticated user through DRF's cache. Invalid input, missing credentials, insufficient permissions and throttling use the usual 400, 401, 403 and 429 responses.
@@ -106,3 +196,18 @@ python -m pytest (Get-ChildItem tests/test_ai_*.py).FullName -q
 ```
 
 For a paid synthetic comparison, select `--provider avalai`. The observed evaluation split also requires `--split evaluation --allow-seen-evaluation`. The evaluator validates the frozen dataset hashes, refuses to overwrite reports and flags incomplete semantic coverage. Keep original reports alongside their experiment data. [Consistency preview tests](../backend/tests/test_ai_task_preview.py) · [Pricing service tests](../backend/tests/test_ai_price_suggestion.py) · [Hybrid ranking tests](../backend/tests/test_ai_hybrid_recommender.py)
+
+## Earlier design and experiment records
+
+The links below open the nine original documents at the commit immediately before consolidation. They preserve the original smoke observations, experiment variants, setup notes and handoff checklists. For current behavior, use the feature descriptions and response contracts above.
+
+| Record | Material retained in this guide or its linked evidence |
+| --- | --- |
+| [Task consistency API](https://github.com/MaryamM84/VAKA-platform/blob/407cb85ad0390d3463dfbe54e60e64a924b0a320/docs/api/task-consistency.md) | Preview, create and publish semantics, optional frontend review, response fields and error handling. |
+| [Price suggestion API](https://github.com/MaryamM84/VAKA-platform/blob/407cb85ad0390d3463dfbe54e60e64a924b0a320/docs/api/price-suggestion.md) | Input limits, data selection, baseline and AI bounds, response fields and estimate persistence. |
+| [Recommendation API](https://github.com/MaryamM84/VAKA-platform/blob/407cb85ad0390d3463dfbe54e60e64a924b0a320/docs/api/task-recommendations.md) | Executor authorization, demo and live inputs, ranking output, throttling and cache operations. The current implementation also reads visible employer ratings. |
+| [Adapter design](https://github.com/MaryamM84/VAKA-platform/blob/407cb85ad0390d3463dfbe54e60e64a924b0a320/docs/architecture/adapter-pattern.md) | Provider interface, factory, structured output and service-level fallback. Task lifecycle transitions remain the domain layer's responsibility. |
+| [Dataset notes](https://github.com/MaryamM84/VAKA-platform/blob/407cb85ad0390d3463dfbe54e60e64a924b0a320/docs/ai/datasets.md) | Catalog provenance, deterministic fixtures, worker split, label review and validation. The current generator is [generate_dataset.py](../backend/ai/datasets/generate_dataset.py). Regeneration rewrites the synthetic files and review CSV. |
+| [Hybrid core](https://github.com/MaryamM84/VAKA-platform/blob/407cb85ad0390d3463dfbe54e60e64a924b0a320/docs/ai/m8-hybrid-core.md) | Eligibility, weights, multi-interest embeddings, fallback and independent evaluation limits. |
+| [Spike and baseline](https://github.com/MaryamM84/VAKA-platform/blob/407cb85ad0390d3463dfbe54e60e64a924b0a320/docs/ai/ai-spike-and-baseline.md) · [AvalAI findings](https://github.com/MaryamM84/VAKA-platform/blob/407cb85ad0390d3463dfbe54e60e64a924b0a320/docs/ai/avalai-findings.md) | Early structured-output, price and semantic experiments, baseline comparison and measured latency. Their Sprint 5 plans describe the project at the time of the spike. |
+| [Report storage notes](https://github.com/MaryamM84/VAKA-platform/blob/407cb85ad0390d3463dfbe54e60e64a924b0a320/backend/ai/experiments/results/README.md) | The evaluator writes new reports in its results directory by default and refuses to overwrite existing evidence. Keep reports free of credentials, personal data and raw embedding caches. |

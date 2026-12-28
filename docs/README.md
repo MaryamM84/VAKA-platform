@@ -8,13 +8,12 @@ VAKA is a two-sided services platform where employers create tasks and executors
 
 | File | Purpose |
 | --- | --- |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | System components, data flow, technical decisions, and planned modules |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | System and frontend architecture, technology choices, and the State, Strategy and Adapter patterns |
 | [API.md](API.md) | API entry points, authentication, task lifecycle, and worker profile endpoints |
 | [AI.md](AI.md) | Task consistency, wage suggestions and personalized recommendations, with demo steps and evaluation evidence |
 | [DATABASE.md](DATABASE.md) | Implemented models, relationships, migrations, location storage, and ERD status |
 | [BUSINESS_RULES.md](BUSINESS_RULES.md) | Current authorization and task/bid rules; proposed rules kept separate |
 | [TESTING.md](TESTING.md) | Local checks, test commands, test data, and PR verification |
-| [strategy-pattern.md](strategy-pattern.md) | Escrow arbitration strategy design |
 | [dispute-settlement-api.md](dispute-settlement-api.md) | Delivery, receipts and disputes API |
 | [staging-deployment.md](staging-deployment.md) | CI and staging verification status |
 | [Sprint 4 technical evidence](evidence/sprint-4/README.md) | Test report, API export and evidence index |

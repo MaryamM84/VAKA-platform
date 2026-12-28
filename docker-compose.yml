@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: vaka
       POSTGRES_USER: vaka
-      POSTGRES_PASSWORD: Fa78236994
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
 

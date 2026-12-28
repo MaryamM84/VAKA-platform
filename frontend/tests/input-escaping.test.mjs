@@ -54,15 +54,21 @@ test("dispute preview isolates plain text, supports PDFs and excludes active doc
   }
 });
 
+const { default: TaskDetail } = loadComponent("../src/components/TaskDetail/TaskDetail.tsx", {
+  "next/navigation": { useRouter: () => ({}) },
+  "@/components/bids/BidSubmissionButton": { default: () => null },
+  "@/components/completion/Reviews": { EmployerRating: () => null },
+  "@/lib/request-errors": {},
+  "@/lib/task-api": {},
+  "@/lib/auth-api": {},
+});
+
+function renderTaskDetail(title, description) {
+  const task = { id: "sample", title, description, wageBudgetAmount: 100, estimatedDurationMinutes: 30 };
+  return renderToStaticMarkup(createElement(TaskDetail, { task, onBack() {} }));
+}
+
 test("task detail renders user-supplied title and description as text", () => {
-  const { default: TaskDetail } = loadComponent("../src/components/TaskDetail/TaskDetail.tsx", {
-    "next/navigation": { useRouter: () => ({}) },
-    "@/components/bids/BidSubmissionButton": { default: () => null },
-    "@/components/completion/Reviews": { EmployerRating: () => null },
-    "@/lib/request-errors": {},
-    "@/lib/task-api": {},
-    "@/lib/auth-api": {},
-  });
   const examples = [
     {
       title: "<em>north</em>", description: "<b>east & west</b>",
@@ -75,11 +81,38 @@ test("task detail renders user-supplied title and description as text", () => {
     },
   ];
   for (const { title, description, escapedTitle, escapedDescription } of examples) {
-    const task = { id: "sample", title, description, wageBudgetAmount: 100, estimatedDurationMinutes: 30 };
-    const html = renderToStaticMarkup(createElement(TaskDetail, { task, onBack() {} }));
+    const html = renderTaskDetail(title, description);
     assert.ok(html.includes(escapedTitle));
     assert.ok(html.includes(escapedDescription));
     assert.ok(!html.includes(title));
     assert.ok(!html.includes(description));
+  }
+});
+
+test("test_script_markup_is_escaped", () => {
+  const html = renderTaskDetail(
+    "<script>/* عنوان */</script>",
+    "<script>/* description marker */</script>",
+  );
+  assert.ok(html.includes("<h1>&lt;script&gt;/* عنوان */&lt;/script&gt;</h1>"));
+  assert.ok(html.includes("<p>&lt;script&gt;/* description marker */&lt;/script&gt;</p>"));
+  assert.doesNotMatch(html, /<script\b/i);
+});
+
+test("test_event_handler_markup_is_escaped", () => {
+  const html = renderTaskDetail('<mark onclick="">عنوان</mark>', '<span onfocus="">details</span>');
+  assert.ok(html.includes("<h1>&lt;mark onclick=&quot;&quot;&gt;عنوان&lt;/mark&gt;</h1>"));
+  assert.ok(html.includes("<p>&lt;span onfocus=&quot;&quot;&gt;details&lt;/span&gt;</p>"));
+  assert.doesNotMatch(html, /<mark\b|<span\b[^>]*>details|<[a-z][^>]*\s(?:onclick|onfocus)\s*=/i);
+});
+
+test("test_unsafe_url_schemes_are_rejected", () => {
+  const valid = "https://files.example/allowed.pdf";
+  const rejected = ["http://files.example/sample.png", "javascript:", "data:text/plain,marker"];
+  for (const compact of [true, false]) {
+    const render = links => renderToStaticMarkup(createElement(CompletionDocuments, { links, compact }));
+    const html = render([valid, ...rejected]);
+    assert.ok(html.includes('href="' + valid + '"'));
+    assert.equal(html, render([valid]));
   }
 });

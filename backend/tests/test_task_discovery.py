@@ -252,6 +252,14 @@ class TaskDiscoveryTests(APITestDataMixin, APITestCase):
         label = "O'Brien <north> 50%_discount"
         self.assert_literal_task_search(label, [label.replace("%", "percent"), label.replace("_", "X")])
 
+    def test_sql_boolean_patterns_are_literal(self):
+        label = "بازرسی (east = west OR north = south)"
+        self.assert_literal_task_search(label, ["بازرسی east = west", "north = south"])
+
+    def test_sql_comment_patterns_are_literal(self):
+        label = """بازار "A" /* west */ -- O'Brien;"""
+        self.assert_literal_task_search(label, ['بازار "A" west', "O'Brien;"])
+
     def assert_literal_task_search(self, label, other_labels):
         task = self.make_open_task(
             title=label, locations=[self.location(1, label, "East", 35.7, 51.4)],
@@ -283,6 +291,31 @@ class TaskDiscoveryTests(APITestDataMixin, APITestCase):
                             for sql, params in statements))
         for sql, _ in statements:
             self.assertNotIn(city, sql)
+
+    def test_sql_patterns_remain_bound_parameters(self):
+        marker = "MapleDistrict"
+        label = f"{marker} /* O'Brien */ 50%_"
+        statements = []
+
+        def record(execute, sql, params, many, context):
+            self.assertNotIn(marker, sql)
+            statements.append((sql.lstrip().split()[0].upper(), tuple(params or ())))
+            return execute(sql, params, many, context)
+
+        with connection.execute_wrapper(record):
+            task = self.make_open_task(
+                title=label, locations=[self.location(1, label, "East", 35.7, 51.4)],
+            )
+            self.assertTrue(any(verb == "INSERT" and label in params for verb, params in statements))
+
+            pattern = f"%{connection.ops.prep_for_like_query(label)}%"
+            for field in ("search", "city"):
+                with self.subTest(field=field):
+                    statements.clear()
+                    rows = self.results(**{field: label})
+                    self.assertEqual([row["task_id"] for row in rows], [str(task.pk)])
+                    self.assertTrue(any(verb == "SELECT" and pattern in params
+                                        for verb, params in statements))
 
     def test_stored_markup_is_data_in_json_and_escaped_in_browsable_api(self):
         markup = '<em title="north & west">inspection marker</em>'

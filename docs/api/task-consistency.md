@@ -1,6 +1,6 @@
 # AT-01 — Task consistency API and frontend handoff
 
-Related task: S5-04. Architecture: [AI Adapter Pattern](../architecture/adapter-pattern.md).
+The [Adapter pattern](../ARCHITECTURE.md#adapter) connects this API to the configured AI provider.
 
 ## Endpoints
 

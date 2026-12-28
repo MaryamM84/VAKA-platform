@@ -123,7 +123,7 @@ flowchart LR
     API -.->|Optional model calls| AI["AvalAI"]
 ```
 
-The UI lives in `frontend/`, the API in `backend/`, and the project documentation in `docs/`. Dashed arrows show feature-specific external calls. See the [software architecture document](docs/ARCHITECTURE.md) for module responsibilities, interactions and technology choices.
+The UI lives in `frontend/`, the API in `backend/`, and the project documentation in `docs/`. Dashed arrows show feature-specific external calls. See the [software architecture document](docs/ARCHITECTURE.md) for frontend and backend responsibilities, interactions and technology choices. The [design patterns](docs/ARCHITECTURE.md#design-patterns) section explains how VAKA applies State, Strategy and Adapter in code.
 
 ### Deployment Documentation
 

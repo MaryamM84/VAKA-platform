@@ -63,13 +63,23 @@ test("task detail renders user-supplied title and description as text", () => {
     "@/lib/task-api": {},
     "@/lib/auth-api": {},
   });
-  const task = {
-    id: "sample", title: "<strong>Test</strong>", description: '<script type="text/plain">TEST</script> Tom & Jerry "Test"',
-    wageBudgetAmount: 100, estimatedDurationMinutes: 30,
-  };
-  const html = renderToStaticMarkup(createElement(TaskDetail, { task, onBack() {} }));
-  assert.ok(html.includes("&lt;strong&gt;Test&lt;/strong&gt;"));
-  assert.ok(html.includes("&lt;script type=&quot;text/plain&quot;&gt;TEST&lt;/script&gt; Tom &amp; Jerry &quot;Test&quot;"));
-  assert.ok(!html.includes(task.title));
-  assert.ok(!html.includes(task.description));
+  const examples = [
+    {
+      title: "<em>north</em>", description: "<b>east & west</b>",
+      escapedTitle: "&lt;em&gt;north&lt;/em&gt;", escapedDescription: "&lt;b&gt;east &amp; west&lt;/b&gt;",
+    },
+    {
+      title: "<strong>Test</strong>", description: '<script type="text/plain">TEST</script> Tom & Jerry "Test"',
+      escapedTitle: "&lt;strong&gt;Test&lt;/strong&gt;",
+      escapedDescription: "&lt;script type=&quot;text/plain&quot;&gt;TEST&lt;/script&gt; Tom &amp; Jerry &quot;Test&quot;",
+    },
+  ];
+  for (const { title, description, escapedTitle, escapedDescription } of examples) {
+    const task = { id: "sample", title, description, wageBudgetAmount: 100, estimatedDurationMinutes: 30 };
+    const html = renderToStaticMarkup(createElement(TaskDetail, { task, onBack() {} }));
+    assert.ok(html.includes(escapedTitle));
+    assert.ok(html.includes(escapedDescription));
+    assert.ok(!html.includes(title));
+    assert.ok(!html.includes(description));
+  }
 });

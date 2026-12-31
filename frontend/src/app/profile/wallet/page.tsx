@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -18,63 +19,163 @@ function formatPrice(amount: number): string {
   return Math.abs(amount).toLocaleString("fa-IR");
 }
 
-// عنوان‌هایی که ممکن است از API به انگلیسی برگردند، در رابط کاربری فارسی نمایش داده می‌شوند.
+// ترجمه عنوان تراکنش‌ها
 function translateTransactionTitle(title: string): string {
   const normalized = title.trim().toLowerCase();
 
-  const translations: Record<string, string> = {
-    deposit: "افزایش موجودی",
-    "wallet deposit": "افزایش موجودی کیف پول",
-    withdrawal: "برداشت از کیف پول",
-    withdraw: "برداشت از کیف پول",
-    "wallet withdrawal": "برداشت از کیف پول",
-    credit: "واریز",
-    debit: "برداشت",
-    refund: "بازگشت وجه",
-    "task payment": "پرداخت بابت انجام کار",
-    "payment for task": "پرداخت بابت انجام کار",
-    "escrow deposit": "واریز به امانت",
-    "escrow release": "آزادسازی وجه امانی",
-    commission: "کارمزد",
-    "service fee": "کارمزد خدمات",
-    reservation: "رزرو کردن",
-    reserve: "رزرو کردن",
-    "wallet reservation": "رزرو کردن",
-    "task reservation": "رزرو کردن",
-    "reserved amount": "مبلغ رزروشده",
-  };
+  if (
+    normalized.includes("arbitration") &&
+    normalized.includes("release")
+  ) {
+    return "آزادسازی وجه امانی پس از داوری";
+  }
 
-  if (translations[normalized]) return translations[normalized];
+  if (
+    normalized.includes("escrow") &&
+    normalized.includes("release")
+  ) {
+    return "آزادسازی وجه امانی";
+  }
 
-  // پشتیبانی از عنوان‌هایی که نام عملیات را همراه با توضیح بیشتری برمی‌گردانند.
-  if (normalized.includes("deposit")) return "افزایش موجودی کیف پول";
-  if (normalized.includes("withdraw")) return "برداشت از کیف پول";
-  if (normalized.includes("refund")) return "بازگشت وجه";
+  if (
+    normalized.includes("escrow") &&
+    (normalized.includes("reserv") || normalized.includes("deposit"))
+  ) {
+    return "رزرو وجه در صندوق امن";
+  }
+
+  if (normalized.includes("deposit")) {
+    return "افزایش موجودی کیف پول";
+  }
+
+  if (normalized.includes("withdraw")) {
+    return "برداشت از کیف پول";
+  }
+
+  if (normalized.includes("refund")) {
+    return "بازگشت وجه";
+  }
+
+  if (
+    normalized.includes("commission") ||
+    normalized.includes("fee")
+  ) {
+    return "کارمزد خدمات واکا";
+  }
+
   if (
     normalized.includes("reservation") ||
     normalized.includes("reserved") ||
     normalized.includes("reserve")
   ) {
-    return "رزرو کردن";
+    return "رزرو وجه در صندوق امن";
   }
-  if (normalized.includes("commission") || normalized.includes("fee")) {
-    return "کارمزد";
-  }
-  if (normalized.includes("payment")) return "پرداخت بابت انجام کار";
 
-  return title;
+  if (normalized.includes("payment")) {
+    return "پرداخت بابت انجام مأموریت";
+  }
+
+  if (normalized === "credit") return "واریز به کیف پول";
+  if (normalized === "debit") return "برداشت از کیف پول";
+
+  // عنوان فارسی بدون تغییر نمایش داده می‌شود.
+  return /[a-z]/i.test(title) ? "تراکنش کیف پول" : title;
+}
+
+// ترجمه توضیحات تراکنش‌ها
+function translateTransactionDescription(
+  description: string,
+  title = ""
+): string {
+  const normalized = description.trim();
+  const lower = normalized.toLowerCase();
+  const normalizedTitle = title.trim().toLowerCase();
+
+  // عنوان تراکنش هم بررسی می‌شود؛ چون متن توضیح بعضی تراکنش‌های آزادسازی
+  // در نسخه‌های مختلف API ممکن است عبارت arbitration یا dispute نداشته باشد.
+  const isEscrowRelease =
+    (normalizedTitle.includes("release") &&
+      (normalizedTitle.includes("escrow") ||
+        normalizedTitle.includes("arbitration") ||
+        normalizedTitle.includes("dispute"))) ||
+    (lower.includes("release") &&
+      (lower.includes("escrow") ||
+        lower.includes("arbitration") ||
+        lower.includes("dispute")));
+
+  if (isEscrowRelease) {
+    return "مبلغ امانی پس از رسیدگی به اختلاف و ثبت نتیجه داوری آزاد شد.";
+  }
+
+  if (!normalized) return "";
+
+  if (
+    lower.includes("simulated credit") ||
+    lower.includes("no real money received")
+  ) {
+    return "افزایش موجودی آزمایشی؛ وجه واقعی دریافت نشده است.";
+  }
+
+  if (
+    lower.includes("funds reserved in vaka escrow") ||
+    lower.includes("selected task bid")
+  ) {
+    return "مبلغ موردنیاز برای پیشنهاد انتخاب‌شده، در صندوق امن واکا رزرو شد.";
+  }
+
+  if (lower.includes("platform commission")) {
+    const employerMatch = normalized.match(/employer\s*=\s*([\d,]+)/i);
+    const workerMatch = normalized.match(/worker\s*=\s*([\d,]+)/i);
+
+    if (employerMatch && workerMatch) {
+      const employerRial = Number(employerMatch[1].replace(/,/g, ""));
+      const workerRial = Number(workerMatch[1].replace(/,/g, ""));
+
+      if (
+        Number.isFinite(employerRial) &&
+        Number.isFinite(workerRial)
+      ) {
+        return `کارمزد پلتفرم؛ سهم کارفرما: ${formatPrice(
+          employerRial / 10
+        )} تومان، سهم مجری: ${formatPrice(workerRial / 10)} تومان.`;
+      }
+    }
+
+    return "کارمزد خدمات پلتفرم واکا بابت این مأموریت.";
+  }
+
+  if (
+    lower.includes("task payment") ||
+    lower.includes("payment for task")
+  ) {
+    return "پرداخت وجه بابت انجام مأموریت.";
+  }
+
+  if (lower.includes("refund")) {
+    return "مبلغ پرداخت‌شده به کیف پول بازگردانده شد.";
+  }
+
+  // متن فارسی حفظ می‌شود؛ متن انگلیسی ناشناخته نمایش داده نمی‌شود.
+  return /[a-z]/i.test(normalized)
+    ? "جزئیات این تراکنش در دسترس نیست."
+    : normalized;
 }
 
 function normalizeNumber(value: string): string {
   return value
-    .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
-    .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+    .replace(/[۰-۹]/g, (digit) =>
+      String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))
+    )
+    .replace(/[٠-٩]/g, (digit) =>
+      String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))
+    )
     .replace(/[٬,،\s]/g, "")
     .replace(/[^\d]/g, "");
 }
 
 function formatDate(value: string): string {
   const date = new Date(value);
+
   if (Number.isNaN(date.getTime())) return "تاریخ نامشخص";
 
   return date.toLocaleString("fa-IR", {
@@ -126,7 +227,7 @@ export default function WalletPage() {
   const inputAmount = Number(normalizeNumber(customAmount));
   const finalAmount = selectedAmount ?? inputAmount;
 
-    const fetchWallet = useCallback(async () => {
+  const fetchWallet = useCallback(async () => {
     const [summary, transactionResponse] = await Promise.all([
       getWalletSummary(),
       getWalletTransactions(1, PAGE_SIZE),
@@ -152,7 +253,6 @@ export default function WalletPage() {
   }, [fetchWallet]);
 
   useEffect(() => {
-    // در موبایل صفحه از بالای محتوا باز شود، نه از وسط اسکرول قبلی
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   }, []);
 
@@ -236,8 +336,9 @@ export default function WalletPage() {
       return;
     }
 
-    // مبلغ در رابط کاربری تومان است؛ API مبلغ را به ریال دریافت می‌کند.
+    // مبلغ رابط کاربری تومان است و API مبلغ را به ریال دریافت می‌کند.
     const amountInRial = finalAmount * 10;
+
     if (!Number.isSafeInteger(amountInRial)) {
       setDepositError("مبلغ واردشده بیش از حد مجاز است.");
       return;
@@ -246,10 +347,9 @@ export default function WalletPage() {
     setIsSubmitting(true);
     setDepositError("");
 
-    // در صورت خطای شبکه، تلاش مجدد با همان کلید انجام می‌شود تا
-    // یک درخواست تکراری در سمت سرور ثبت نشود.
     const idempotencyKey =
       idempotencyKeyRef.current ?? createIdempotencyKey();
+
     idempotencyKeyRef.current = idempotencyKey;
 
     try {
@@ -264,7 +364,9 @@ export default function WalletPage() {
         setSelectedAmount(null);
         setCustomAmount("");
         setSuccessMessage(
-          `درخواست افزایش موجودی به مبلغ ${formatPrice(finalAmount)} تومان با موفقیت انجام شد.`
+          `درخواست افزایش موجودی به مبلغ ${formatPrice(
+            finalAmount
+          )} تومان با موفقیت انجام شد.`
         );
         await loadWallet();
         return;
@@ -275,21 +377,30 @@ export default function WalletPage() {
           setDepositError("آدرس درگاه پرداخت معتبر نیست.");
           return;
         }
+
         window.location.assign(response.payment_url);
         return;
       }
 
-      if (response.status === "PROCESSING" || response.status === "PENDING") {
+      if (
+        response.status === "PROCESSING" ||
+        response.status === "PENDING"
+      ) {
         idempotencyKeyRef.current = null;
         setIsDepositOpen(false);
-        setSuccessMessage("درخواست افزایش موجودی ثبت شد و در انتظار تأیید است.");
+        setSuccessMessage(
+          "درخواست افزایش موجودی ثبت شد و در انتظار تأیید است."
+        );
         await loadWallet();
         return;
       }
 
       idempotencyKeyRef.current = null;
+
       if (response.status === "FAILED") {
-        setDepositError("درخواست پرداخت ناموفق بود. لطفاً دوباره تلاش کنید.");
+        setDepositError(
+          "درخواست پرداخت ناموفق بود. لطفاً دوباره تلاش کنید."
+        );
       } else if (response.status === "CANCELLED") {
         setDepositError("درخواست پرداخت لغو شده است.");
       } else {
@@ -306,12 +417,18 @@ export default function WalletPage() {
     if (loadingMore || transactions.length >= totalTransactions) return;
 
     const nextPage = currentPage + 1;
+
     setLoadingMore(true);
     setPageError("");
 
     try {
       const response = await getWalletTransactions(nextPage, PAGE_SIZE);
-      setTransactions((previous) => [...previous, ...response.results]);
+
+      setTransactions((previous) => [
+        ...previous,
+        ...response.results,
+      ]);
+
       setCurrentPage(nextPage);
       setTotalTransactions(response.count);
     } catch (error) {
@@ -328,6 +445,7 @@ export default function WalletPage() {
       {pageError && (
         <div className={styles.pageError} role="alert">
           <p>{pageError}</p>
+
           <button
             type="button"
             onClick={() => {
@@ -353,7 +471,9 @@ export default function WalletPage() {
               <div className={styles.balanceIcon}>▤</div>
               <div>
                 <span>موجودی کل</span>
-                <strong>{formatPrice((wallet?.total_balance ?? 0) / 10)}</strong>
+                <strong>
+                  {formatPrice((wallet?.total_balance ?? 0) / 10)}
+                </strong>
                 <small>تومان</small>
               </div>
             </div>
@@ -362,7 +482,9 @@ export default function WalletPage() {
               <div className={styles.balanceIcon}>▣</div>
               <div>
                 <span>موجودی قابل استفاده</span>
-                <strong>{formatPrice((wallet?.available_balance ?? 0) / 10)}</strong>
+                <strong>
+                  {formatPrice((wallet?.available_balance ?? 0) / 10)}
+                </strong>
                 <small>تومان</small>
               </div>
             </div>
@@ -371,7 +493,9 @@ export default function WalletPage() {
               <div className={styles.balanceIcon}>♙</div>
               <div>
                 <span>موجودی رزروشده در امانت</span>
-                <strong>{formatPrice((wallet?.reserved_balance ?? 0) / 10)}</strong>
+                <strong>
+                  {formatPrice((wallet?.reserved_balance ?? 0) / 10)}
+                </strong>
                 <small>تومان</small>
               </div>
             </div>
@@ -392,6 +516,7 @@ export default function WalletPage() {
             <div className={styles.successMessage} role="status">
               <span>✓</span>
               <p>{successMessage}</p>
+
               <button
                 type="button"
                 onClick={() => setSuccessMessage("")}
@@ -429,16 +554,28 @@ export default function WalletPage() {
                       <div className={styles.transactionInfo}>
                         <div
                           className={`${styles.transactionIcon} ${
-                            isIncome ? styles.incomeIcon : styles.expenseIcon
+                            isIncome
+                              ? styles.incomeIcon
+                              : styles.expenseIcon
                           }`}
                         >
                           {isIncome ? "◇" : "⊖"}
                         </div>
+
                         <div>
-                          <strong>{translateTransactionTitle(transaction.title)}</strong>
+                          <strong>
+                            {translateTransactionTitle(transaction.title)}
+                          </strong>
+
                           <span>{formatDate(transaction.created_at)}</span>
+
                           {transaction.description && (
-                            <span>{transaction.description}</span>
+                            <span>
+                              {translateTransactionDescription(
+                                transaction.description,
+                                transaction.title
+                              )}
+                            </span>
                           )}
                         </div>
                       </div>
@@ -473,111 +610,126 @@ export default function WalletPage() {
         </>
       )}
 
-      {isDepositOpen && typeof document !== "undefined" && createPortal(
-        <div className={styles.modalOverlay} onClick={closeDepositModal}>
-          <section
-            className={styles.depositModal}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="deposit-title"
-            onClick={(event) => event.stopPropagation()}
+      {isDepositOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className={styles.modalOverlay}
+            onClick={closeDepositModal}
           >
-            <button
-              type="button"
-              className={styles.modalClose}
-              onClick={closeDepositModal}
-              aria-label="بستن پنجره"
-              disabled={isSubmitting}
+            <section
+              className={styles.depositModal}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="deposit-title"
+              onClick={(event) => event.stopPropagation()}
             >
-              ×
-            </button>
+              <button
+                type="button"
+                className={styles.modalClose}
+                onClick={closeDepositModal}
+                aria-label="بستن پنجره"
+                disabled={isSubmitting}
+              >
+                ×
+              </button>
 
-            <h2 id="deposit-title">افزایش موجودی کیف پول</h2>
-            <p className={styles.modalDescription}>
-              مبلغ موردنظر خود را انتخاب کنید یا به‌صورت دلخواه وارد کنید.
-            </p>
+              <h2 id="deposit-title">افزایش موجودی کیف پول</h2>
 
-            <div className={styles.amountSection}>
-              <span className={styles.amountLabel}>انتخاب مبلغ پیشنهادی</span>
-              <div className={styles.amountOptions}>
-                {SUGGESTED_AMOUNTS.map((amount) => (
-                  <button
-                    key={amount}
-                    type="button"
-                    disabled={isSubmitting}
-                    className={
-                      selectedAmount === amount
-                        ? styles.amountOptionActive
-                        : styles.amountOption
-                    }
-                    onClick={() => handleSelectAmount(amount)}
-                  >
-                    {formatPrice(amount)}
-                    <small>تومان</small>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className={styles.customAmountSection}>
-              <label htmlFor="custom-amount">
-                یا مبلغ دلخواه خود را وارد کنید
-              </label>
-              <div className={styles.amountInputWrapper}>
-                <input
-                  id="custom-amount"
-                  type="text"
-                  inputMode="numeric"
-                  dir="ltr"
-                  placeholder="مثلاً ۱۵۰۰۰۰"
-                  value={customAmount}
-                  disabled={isSubmitting}
-                  onChange={(event) =>
-                    handleCustomAmountChange(event.target.value)
-                  }
-                />
-                <span>تومان</span>
-              </div>
-              <small>حداقل مبلغ قابل انتخاب: ۱۰,۰۰۰ تومان</small>
-            </div>
-
-            {depositError && (
-              <p className={styles.errorMessage} role="alert">
-                {depositError}
+              <p className={styles.modalDescription}>
+                مبلغ موردنظر خود را انتخاب کنید یا به‌صورت دلخواه وارد کنید.
               </p>
-            )}
 
-            <div className={styles.depositSummary}>
-              <span>مبلغ انتخاب‌شده</span>
-              <strong>{formatPrice(finalAmount || 0)} تومان</strong>
-            </div>
+              <div className={styles.amountSection}>
+                <span className={styles.amountLabel}>
+                  انتخاب مبلغ پیشنهادی
+                </span>
 
-            <button
-              type="button"
-              className={styles.confirmDepositButton}
-              onClick={handleDeposit}
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? "در حال ثبت درخواست..." : "تأیید و افزایش موجودی"}
-            </button>
+                <div className={styles.amountOptions}>
+                  {SUGGESTED_AMOUNTS.map((amount) => (
+                    <button
+                      key={amount}
+                      type="button"
+                      disabled={isSubmitting}
+                      className={
+                        selectedAmount === amount
+                          ? styles.amountOptionActive
+                          : styles.amountOption
+                      }
+                      onClick={() => handleSelectAmount(amount)}
+                    >
+                      {formatPrice(amount)}
+                      <small>تومان</small>
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-            <button
-              type="button"
-              className={styles.cancelDepositButton}
-              onClick={closeDepositModal}
-              disabled={isSubmitting}
-            >
-              انصراف
-            </button>
+              <div className={styles.customAmountSection}>
+                <label htmlFor="custom-amount">
+                  یا مبلغ دلخواه خود را وارد کنید
+                </label>
 
-            <p className={styles.demoNotice}>
-              در حالت آزمایشی، افزایش موجودی واقعی نیست و فقط برای تست عملکرد
-              کیف پول استفاده می‌شود.
-            </p>
-          </section>
-        </div>,
-        document.body
-      )}
+                <div className={styles.amountInputWrapper}>
+                  <input
+                    id="custom-amount"
+                    type="text"
+                    inputMode="numeric"
+                    dir="ltr"
+                    placeholder="مثلاً ۱۵۰۰۰۰"
+                    value={customAmount}
+                    disabled={isSubmitting}
+                    onChange={(event) =>
+                      handleCustomAmountChange(event.target.value)
+                    }
+                  />
+
+                  <span>تومان</span>
+                </div>
+
+                <small>حداقل مبلغ قابل انتخاب: ۱۰,۰۰۰ تومان</small>
+              </div>
+
+              {depositError && (
+                <p className={styles.errorMessage} role="alert">
+                  {depositError}
+                </p>
+              )}
+
+              <div className={styles.depositSummary}>
+                <span>مبلغ انتخاب‌شده</span>
+                <strong>{formatPrice(finalAmount || 0)} تومان</strong>
+              </div>
+
+              <button
+                type="button"
+                className={styles.confirmDepositButton}
+                onClick={handleDeposit}
+                disabled={isSubmitting}
+              >
+                {isSubmitting
+                  ? "در حال ثبت درخواست..."
+                  : "تأیید و افزایش موجودی"}
+              </button>
+
+              <button
+                type="button"
+                className={styles.cancelDepositButton}
+                onClick={closeDepositModal}
+                disabled={isSubmitting}
+              >
+                انصراف
+              </button>
+
+              <p className={styles.demoNotice}>
+                در حالت آزمایشی، افزایش موجودی واقعی نیست و فقط برای تست عملکرد
+                کیف پول استفاده می‌شود.
+              </p>
+            </section>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
+

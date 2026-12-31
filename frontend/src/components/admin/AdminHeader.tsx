@@ -1,35 +1,23 @@
-
 "use client";
 
 import { NotificationBell } from "@/components/notifications/NotificationCenter";
-
-import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-
-import { ADMIN_PATH } from "@/lib/admin-api";
 import { useAdminAccess } from "./AdminAccess";
 import styles from "./Admin.module.css";
+
+const adminLinks = [
+  { href: "/admin/categories", label: "دسته‌بندی‌ها", match: "/admin/categories" },
+  { href: "/admin/executors", label: "لیست مجریان", match: "/admin/executors" },
+  { href: "/admin/worker-verifications", label: "احراز هویت", match: "/admin/worker-verifications" },
+  { href: "/admin/disputes", label: "شکایت‌ها و داوری", match: "/admin/disputes" },
+];
 
 export default function AdminHeader() {
   const { user } = useAdminAccess();
   const router = useRouter();
   const pathname = usePathname();
-
-  const requestsMenuRef = useRef<HTMLDetailsElement>(null);
-
-  const isDashboardActive = pathname === ADMIN_PATH;
-  const isVerificationActive = pathname.startsWith(
-    "/admin/worker-verifications"
-  );
-  const isDisputesActive = pathname.startsWith("/admin/disputes");
-
-  function closeRequestsMenu() {
-    if (requestsMenuRef.current) {
-      requestsMenuRef.current.open = false;
-    }
-  }
 
   function logout() {
     localStorage.removeItem("vaka.auth");
@@ -39,106 +27,51 @@ export default function AdminHeader() {
   }
 
   return (
-    <header className={styles.header}>
-      <div className={styles.headerShell}>
-        <Link href={ADMIN_PATH} className={styles.brand}>
-          <Image
-            src="/images/main logo.png"
-            width={58}
-            height={58}
-            alt=""
-          />
-
-          <span>
-            واکا
-            <br />
+    <header className={styles.adminGlassHeader}>
+      <div className={styles.adminHeaderShell}>
+        <Link href="/admin" className={styles.adminBrand} aria-label="واکا، پنل مدیریت">
+          <Image src="/images/main logo.png" width={48} height={48} alt="" priority />
+          <span className={styles.adminBrandWords}>
+            <strong>واکا</strong>
             <b lang="en">VaKa</b>
           </span>
-
           <Image
-            className={styles.illustration}
-            src="/images/header-illustration.png"
-            width={100}
-            height={100}
+            src="/images/header-mascot.webp"
+            width={176}
+            height={140}
             alt=""
+            priority
+            className={styles.adminHeaderMascot}
           />
         </Link>
 
-        <nav
-          aria-label="منوی ادمین"
-          className={styles.nav}
-        >
-          <Link
-            className={isDashboardActive ? styles.active : ""}
-            href={ADMIN_PATH}
-          >
-            داشبورد
-          </Link>
-
-          <details ref={requestsMenuRef}>
-            <summary
-              className={
-                isVerificationActive || isDisputesActive
-                  ? styles.active
-                  : ""
-              }
-            >
-              درخواست‌ها
-            </summary>
-
-            <div
-              className={styles.dropdown}
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "stretch",
-                gap: "8px",
-              }}
-            >
+        <nav className={styles.adminMainNav} aria-label="بخش‌های پنل مدیریت">
+          {adminLinks.map((item) => {
+            const active = pathname === item.match || pathname.startsWith(`${item.match}/`);
+            return (
               <Link
-                href="/admin/worker-verifications"
-                className={
-                  isVerificationActive ? styles.active : ""
-                }
-                onClick={closeRequestsMenu}
+                key={item.href}
+                href={item.href}
+                className={active ? styles.adminNavActive : undefined}
+                aria-current={active ? "page" : undefined}
               >
-                احراز هویت
+                {item.label}
               </Link>
-
-              <Link
-                href="/admin/disputes"
-                className={
-                  isDisputesActive ? styles.active : ""
-                }
-                onClick={closeRequestsMenu}
-              >
-                شکایت‌ها و داوری
-              </Link>
-            </div>
-          </details>
-
-          <Link href="/admin/executors">
-            لیست مجریان
-          </Link>
-
-          <Link href="/admin/categories">
-            دسته‌بندی‌ها
-          </Link>
+            );
+          })}
         </nav>
 
-        <div className={styles.headerActions}>
+        <div className={styles.adminHeaderActions}>
           <NotificationBell />
-          <details>
+          <details className={styles.adminProfileMenu}>
             <summary aria-label="حساب کاربری">
-              <span className={styles.initial}>
+              <span className={styles.adminInitial}>
                 {user?.full_name?.trim()[0] || "م"}
               </span>
             </summary>
-
-            <div className={styles.dropdown}>
-              <button onClick={logout}>
-                خروج از حساب
-              </button>
+            <div className={styles.adminProfileDropdown}>
+              <span className={styles.adminProfileName}>{user?.full_name || "مدیر پنل"}</span>
+              <button type="button" onClick={logout}>خروج از حساب</button>
             </div>
           </details>
         </div>

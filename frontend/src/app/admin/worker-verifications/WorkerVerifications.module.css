@@ -1,0 +1,639 @@
+
+.page {
+  direction: rtl;
+  min-height: 100vh;
+  padding: 30px 24px 72px;
+  color: var(--vaka-text, #20332e);
+  background-color: var(--vaka-bg, #eaf4f1);
+  background-image: url("/images/background.svg");
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.container {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  gap: 14px;
+}
+
+/* عنوان و جستجو */
+
+.topRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+}
+
+.heading h1 {
+  margin: 0 0 7px;
+  color: var(--vaka-primary-hover);
+  font-size: clamp(21px, 2vw, 25px);
+  font-weight: 850;
+}
+
+.heading p {
+  margin: 0;
+  color: var(--vaka-text-secondary);
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.searchForm {
+  position: relative;
+  width: 100%;
+}
+
+.searchForm input {
+  width: 100%;
+  height: 46px;
+  padding: 0 48px 0 17px;
+  border: 1px solid var(--vaka-border);
+  border-radius: 12px;
+  outline: none;
+  background: color-mix(in srgb, var(--vaka-surface) 85%, transparent);
+  color: var(--vaka-text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.searchForm input:focus {
+  border-color: var(--vaka-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vaka-primary) 9%, transparent);
+}
+
+.searchIcon {
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--vaka-primary);
+  font-size: 23px;
+  pointer-events: none;
+}
+
+/* آمار و عملیات */
+
+.controlsRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 12px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.statCard {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 16px;
+  border: 1px solid var(--vaka-border-soft);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--vaka-surface) 96%, transparent);
+}
+
+.statIcon {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  flex: 0 0 43px;
+  border-radius: 14px;
+  color: var(--vaka-primary);
+  background: var(--vaka-primary-soft);
+  font-size: 22px;
+}
+
+.statText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.statText strong {
+  color: var(--vaka-text);
+  font-size: 22px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.statText small {
+  color: var(--vaka-text-secondary);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.actionPanel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--vaka-border);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--vaka-surface) 82%, transparent);
+}
+
+.actionDescription {
+  color: var(--vaka-text-secondary);
+  font-size: 11px;
+  line-height: 1.9;
+}
+
+.refreshButton {
+  min-height: 40px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 15px;
+  border: 1px solid var(--vaka-border);
+  border-radius: 11px;
+  background: var(--vaka-primary-soft);
+  color: var(--vaka-primary);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.18s, transform 0.18s;
+}
+
+.refreshButton:hover:not(:disabled) {
+  background: var(--vaka-primary-pale);
+  transform: translateY(-1px);
+}
+
+.refreshButton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* کارت جدول */
+
+.tableCard {
+  overflow: hidden;
+  border: 1px solid var(--vaka-border);
+  border-radius: 17px;
+  background: color-mix(in srgb, var(--vaka-surface) 96%, transparent);
+  box-shadow: var(--vaka-shadow-card);
+}
+
+/* سربرگ جدول */
+
+.tableHeader {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--vaka-border-soft);
+}
+
+.tableHeader h2 {
+  margin: 0;
+  color: var(--vaka-primary-hover);
+  font-size: 14px;
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+/* فیلترهای وسط */
+
+.headerFilters {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.filters {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  flex-wrap: nowrap;
+}
+
+.filters button {
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid var(--vaka-border);
+  border-radius: 999px;
+  background: var(--vaka-bg);
+  color: var(--vaka-text-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+
+.filters button:hover {
+  border-color: var(--vaka-primary);
+  color: var(--vaka-primary);
+}
+
+.filters button[aria-pressed="true"] {
+  border-color: var(--vaka-primary);
+  background: var(--vaka-primary);
+  color: var(--vaka-surface);
+}
+
+/* دراپ‌داون و تعداد درخواست */
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  white-space: nowrap;
+}
+
+.headerActions select {
+  min-height: 35px;
+  padding: 6px 10px;
+  border: 1px solid var(--vaka-border);
+  border-radius: 10px;
+  background: var(--vaka-surface);
+  color: var(--vaka-text);
+  font: inherit;
+  font-size: 10px;
+  outline: none;
+  cursor: pointer;
+}
+
+.headerActions select:focus {
+  border-color: var(--vaka-primary);
+}
+
+.totalPill {
+  padding: 8px 11px;
+  border: 1px solid var(--vaka-border);
+  border-radius: 999px;
+  background: var(--vaka-primary-soft);
+  color: var(--vaka-primary);
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+/* جدول */
+
+.tableScroll {
+  overflow-x: auto;
+}
+
+.tableScroll table {
+  width: 100%;
+  min-width: 780px;
+  border-collapse: collapse;
+  text-align: right;
+}
+
+/* ردیف عنوان ستون‌ها - هماهنگ با لیست مجریان */
+
+.tableScroll th {
+  padding: 17px 14px;
+  background: #f7faf8;
+  color: #526a61;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  border-bottom: 1px solid #dce7e2;
+}
+
+.tableScroll td {
+  padding: 14px;
+  border-bottom: 1px solid var(--vaka-border-soft);
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--vaka-text);
+}
+
+.tableScroll tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tableScroll tbody tr:hover td {
+  background: color-mix(in srgb, var(--vaka-primary-soft) 40%, var(--vaka-surface));
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.person strong {
+  font-weight: 800;
+}
+
+.identifier {
+  direction: ltr;
+  display: inline-block;
+  color: var(--vaka-text-secondary);
+  font-size: 11px;
+}
+
+.detailLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border: 1px solid var(--vaka-border);
+  border-radius: 999px;
+  background: var(--vaka-primary-soft);
+  color: var(--vaka-primary);
+  font-size: 11px;
+  font-weight: 750;
+  text-decoration: none;
+  transition: background 0.18s, transform 0.18s;
+}
+
+.detailLink:hover {
+  background: var(--vaka-primary-pale);
+  transform: translateY(-1px);
+}
+
+/* پیام‌ها و حالت خالی */
+
+.message,
+.empty {
+  min-height: 230px;
+  padding: 48px 20px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 14px;
+  text-align: center;
+  color: var(--vaka-text-secondary);
+  line-height: 1.9;
+}
+
+.message p,
+.empty p {
+  margin: 0;
+  color: var(--vaka-text-secondary);
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.empty > span {
+  font-size: 42px;
+  color: var(--vaka-primary);
+}
+
+.empty h3 {
+  margin: 0;
+  color: var(--vaka-primary-hover);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.clearButton {
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 1px solid var(--vaka-border);
+  border-radius: 10px;
+  background: var(--vaka-primary-soft);
+  color: var(--vaka-primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--vaka-border-soft);
+  border-top-color: var(--vaka-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* صفحه‌بندی */
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--vaka-border-soft);
+}
+
+.pagination small {
+  color: var(--vaka-text-secondary);
+  font-size: 11px;
+}
+
+.paginationControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.paginationControls button,
+.paginationControls span {
+  min-width: 34px;
+  min-height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 5px 10px;
+  border: 1px solid var(--vaka-border);
+  border-radius: 999px;
+  background: var(--vaka-primary-soft);
+  color: var(--vaka-primary);
+  font: inherit;
+  font-size: 12px;
+}
+
+.paginationControls button {
+  cursor: pointer;
+}
+
+.paginationControls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.paginationControls span {
+  min-width: 75px;
+  background: var(--vaka-primary);
+  color: var(--vaka-surface);
+  border-color: var(--vaka-primary);
+}
+
+/* واکنش‌گرایی */
+
+@media (max-width: 1050px) {
+  .topRow,
+  .controlsRow {
+    grid-template-columns: 1fr;
+  }
+
+  .stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tableHeader {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .headerActions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+
+  .headerFilters {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding: 24px 14px 55px;
+  }
+
+  .topRow {
+    gap: 16px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .actionPanel {
+    flex-wrap: wrap;
+  }
+
+  .tableHeader {
+    grid-template-columns: 1fr;
+    gap: 13px;
+    padding: 15px;
+  }
+
+  .headerFilters {
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 3px;
+  }
+
+  .filters {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+  }
+
+  .headerActions {
+    grid-column: auto;
+    justify-content: space-between;
+  }
+
+  .headerActions select {
+    flex: 1;
+  }
+
+  .tableScroll table {
+    min-width: 750px;
+  }
+
+  .pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 520px) {
+  .page {
+    padding-inline: 12px;
+    padding-bottom: 90px;
+  }
+
+  .heading h1 {
+    font-size: 20px;
+  }
+
+  .heading p {
+    font-size: 11px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .statCard {
+    min-height: 65px;
+    padding: 10px 13px;
+  }
+
+  .statIcon {
+    width: 37px;
+    height: 37px;
+    flex-basis: 37px;
+  }
+
+  .statText {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .statText strong {
+    font-size: 19px;
+  }
+
+  .actionPanel {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .actionDescription {
+    text-align: center;
+  }
+
+  .refreshButton {
+    width: 100%;
+  }
+
+  .filters button {
+    flex: 0 0 auto;
+  }
+
+  .message,
+  .empty {
+    padding: 35px 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+
+  .refreshButton,
+  .detailLink,
+  .filters button {
+    transition: none;
+  }
+}

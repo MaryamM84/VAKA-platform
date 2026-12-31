@@ -1,0 +1,48 @@
+
+services:
+  db:
+    image: docker.kernel.ir/postgis/postgis:16-3.4
+    container_name: vaka-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: vaka
+      POSTGRES_USER: vaka
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    image: ghcr.io/maryamm84/vaka-backend:latest
+    container_name: vaka-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    ports:
+      - "127.0.0.1:8002:8000"
+    volumes:
+      - /home/fpna/vaka-private-media:/app/private_media
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health/', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  frontend:
+    image: ghcr.io/maryamm84/vaka-frontend:latest
+    container_name: vaka-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3002:3000"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

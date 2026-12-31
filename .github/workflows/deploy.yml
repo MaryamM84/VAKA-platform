@@ -180,13 +180,18 @@ jobs:
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Deploy backend and frontend
         run: |
+          install -m 644 "$GITHUB_WORKSPACE/docker-compose.prod.yml" /home/fpna/VAKA-platform/docker-compose.prod.yml
+
           cd /home/fpna/VAKA-platform
 
-          docker compose pull backend frontend
+          docker compose -f docker-compose.prod.yml pull backend frontend
 
-          docker compose up -d --no-deps backend frontend
+          docker compose -f docker-compose.prod.yml up -d --no-deps backend frontend
 
       - name: Verify frontend
         run: |

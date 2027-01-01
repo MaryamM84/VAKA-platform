@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { assertNewExpenseReceipts, createExpenseClaim, decideExpenseClaim, getExpenseClaims, getExpenseReceipt, type ExpenseClaim } from "@/lib/expense-api";
+import { normalizeDigits } from "@/lib/task-payload";
 import { StageHeading } from "@/components/completion/CompletionParts";
 import completionStyles from "@/components/completion/Completion.module.css";
 import { Card, WorkflowIcon, date, money, number } from "./shared";
@@ -32,8 +33,9 @@ export default function ExpenseClaims({taskId,mode,canSubmit=true,canReview=true
   async function run(action:()=>Promise<void>){if(lock.current)return;lock.current=true;setBusy(true);setActionError("");try{await action();reload();}catch(e){setActionError(e instanceof Error?e.message:"عملیات ناموفق بود.");reload();}finally{lock.current=false;setBusy(false);}}
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const irr = Number(amount) * 10;
-    if (!Number.isSafeInteger(irr) || irr <= 0 || !description.trim() || files.length < 1 || files.length > 3) {
+    const digits = normalizeDigits(amount).replace(/[٬،,\s]/g, "");
+    const irr = Number(digits) * 10;
+    if (!/^\d+$/.test(digits) || !Number.isSafeInteger(irr) || irr <= 0 || !description.trim() || files.length < 1 || files.length > 3) {
       setActionError("مبلغ معتبر، توضیح و یک تا سه تصویر فاکتور الزامی است.");
       return;
     }
@@ -59,7 +61,7 @@ export default function ExpenseClaims({taskId,mode,canSubmit=true,canReview=true
     <button type="button" className="vaka-primary-button" disabled={busy || !!loadError} onClick={() => {setReason(""); setDecision({claim, kind:"approve"});}}>{completion ? "تأیید هزینه" : "تأیید هزینه و بازپرداخت"}</button>
     <button type="button" className="vaka-secondary-button" disabled={busy || !!loadError} onClick={() => {setReason(""); setDecision({claim, kind:"reject"});}}>رد درخواست</button>
   </div>;
-  const claimForm = <form className={styles.claimForm} onSubmit={submit}><label>مبلغ درخواست (تومان)<input type="number" min="1" step="1" required value={amount} onChange={e=>setAmount(e.target.value)}/></label><label>توضیح هزینه<textarea required maxLength={2000} value={description} onChange={e=>setDescription(e.target.value)}/></label><label>تصاویر فاکتور (۱ تا ۳ فایل)<input ref={input} type="file" required accept="image/jpeg,image/png,image/webp" multiple onChange={e=>setFiles(Array.from(e.target.files||[]))}/></label><button type="submit" disabled={busy||!!loadError||!claims} className="vaka-primary-button">{busy?"در حال ارسال...":"ارسال درخواست آزادسازی هزینه"}</button></form>;
+  const claimForm = <form className={styles.claimForm} onSubmit={submit}><label>مبلغ درخواست (تومان)<input inputMode="numeric" dir="ltr" required value={amount} onChange={e => setAmount(normalizeDigits(e.target.value).replace(/\d/g, digit => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]))}/></label><label>توضیح هزینه<textarea required maxLength={2000} value={description} onChange={e=>setDescription(e.target.value)}/></label><label>تصاویر فاکتور (۱ تا ۳ فایل)<input ref={input} type="file" required accept="image/jpeg,image/png,image/webp" multiple onChange={e=>setFiles(Array.from(e.target.files||[]))}/></label><button type="submit" disabled={busy||!!loadError||!claims} className="vaka-primary-button">{busy?"در حال ارسال...":"ارسال درخواست آزادسازی هزینه"}</button></form>;
 
   return <Card className={completion ? completionStyles.stageCard : isEmployer ? expense.card : ""}>
     {completion ? <StageHeading

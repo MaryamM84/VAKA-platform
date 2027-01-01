@@ -35,7 +35,7 @@ function TrackingContent() {
         const failure = (result: PromiseSettledResult<unknown>) => result.status === "rejected" ? result.reason instanceof Error ? result.reason.message : "دریافت اطلاعات ناموفق بود." : "";
         const worker = workerResult.status === "fulfilled" ? workerResult.value : null;
         setSnapshot({task,bid,worker,reports: reportResult.status === "fulfilled" ? reportResult.value : null,trackingError:failure(reportResult),contactError:failure(workerResult)}); setNow(Date.now()); setError("");
-      } catch (err) { if (live) { setSnapshot(null); setError(err instanceof Error ? err.message : "دریافت تسک ممکن نشد."); } }
+      } catch (err) { if (live) { setError(err instanceof Error ? err.message : "دریافت تسک ممکن نشد."); } }
       finally {running = false; if (live) setLoading(false);}
     }
     function onVisibilityChange() {
@@ -63,15 +63,17 @@ function TrackingContent() {
     <div className={styles.stack}>
       {loading && <Card><p role="status">در حال دریافت اطلاعات مأموریت...</p></Card>}
       {error && <Card><p className={styles.error} role="alert">{error}</p><div className={styles.actions}><button className="vaka-secondary-button" onClick={() => setRefresh(n => n+1)}>تلاش مجدد</button><Link className="vaka-secondary-button" href="/employer/tasks">بازگشت به کارهای من</Link></div></Card>}
-      {snapshot && t && b && <div className={styles.trackingGrid}>
+      {snapshot && t && b && <>
+      <div className={styles.trackingGrid}>
         <Card className={styles.timer}>
           <div className={styles.timerIcon}><WorkflowIcon name="timer"/></div>
           <div className={styles.timerContent}>
-            <p className={styles.timerLabel} title={due ? `مهلت تحویل: ${date(due)}` : "مهلت تحویل مشخص نشده"}>زمان‌سنج مهلت تحویل کار</p>
+            <p className={styles.timerLabel} >زمان‌سنج مهلت تحویل کار</p>
             <div className={styles.timerValue}>
               <strong dir="ltr" role="timer" aria-label="زمان باقی‌مانده">{active && remaining !== null ? taskCountdown(remaining, 0) : "—"}</strong>
-              <span>{active ? remaining === null ? "مهلت تحویل مشخص نشده" : remaining < 1 ? "مهلت تحویل پایان یافت" : "فرصت باقی‌مانده تا تحویل نهایی" : statusLabels[status] || status}</span>
+              <span>{active ? remaining === null ? "مهلت تحویل مشخص نشده" : remaining < 1 ? "مهلت تحویل پایان یافت" : "فرصت باقی‌مانده تا تحویل نهایی" : status === "ASSIGNED" ? "زمان‌سنج پس از شروع کار فعال می‌شود" : statusLabels[status] || status}</span>
             </div>
+            {due && <p className={styles.timerDeadline}>مهلت تحویل {date(due)}</p>}
           </div>
         </Card>
         <div className={styles.stack}>
@@ -79,10 +81,6 @@ function TrackingContent() {
           <Card className={styles.contactCard}><div className={styles.header}><h2 className={styles.iconHeading}><span><WorkflowIcon name="lock"/></span>اطلاعات محرمانه و دسترسی‌های مستقیم مجری</h2><span className={`${styles.badge} ${!phone ? styles.warning : styles.success}`}>{phone ? "فعال و معتبر" : "محدود"}</span></div><div className={`vaka-panel ${styles.contact}`}><b className={styles.iconHeading}><WorkflowIcon name="phone"/> شماره تماس مستقیم مجری</b>{phone ? <><p className={styles.muted}>جهت هماهنگی مستقیم در زمان اجرای کار</p><div className={styles.row}><a href={`tel:${phone}`} dir="ltr">{phone}</a><a className="vaka-primary-button" href={`tel:${phone}`}>تماس</a></div></> : <><p className={styles.muted}>{snapshot.contactError || (status === "ASSIGNED" ? "پس از شروع رسمی کار، شماره تماس فعال می‌شود." : "سرور مجوز یا شماره تماس مجری را برنگردانده است.")}</p>{snapshot.contactError && <button className="vaka-secondary-button" onClick={()=>setRefresh(n=>n+1)}>تلاش مجدد</button>}</>}</div></Card>
           <ExpenseClaims key={taskId} taskId={taskId} mode="employer"/>
           <Card><div className={styles.header}><h2>گزارش‌های زنده پیشرفت کار ثبت‌شده توسط مجری</h2><button className="vaka-secondary-button" type="button" onClick={() => setRefresh(n=>n+1)}>به‌روزرسانی</button></div>{snapshot.trackingError && <p className={styles.error} role="alert">{snapshot.trackingError}</p>}{reports ? <><div className={`vaka-panel ${styles.contact}`}><div className={styles.row}><b>پیشرفت کار</b><span>{number(progress)}٪</span></div><progress className={styles.progress} value={progress} max={100}/></div>{reports.length ? reports.map(report => <article key={report.report_id} className={`vaka-panel ${styles.report}`}><div className={styles.row}><b>گزارش پیشرفت {number(report.progress_percent)}٪</b><span className={styles.muted}>{date(report.created_at)}</span></div><p>{report.description}</p><span className={`${styles.badge} ${!report.on_schedule ? styles.warning : ""}`}>{report.on_schedule ? "طبق برنامه" : "خارج از برنامه"}</span></article>) : <p className={styles.muted}>هنوز گزارشی ثبت نشده است.</p>}</> : <p className={styles.muted}>گزارش واقعی از سرور دریافت نشده است.</p>}</Card>
-          <Card>
-            <div className={styles.header}><h2>تأیید نهایی و تسویه امن پروژه</h2><span className={styles.badge}>{statusLabels[status] || status}</span></div>
-            {canOpenDelivery ? <Link className="vaka-primary-button" href={`/employer/tasks/${encodeURIComponent(taskId)}/review`}>بررسی نتیجه نهایی</Link> : <p className={styles.muted}>در انتظار ارسال گزارش پایان کار توسط مجری.</p>}
-          </Card>
         </div>
         <aside className={styles.stack}>
           <Card className={styles.trackingWorker}>
@@ -91,7 +89,12 @@ function TrackingContent() {
           <Timeline status={status} hasReport={!!reports?.length}/>
           <Link className="vaka-secondary-button" href="/employer/tasks">بازگشت به تسک‌های من</Link>
         </aside>
-      </div>}
+      </div>
+          <Card>
+            <div className={styles.header}><h2>تأیید نهایی و تسویه امن پروژه</h2><span className={styles.badge}>{statusLabels[status] || status}</span></div>
+            {canOpenDelivery ? <Link className="vaka-primary-button" href={`/employer/tasks/${encodeURIComponent(taskId)}/review`}>بررسی نتیجه نهایی</Link> : <p className={styles.muted}>در انتظار ارسال گزارش پایان کار توسط مجری.</p>}
+          </Card>
+      </>}
     </div>
   </DashboardLayout>;
 }

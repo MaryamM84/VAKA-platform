@@ -10,7 +10,7 @@ import Step4Budget from "./steps/Step4Budget";
 import Step5Review from "./steps/Step5Review";
 import { createTask } from "@/lib/task-api";
 import { publishEmployerTask } from "@/lib/employer-api";
-import { buildTaskCreatePayload, isValidDateTime } from "@/lib/task-payload";
+import { buildTaskCreatePayload, buildTaskLocations, isValidDateTime, normalizeDigits } from "@/lib/task-payload";
 import { initialTaskFormData, type TaskFormData } from "./types";
 
 const steps = [
@@ -45,28 +45,6 @@ type ValidationResult = {
   valid: boolean;
   errors: string[];
 };
-
-function normalizeDigits(value: string): string {
-  return value
-    .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
-    .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
-}
-
-function isValidCoordinates(latitude: string, longitude: string): boolean {
-  if (!latitude || !longitude) return false;
-
-  const lat = Number(latitude);
-  const lng = Number(longitude);
-
-  return (
-    Number.isFinite(lat) &&
-    Number.isFinite(lng) &&
-    lat >= -90 &&
-    lat <= 90 &&
-    lng >= -180 &&
-    lng <= 180
-  );
-}
 
 function isValidAmount(value: string): boolean {
   if (!value.trim()) return false;
@@ -166,43 +144,10 @@ function validateStep(step: number, data: TaskFormData): ValidationResult {
 
     // گام سوم: محدوده مکانی
     case 2: {
-      const mode = data.locationMode || "fixed";
-
-      if (mode === "fixed") {
-        if (
-          !isValidCoordinates(data.locationLatitude, data.locationLongitude)
-        ) {
-          errors.push(
-            "لطفاً محل انجام کار را با انتخاب نقطه روی نقشه ثبت کنید.",
-          );
-        }
-
-        if (!data.locationAddress.trim()) {
-          errors.push("آدرس محل انجام کار ثبت نشده است.");
-        }
-      } else if (mode === "route") {
-        if (!isValidCoordinates(data.originLatitude, data.originLongitude)) {
-          errors.push("موقعیت مبدأ را روی نقشه انتخاب کنید.");
-        }
-
-        if (!data.originAddress.trim()) {
-          errors.push("آدرس مبدأ را وارد کنید.");
-        }
-
-        if (
-          !isValidCoordinates(
-            data.destinationLatitude,
-            data.destinationLongitude,
-          )
-        ) {
-          errors.push("موقعیت مقصد را روی نقشه انتخاب کنید.");
-        }
-
-        if (!data.destinationAddress.trim()) {
-          errors.push("آدرس مقصد را وارد کنید.");
-        }
-      } else {
-        errors.push("نوع محدوده مکانی را به‌درستی انتخاب کنید.");
+      try {
+        buildTaskLocations(data);
+      } catch (error) {
+        errors.push(error instanceof Error ? error.message : "موقعیت کار معتبر نیست.");
       }
 
       break;
@@ -546,7 +491,17 @@ export default function TaskCreationWizard() {
                 }}
               />
             ) : currentStep === 1 ? (
-              <Step2Schedule data={formData} onChange={handleFieldChange} />
+              <div className="space-y-6">
+                <Step2Schedule data={formData} onChange={handleFieldChange} />
+                <details className="vaka-panel rounded-2xl p-4">
+                  <summary className="cursor-pointer text-sm font-bold text-[var(--vaka-primary)]">بررسی هوشمند عنوان، توضیحات و مدت کار</summary>
+                  <div className="mt-3">
+                    <TaskConsistency key={formData.estimatedDurationMinutes}
+                      title={formData.title} description={formData.description} duration={formData.estimatedDurationMinutes}
+                    />
+                  </div>
+                </details>
+              </div>
             ) : currentStep === 2 ? (
               <Step3Location data={formData} onChange={handleFieldChange} />
             ) : currentStep === 3 ? (
@@ -566,15 +521,6 @@ export default function TaskCreationWizard() {
             )}
           </div>
 
-          {currentStep < 2 && <div className="px-5 pb-5 sm:px-8">
-            {currentStep === 0 && <label className="mb-3 block text-sm">زمان تخمینی برای بررسی هوشمند (دقیقه)
-              <input className="vaka-panel ms-2 w-24 p-2" type="number" min={1} max={300} value={formData.estimatedDurationMinutes} onChange={event => handleFieldChange("estimatedDurationMinutes", event.target.value)}/>
-            </label>}
-            <TaskConsistency key={JSON.stringify([currentStep, formData.title, formData.description, formData.estimatedDurationMinutes])}
-              title={formData.title} description={formData.description} duration={formData.estimatedDurationMinutes}
-              focus={currentStep === 0 ? "details" : "schedule"}
-            />
-          </div>}
           {!isLastStep && (
             <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--vaka-border-soft)] px-5 py-5 sm:px-8">
               <button
@@ -633,7 +579,7 @@ export default function TaskCreationWizard() {
             className="mt-3 text-sm leading-7 text-[var(--vaka-text-secondary)]"
           >
             {success === "publish"
-              ? "کار شما ثبت و منتشر شد. اکنون می‌توانید به صفحه خانه بازگردید."
+              ? "کار شما منتشر شد و در صفحهٔ کارهای من قابل مشاهده است."
               : "اطلاعات کار شما ذخیره شد و هنوز منتشر نشده است."}
           </p>
           <button
@@ -642,11 +588,11 @@ export default function TaskCreationWizard() {
             disabled={leaving}
             onClick={() => {
               setLeaving(true);
-              router.replace("/");
+              router.replace("/employer/tasks");
             }}
             className="mt-6 w-full rounded-full bg-[var(--vaka-primary)] px-6 py-3 text-sm font-bold text-white transition hover:bg-[var(--vaka-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--vaka-primary)] disabled:opacity-60"
           >
-            {leaving ? "در حال انتقال..." : "باشه، بازگشت به خانه"}
+            {leaving ? "در حال انتقال..." : "مشاهدهٔ کارهای من"}
           </button>
         </dialog>
       )}

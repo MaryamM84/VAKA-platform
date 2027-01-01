@@ -1,5 +1,5 @@
 import type { TaskFormData } from "../components/task-creation/types";
-import type { TaskCreatePayload } from "./task-api";
+import type { TaskCreatePayload, TaskLocationInput } from "./task-api";
 
 export function normalizeDigits(value: string): string {
   return value
@@ -57,6 +57,28 @@ function toISOString(value: string, fieldName: string): string {
   return date.toISOString();
 }
 
+export function buildTaskLocations(data: TaskFormData): TaskLocationInput[] {
+  const points = data.locationMode === "route"
+    ? [{ prefix: "origin", type: "PICKUP", label: "مبدأ" }, { prefix: "destination", type: "DROPOFF", label: "مقصد" }] as const
+    : [{ prefix: "location", type: "SERVICE", label: "محل انجام کار" }] as const;
+
+  return points.map(({ prefix, type, label }, index) => {
+    const latitude = Number(data[`${prefix}Latitude`]);
+    const longitude = Number(data[`${prefix}Longitude`]);
+    const city = data[`${prefix}City`].trim();
+    const region = data[`${prefix}Region`].trim();
+    if (!data[`${prefix}Latitude`].trim() || !data[`${prefix}Longitude`].trim()
+        || !Number.isFinite(latitude) || !Number.isFinite(longitude)
+        || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
+      throw new Error(`نقطهٔ ${label} را روی نقشه انتخاب کنید.`);
+    }
+    if (!city || !region || city.length > 100 || region.length > 120) {
+      throw new Error(`شهر و منطقهٔ ${label} را وارد کنید.`);
+    }
+    return { location_type: type, stop_order: index + 1, city, region, latitude, longitude };
+  });
+}
+
 export function buildTaskCreatePayload(data: TaskFormData): TaskCreatePayload {
   if (!data.categoryId.trim()) {
     throw new Error("شناسه دسته‌بندی انتخاب نشده است.");
@@ -64,6 +86,7 @@ export function buildTaskCreatePayload(data: TaskFormData): TaskCreatePayload {
 
   const payload: TaskCreatePayload = {
     category_id: data.categoryId,
+    locations: buildTaskLocations(data),
     required_skills: data.requiredSkills.map(({ skill_id }) => ({
       skill_id,
       importance: 1,

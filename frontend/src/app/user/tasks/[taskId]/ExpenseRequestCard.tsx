@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { toEnglishDigits } from "@/components/profile-verification/utils/number-utils";
+import { normalizeDigits } from "@/lib/task-payload";
 import { TaskIcon, taskDate, taskNumber } from "../TaskVisuals";
 import taskStyles from "../tasks.module.css";
 import { createExpenseClaim, getExpenseClaims, type ExpenseClaim } from "./expense-claims";
@@ -77,7 +77,7 @@ export default function ExpenseRequestCard({ taskId, canRequest }: { taskId: str
     const title = String(data.get("title") ?? "").trim();
     const details = String(data.get("details") ?? "").trim();
     const description = `${title} — ${details}`;
-    const amountToman = toEnglishDigits(String(data.get("amount") ?? "")).trim().replace(/[٬,\s]/g, "");
+    const amountToman = normalizeDigits(String(data.get("amount") ?? "")).replace(/[٬،,\s]/g, "");
 
     if (!/^\d{1,18}$/.test(amountToman)) {
       setSubmitError("مبلغ درخواست را به تومان و به‌صورت عدد صحیح وارد کنید.");
@@ -183,7 +183,11 @@ export default function ExpenseRequestCard({ taskId, canRequest }: { taskId: str
                 <input name="title" ref={titleInput} placeholder="مثلاً خرید لوازم بسته‌بندی" required maxLength={maxDescription} />
               </label>
               <label>مبلغ درخواستی (تومان)
-                <input name="amount" inputMode="numeric" placeholder="مثلاً ۲۵۰٬۰۰۰" required />
+                <input name="amount" inputMode="numeric" dir="ltr" placeholder="۲۵۰٬۰۰۰" required
+                  onChange={event => {
+                    event.target.value = normalizeDigits(event.target.value).replace(/\d/g, digit => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]);
+                  }}
+                />
               </label>
             </div>
             <label>توضیحات هزینه

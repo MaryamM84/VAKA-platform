@@ -1,129 +1,63 @@
 "use client";
 
-import { useState } from "react";
 import DatePicker from "react-multi-date-picker";
 import persian from "react-date-object/calendars/persian";
 import persian_fa from "react-date-object/locales/persian_fa";
+import { normalizeDigits } from "@/lib/task-payload";
 
-interface PersianDateTimeFieldProps {
+const inputClass = "w-full min-w-0 rounded-xl border border-[var(--vaka-border)] bg-[var(--vaka-surface)] px-3 py-2 text-sm text-[var(--vaka-text)] focus-visible:outline-2 focus-visible:outline-[var(--vaka-primary)]";
+
+export default function PersianDateTimeField({ id, label, value, onChange, optional }: {
   id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
-  required?: boolean;
   optional?: boolean;
-}
+}) {
+  const [date = "", time = ""] = value.split("T");
+  const [hour = "", minute = ""] = time.split(":");
+  const pickerDate = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T12:00:00`) : null;
 
-function getCurrentDateTime() {
-  const now = new Date();
-  const pad = (value: number) => String(value).padStart(2, "0");
-
-  return {
-    date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(
-      now.getDate(),
-    )}`,
-    time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
-  };
-}
-
-export default function PersianDateTimeField({
-  id,
-  label,
-  value,
-  onChange,
-  required = false,
-  optional = false,
-}: PersianDateTimeFieldProps) {
-  const initial = getCurrentDateTime();
-
-  const [dateValue, setDateValue] = useState(
-    value.split("T")[0] || initial.date,
-  );
-
-  const [timeValue, setTimeValue] = useState(
-    value.split("T")[1] || initial.time,
-  );
-
-  function updateDate(date: string) {
-    setDateValue(date);
-    onChange(`${date}T${timeValue}`);
+  function updateTime(hours: string, minutes: string) {
+    onChange(date || hours || minutes ? `${date}T${hours}:${minutes}` : "");
   }
 
-  function updateTime(time: string) {
-    setTimeValue(time);
-    onChange(`${dateValue}T${time}`);
-  }
-
-  return (
-    <section
-      className={`rounded-2xl p-4 sm:p-5 ${
-        optional
-          ? "border border-[var(--vaka-border)] bg-[var(--vaka-surface)]"
-          : "bg-[var(--vaka-primary-pale)]"
-      }`}
-    >
-      <label className="mb-3 flex items-center gap-2 text-sm font-bold text-[var(--vaka-primary)]">
-        <span className="text-[var(--vaka-primary)]" aria-hidden="true">
-          {optional ? "○" : "●"}
-        </span>
-
-        {label}
-
-        {required && <span className="text-[var(--vaka-danger)]">*</span>}
-
-        {optional && (
-          <span className="text-xs font-normal text-[var(--vaka-text-muted)]">
-            (اختیاری)
-          </span>
-        )}
-      </label>
-
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_160px]">
-        <div className="relative">
-          <DatePicker
-            calendar={persian}
-            locale={persian_fa}
-            calendarPosition="bottom-right"
-            value={dateValue}
-            onChange={(date) => {
-              if (date) {
-                const gregorianDate = date
-                  .convert(undefined, undefined)
-                  .toDate();
-
-                const pad = (n: number) => String(n).padStart(2, "0");
-
-                updateDate(
-                  `${gregorianDate.getFullYear()}-${pad(
-                    gregorianDate.getMonth() + 1,
-                  )}-${pad(gregorianDate.getDate())}`,
-                );
-              }
-            }}
-            format="YYYY/MM/DD"
-            inputClass="w-full rounded-xl border border-[var(--vaka-border)] bg-[var(--vaka-surface)] px-4 py-3 text-sm text-[var(--vaka-text)] outline-none focus:border-[var(--vaka-primary)] focus:ring-2 focus:ring-[var(--vaka-primary)]/10"
-            containerClassName="w-full"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor={`${id}-time`}
-            className="mb-1 block text-xs text-[var(--vaka-text-muted)]"
-          >
-            ساعت
-          </label>
-
-          <input
-            id={`${id}-time`}
-            type="time"
-            value={timeValue}
-            onChange={(event) => updateTime(event.target.value)}
-            required={required}
-            className="w-full rounded-xl border border-[var(--vaka-border)] bg-[var(--vaka-surface)] px-3 py-3 text-sm text-[var(--vaka-text)] outline-none focus:border-[var(--vaka-primary)] focus:ring-2 focus:ring-[var(--vaka-primary)]/10"
-          />
-        </div>
+  return <fieldset className="min-w-0 rounded-2xl border border-[var(--vaka-border-soft)] bg-[var(--vaka-primary-pale)] p-3 sm:p-4">
+    <legend className="px-2 text-sm font-bold text-[var(--vaka-primary)]">{label}{optional && " (اختیاری)"}</legend>
+    <div className="grid min-w-0 gap-3">
+      <div>
+        <label htmlFor={`${id}-date`} className="mb-1 block text-xs">تاریخ شمسی</label>
+        <DatePicker id={`${id}-date`} calendar={persian} locale={persian_fa} value={pickerDate}
+          format="YYYY/MM/DD" editable={false} calendarPosition="auto" placeholder="انتخاب تاریخ"
+          containerClassName="w-full" inputClass={`${inputClass} text-center`}
+          onChange={selected => {
+            if (!selected) return;
+            const day = selected.toDate();
+            const parts = [day.getFullYear(), day.getMonth() + 1, day.getDate()].map(part => String(part).padStart(2, "0"));
+            onChange(`${parts.join("-")}T${hour}:${minute}`);
+          }}
+        />
       </div>
-    </section>
-  );
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2" dir="ltr">
+        <label className="grid min-w-0 gap-1 text-center text-xs">ساعت
+          <input className={`${inputClass} text-center`} dir="ltr" inputMode="numeric" maxLength={2}
+            placeholder="۱۴" value={hour.replace(/\d/g, digit => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)])}
+            onChange={event => updateTime(normalizeDigits(event.target.value).replace(/\D/g, ""), minute)}
+            aria-invalid={hour ? !/^([01]\d|2[0-3])$/.test(hour) : undefined}
+          />
+        </label>
+        <span className="pb-2" aria-hidden="true">:</span>
+        <label className="grid min-w-0 gap-1 text-center text-xs">دقیقه
+          <input className={`${inputClass} text-center`} dir="ltr" inputMode="numeric" maxLength={2}
+            placeholder="۳۰" value={minute.replace(/\d/g, digit => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)])}
+            onChange={event => updateTime(hour, normalizeDigits(event.target.value).replace(/\D/g, ""))}
+            aria-invalid={minute ? !/^[0-5]\d$/.test(minute) : undefined}
+          />
+        </label>
+      </div>
+    </div>
+    {optional && value && <button type="button" className="mt-3 text-xs font-bold text-[var(--vaka-primary)] underline" onClick={() => onChange("")}>
+      پاک کردن تاریخ و ساعت
+    </button>}
+  </fieldset>;
 }

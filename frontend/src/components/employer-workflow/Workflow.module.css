@@ -108,3 +108,5 @@
 .claimForm input, .claimForm textarea { min-width: 0; width: 100%; padding: 9px 12px; border: 1px solid var(--vaka-border); border-radius: var(--vaka-radius-md); background: var(--vaka-surface); color: var(--vaka-text); }
 .claimForm input[type=file] { font-size: .8rem; }
 .claimImage { display: block; max-width: 100%; max-height: 65vh; object-fit: contain; margin: 12px auto; border-radius: var(--vaka-radius-md); }
+
+.timer .timerDeadline { margin: .3rem 0 0; color: #c5e8df; font-size: .72rem; }

@@ -521,53 +521,28 @@ export default function Step5Review({
           <div className="mb-3 grid gap-2 sm:grid-cols-2">
             <SummaryValue
               label="مبدأ (محل شروع / تحویل کالا)"
-              value={data.originAddress || "مبدأ ثبت نشده است"}
+              value={[data.originCity, data.originRegion].filter(Boolean).join("، ")}
             />
 
             <SummaryValue
               label="مقصد (محل تحویل‌گیرنده)"
-              value={data.destinationAddress || "مقصد ثبت نشده است"}
+              value={[data.destinationCity, data.destinationRegion].filter(Boolean).join("، ")}
             />
           </div>
         ) : (
           <div className="mb-3">
             <SummaryValue
-              label="آدرس محل انجام کار"
-              value={data.locationAddress || "نشانی ثبت نشده است"}
+              label="شهر و منطقهٔ انجام کار"
+              value={[data.locationCity, data.locationRegion].filter(Boolean).join("، ")}
             />
           </div>
         )}
 
         <ReviewMap data={data} />
 
-        <div className="mt-3 flex items-start gap-2 rounded-xl bg-[var(--vaka-surface)] p-3">
-          <span className="mt-0.5 text-[var(--vaka-primary)]">
-            <Icon name="lock" />
-          </span>
-
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold text-[var(--vaka-primary)]">
-              اطلاعات محرمانه محل
-            </p>
-
-            <p className="mt-1 text-[11px] leading-6 text-[var(--vaka-text-secondary)]">
-              پلاک: {formatText(data.locationBuilding) || "ثبت نشده"}{" "}
-              <span className="mx-1">|</span>
-              طبقه / واحد: {formatText(data.locationUnit) || "ثبت نشده"}
-            </p>
-
-            {data.locationDeliveryNotes && (
-              <p className="mt-1 text-[11px] leading-6 text-[var(--vaka-text-secondary)]">
-                توضیح تحویل: {formatText(data.locationDeliveryNotes)}
-              </p>
-            )}
-
-            <p className="mt-1 text-[10px] leading-5 text-[var(--vaka-text-muted)]">
-              اطلاعات اختصاصی باید در زمان مناسب و فقط در اختیار افراد مجاز قرار
-              گیرد.
-            </p>
-          </div>
-        </div>
+        <p className="mt-3 text-xs leading-6 text-[var(--vaka-text-muted)]">
+          شهر، منطقه و نقطهٔ انتخاب‌شده روی نقشه برای هر محل ذخیره می‌شود.
+        </p>
       </section>
 
       {/* ۴. بودجه و صندوق امانت */}
@@ -580,7 +555,7 @@ export default function Step5Review({
         />
 
         <div className="space-y-2">
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--vaka-border-soft)] bg-[var(--vaka-surface)] px-3 py-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-[var(--vaka-border-soft)] bg-[var(--vaka-surface)] px-3 py-3">
             <span className="text-xs text-[var(--vaka-text-secondary)]">
               دستمزد خالص مجری
             </span>
@@ -590,7 +565,7 @@ export default function Step5Review({
             </strong>
           </div>
 
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--vaka-border-soft)] bg-[var(--vaka-surface)] px-3 py-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-[var(--vaka-border-soft)] bg-[var(--vaka-surface)] px-3 py-3">
             <span className="text-xs text-[var(--vaka-text-secondary)]">
               سقف هزینه خرید اقلام
             </span>
@@ -601,12 +576,12 @@ export default function Step5Review({
           </div>
 
           <div className="rounded-xl border border-[var(--vaka-border)] bg-[var(--vaka-primary-soft)] p-3">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
               <span className="text-xs font-bold text-[var(--vaka-primary)]">
                 مجموع سپرده اولیه سفارش
               </span>
 
-              <span className="text-lg font-extrabold text-[var(--vaka-primary)]">
+              <span className="min-w-0 max-w-full break-words text-lg font-extrabold tabular-nums text-[var(--vaka-primary)]">
                 {formatNumber(total)} تومان
               </span>
             </div>
@@ -700,7 +675,7 @@ export default function Step5Review({
               className="order-2 inline-flex items-center justify-center gap-2 rounded-full border border-[var(--vaka-border)] bg-[var(--vaka-surface)] px-5 py-3 text-xs font-semibold text-[var(--vaka-text)] transition hover:bg-[var(--vaka-primary-pale)] disabled:cursor-not-allowed disabled:opacity-50 sm:order-2"
             >
               <Icon name="file" />
-              {isSavingDraft ? "در حال ذخیره..." : "ذخیره به‌صورت پیش‌انتشار"}
+              {isSavingDraft ? "در حال ذخیره..." : "ذخیرهٔ پیش‌نویس"}
             </button>
 
             <button
@@ -722,7 +697,7 @@ export default function Step5Review({
                 ? "در حال انتشار..."
                 : isLocked
                   ? "تلاش مجدد برای انتشار"
-                  : "انتشار عمومی کار و دریافت پیشنهاد مجریان"}
+                  : "ثبت و انتشار"}
             </button>
           </>
         )}

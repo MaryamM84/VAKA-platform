@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import type { TaskFormData } from "../types";
 import "leaflet/dist/leaflet.css";
@@ -16,6 +16,7 @@ type SearchResult = {
   lat: string;
   lon: string;
   display_name: string;
+  address?: Record<string, string>;
 };
 
 type LeafletModule = typeof import("leaflet");
@@ -195,6 +196,13 @@ export default function Step3Location({ data, onChange }: Props) {
 
   const dataRef = useRef(data);
   const onChangeRef = useRef(onChange);
+  const geocoding = useRef(new Map<string, AbortController>());
+  const activeRoutePointRef = useRef<RoutePoint>("origin");
+
+  useEffect(() => {
+    const requests = geocoding.current;
+    return () => { requests.forEach(request => request.abort()); requests.clear(); };
+  }, []);
 
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
@@ -206,7 +214,8 @@ export default function Step3Location({ data, onChange }: Props) {
 
   useEffect(() => {
     dataRef.current = data;
-  }, [data]);
+    activeRoutePointRef.current = activeRoutePoint;
+  }, [data, activeRoutePoint]);
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -230,14 +239,6 @@ export default function Step3Location({ data, onChange }: Props) {
     data.destinationLongitude,
   );
 
-  const radiusLabel = useMemo(() => {
-    return (
-      radiusOptions.find(
-        (item) => item.value === (data.locationRadiusMeters || "2000"),
-      )?.label ?? "۲ کیلومتر"
-    );
-  }, [data.locationRadiusMeters]);
-
   const makeDivIcon = useCallback(
     (type: "fixed" | "origin" | "destination") => {
       const L = leafletRef.current;
@@ -259,74 +260,56 @@ export default function Step3Location({ data, onChange }: Props) {
     [],
   );
 
-  const reverseGeocode = useCallback(async (lat: number, lng: number) => {
+  const setPoint = useCallback(async (
+    prefix: "location" | RoutePoint, lat: number, longitude: number, result?: SearchResult,
+  ) => {
+    const lng = leafletRef.current?.Util.wrapNum(longitude, [-180, 180], true) ?? longitude;
+    geocoding.current.get(prefix)?.abort();
+    const request = new AbortController();
+    geocoding.current.set(prefix, request);
+    const change = onChangeRef.current;
+    change(`${prefix}Latitude`, lat.toFixed(6));
+    change(`${prefix}Longitude`, lng.toFixed(6));
+    change(`${prefix}City`, "");
+    change(`${prefix}Region`, "");
+    change(`${prefix}Address`, result?.display_name ?? `${lat.toFixed(5)} ، ${lng.toFixed(5)}`);
+    setMessage("در حال دریافت شهر و منطقه…");
+
     try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=fa`,
-      );
-
-      if (!response.ok) {
-        throw new Error("reverse failed");
+      if (!result) {
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&addressdetails=1&lat=${lat}&lon=${lng}&accept-language=fa`,
+          { signal: request.signal },
+        );
+        if (!response.ok) throw new Error("Reverse geocoding failed");
+        result = await response.json() as SearchResult;
       }
-
-      const result = (await response.json()) as { display_name?: string };
-
-      return result.display_name ?? `${lat.toFixed(5)} ، ${lng.toFixed(5)}`;
+      if (request.signal.aborted) return;
+      const address = result.address ?? {};
+      const city = address.city || address.town || address.village || address.municipality || address.hamlet || "";
+      const region = address.neighbourhood || address.suburb || address.quarter || address.city_district || address.borough || address.district || "";
+      change(`${prefix}City`, city);
+      change(`${prefix}Region`, region);
+      if (result.display_name) change(`${prefix}Address`, result.display_name);
+      setMessage(city && region ? "نقطه انتخاب شد." : "شهر و منطقهٔ این نقطه را تکمیل کنید.");
     } catch {
-      return `${lat.toFixed(5)} ، ${lng.toFixed(5)}`;
+      if (!request.signal.aborted) setMessage("شهر و منطقه پیدا نشد. آن‌ها را دستی وارد کنید.");
+    } finally {
+      if (geocoding.current.get(prefix) === request) geocoding.current.delete(prefix);
     }
   }, []);
 
-  const flyToLocation = useCallback((lat: number, lng: number) => {
-    mapInstance.current?.flyTo([lat, lng], 15, { duration: 0.8 });
-  }, []);
+  const setFixedLocation = useCallback((lat: number, lng: number) => setPoint("location", lat, lng), [setPoint]);
+  const setRouteLocation = useCallback((point: RoutePoint, lat: number, lng: number) => setPoint(point, lat, lng), [setPoint]);
 
-  const setFixedLocation = useCallback(
-    async (lat: number, lng: number, address?: string) => {
-      onChangeRef.current("locationLatitude", lat.toFixed(6));
-      onChangeRef.current("locationLongitude", lng.toFixed(6));
-
-      const resolvedAddress = address ?? (await reverseGeocode(lat, lng));
-      onChangeRef.current("locationAddress", resolvedAddress);
-
-      setMessage("موقعیت محل ثابت ثبت شد.");
-    },
-    [reverseGeocode],
-  );
-
-  const setRouteLocation = useCallback(
-    async (point: RoutePoint, lat: number, lng: number, address?: string) => {
-      const resolvedAddress = address ?? (await reverseGeocode(lat, lng));
-
-      if (point === "origin") {
-        onChangeRef.current("originLatitude", lat.toFixed(6));
-        onChangeRef.current("originLongitude", lng.toFixed(6));
-        onChangeRef.current("originAddress", resolvedAddress);
-        setMessage("موقعیت مبدا ثبت شد.");
-      } else {
-        onChangeRef.current("destinationLatitude", lat.toFixed(6));
-        onChangeRef.current("destinationLongitude", lng.toFixed(6));
-        onChangeRef.current("destinationAddress", resolvedAddress);
-        setMessage("موقعیت مقصد ثبت شد.");
-      }
-    },
-    [reverseGeocode],
-  );
-
-  const applySelectedLocation = useCallback(
-    async (lat: number, lng: number, address?: string) => {
-      const currentData = dataRef.current;
-
-      if ((currentData.locationMode || "fixed") === "route") {
-        await setRouteLocation(activeRoutePoint, lat, lng, address);
-      } else {
-        await setFixedLocation(lat, lng, address);
-      }
-
-      flyToLocation(lat, lng);
-    },
-    [activeRoutePoint, flyToLocation, setFixedLocation, setRouteLocation],
-  );
+  const applySelectedLocation = useCallback(async (
+    lat: number, lng: number, result?: SearchResult,
+    target: "location" | RoutePoint = dataRef.current.locationMode === "route" ? activeRoutePointRef.current : "location",
+  ) => {
+    const longitude = leafletRef.current?.Util.wrapNum(lng, [-180, 180], true) ?? lng;
+    mapInstance.current?.flyTo([lat, longitude], 15, { duration: 0.8 });
+    await setPoint(target, lat, longitude, result);
+  }, [setPoint]);
 
   // انتقال نرم به نقشه و تنظیم مجدد ابعاد Leaflet
   const scrollToMap = useCallback(() => {
@@ -342,6 +325,7 @@ export default function Step3Location({ data, onChange }: Props) {
 
   useEffect(() => {
     let disposed = false;
+    let resizeObserver: ResizeObserver | undefined;
 
     async function initializeMap() {
       if (!mapElement.current || mapInstance.current) return;
@@ -351,6 +335,7 @@ export default function Step3Location({ data, onChange }: Props) {
 
       leafletRef.current = L;
 
+      const data = dataRef.current;
       let center: [number, number] = DEFAULT_CENTER;
       let zoom = 12;
 
@@ -387,17 +372,15 @@ export default function Step3Location({ data, onChange }: Props) {
 
       setMapLoaded(true);
 
-      setTimeout(() => {
-        if (!disposed) {
-          map.invalidateSize();
-        }
-      }, 150);
+      resizeObserver = new ResizeObserver(() => map.invalidateSize({ pan: false }));
+      resizeObserver.observe(mapElement.current);
     }
 
     void initializeMap();
 
     return () => {
       disposed = true;
+      resizeObserver?.disconnect();
 
       mapInstance.current?.remove();
       mapInstance.current = null;
@@ -597,12 +580,13 @@ export default function Step3Location({ data, onChange }: Props) {
       return;
     }
 
+    const target = isRouteMode ? activeRoutePoint : "location";
     setBusy(true);
     setMessage("");
 
     try {
       const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=fa&q=${encodeURIComponent(value)}`,
+        `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&accept-language=fa&q=${encodeURIComponent(value)}`,
       );
 
       if (!response.ok) {
@@ -623,7 +607,8 @@ export default function Step3Location({ data, onChange }: Props) {
       await applySelectedLocation(
         Number(result.lat),
         Number(result.lon),
-        result.display_name,
+        result,
+        target,
       );
     } catch {
       setMessage(
@@ -640,6 +625,7 @@ export default function Step3Location({ data, onChange }: Props) {
       return;
     }
 
+    const target = isRouteMode ? activeRoutePoint : "location";
     setBusy(true);
 
     navigator.geolocation.getCurrentPosition(
@@ -647,6 +633,8 @@ export default function Step3Location({ data, onChange }: Props) {
         await applySelectedLocation(
           position.coords.latitude,
           position.coords.longitude,
+          undefined,
+          target,
         );
         setBusy(false);
       },
@@ -771,7 +759,7 @@ export default function Step3Location({ data, onChange }: Props) {
             className="inline-flex items-center gap-2 rounded-full bg-[var(--vaka-primary)] px-4 py-2.5 text-xs font-semibold text-white"
           >
             <LocationIcon name="search" />
-            جست‌وجو و درج دستی آدرس
+            جست‌وجوی نشانی
           </button>
 
           {/* دکمه فعال انتخاب روی نقشه */}
@@ -811,7 +799,7 @@ export default function Step3Location({ data, onChange }: Props) {
       <section
         ref={mapSectionRef}
         id="task-location-map"
-        className="scroll-mt-6 rounded-2xl border border-[var(--vaka-border-soft)] bg-white p-4 sm:p-5"
+        className="min-w-0 scroll-mt-6 rounded-2xl border border-[var(--vaka-border-soft)] bg-white p-4 sm:p-5"
       >
         {!isRouteMode ? (
           <div className="grid gap-3 text-center sm:grid-cols-3">
@@ -835,7 +823,7 @@ export default function Step3Location({ data, onChange }: Props) {
 
             <div className="rounded-xl bg-[var(--vaka-primary-pale)] px-3 py-3">
               <p className="text-[11px] text-[var(--vaka-text-muted)]">
-                شعاع حضور متخصصان محلی
+                شعاع نمایش روی نقشه
               </p>
               <div className="mt-2">
                 <select
@@ -901,10 +889,10 @@ export default function Step3Location({ data, onChange }: Props) {
           </div>
         )}
 
-        <div className="mt-4 overflow-hidden rounded-2xl border border-[var(--vaka-border)] bg-[var(--vaka-primary-pale)]">
+        <div className="relative isolate mt-4 min-w-0 overflow-hidden rounded-2xl border border-[var(--vaka-border)] bg-[var(--vaka-primary-pale)]">
           <div
             ref={mapElement}
-            className="h-[300px] w-full sm:h-[360px]"
+            className="h-[clamp(15rem,55svh,22.5rem)] w-full"
             aria-label="نقشه تعاملی انتخاب موقعیت"
           />
 
@@ -937,180 +925,35 @@ export default function Step3Location({ data, onChange }: Props) {
         </div>
       </section>
 
-      {/* خلاصه آدرس‌ها */}
-      {!isRouteMode ? (
-        <div className="grid gap-4">
-          <section className="rounded-2xl bg-[var(--vaka-primary-pale)] p-4 sm:p-5">
-            <div className="flex items-start gap-3">
-              <span className="mt-0.5 text-[var(--vaka-primary)]">
-                <LocationIcon name="pin" />
-              </span>
-
-              <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-bold text-[var(--vaka-primary)]">
-                  موقعیت انتخاب شده با پین:
-                </h3>
-                <p className="mt-2 text-sm leading-7 text-[var(--vaka-text)]">
-                  {data.locationAddress
-                    ? toPersianDigits(data.locationAddress)
-                    : "هنوز موقعیتی ثبت نشده است."}
+      <div className={isRouteMode ? "grid gap-3 sm:grid-cols-2" : "grid gap-3"}>
+        {(isRouteMode ? ["origin", "destination"] as const : ["location"] as const).map(prefix => (
+          <fieldset key={prefix} className="min-w-0 rounded-xl border border-[var(--vaka-border-soft)] p-3">
+            <legend className="px-2 text-sm font-bold">{prefix === "origin" ? "مبدأ" : prefix === "destination" ? "مقصد" : "محل انجام کار"}</legend>
+            <div className="grid gap-2">
+              {(["City", "Region"] as const).map(part => {
+                const field = `${prefix}${part}` as const;
+                return <label key={field} className="grid gap-1 text-sm">
+                  {part === "City" ? "شهر" : "منطقه یا محله"}
+                  <input className="min-w-0 rounded-lg border border-[var(--vaka-border)] px-3 py-2"
+                    value={data[field]} maxLength={part === "City" ? 100 : 120}
+                    onChange={event => {
+                      geocoding.current.get(prefix)?.abort();
+                      onChange(field, event.target.value);
+                      setMessage("");
+                    }}
+                  />
+                </label>;
+              })}
+              {data[`${prefix}Address`] && (
+                <p className="break-words text-xs leading-6 text-[var(--vaka-text-secondary)]">
+                  {toPersianDigits(data[`${prefix}Address`])}
                 </p>
-              </div>
+              )}
             </div>
-          </section>
+          </fieldset>
+        ))}
+      </div>
 
-          <section className="rounded-2xl bg-[var(--vaka-primary-pale)] p-4 sm:p-5">
-            <label
-              htmlFor="location-address"
-              className="mb-2 block text-sm font-bold text-[var(--vaka-primary)]"
-            >
-              آدرس دقیق یا محدوده انجام کار (لوکیشن)
-            </label>
-
-            <input
-              id="location-address"
-              value={toPersianDigits(data.locationAddress)}
-              onChange={(event) =>
-                onChange("locationAddress", toEnglishDigits(event.target.value))
-              }
-              placeholder="تهران، خیابان سهروردی شمالی، نبش کوچه نسترن"
-              className="w-full rounded-xl border border-[var(--vaka-border)] bg-white px-4 py-3 text-sm outline-none focus:border-[var(--vaka-primary)]"
-            />
-
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--vaka-text-muted)]">
-              <span>GPS</span>
-              <span>
-                {fixedSelected
-                  ? `${toPersianDigits(data.locationLatitude)} ، ${toPersianDigits(data.locationLongitude)}`
-                  : "هنوز ثبت نشده"}
-              </span>
-            </div>
-          </section>
-        </div>
-      ) : (
-        <section className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-2xl bg-[var(--vaka-primary-pale)] p-4 sm:p-5">
-            <div className="flex items-start gap-3">
-              <span className="mt-0.5 text-[var(--vaka-primary)]">
-                <LocationIcon name="pin" />
-              </span>
-
-              <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-bold text-[var(--vaka-primary)]">
-                  آدرس مبدا (محل شروع / تحویل کالا)
-                </h3>
-
-                <input
-                  value={toPersianDigits(data.originAddress)}
-                  onChange={(event) =>
-                    onChange(
-                      "originAddress",
-                      toEnglishDigits(event.target.value),
-                    )
-                  }
-                  placeholder="تهران، خیابان سهروردی شمالی، نبش کوچه نسترن"
-                  className="mt-3 w-full rounded-xl border border-[var(--vaka-border)] bg-white px-4 py-3 text-sm outline-none focus:border-[var(--vaka-primary)]"
-                />
-
-                <p className="mt-3 text-xs text-[var(--vaka-text-muted)]">
-                  {originSelected
-                    ? `${toPersianDigits(data.originLatitude)} ، ${toPersianDigits(data.originLongitude)}`
-                    : "هنوز ثبت نشده"}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-[var(--vaka-primary-pale)] p-4 sm:p-5">
-            <div className="flex items-start gap-3">
-              <span className="mt-0.5 text-[var(--vaka-warning)]">
-                <LocationIcon name="flag" />
-              </span>
-
-              <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-bold text-[var(--vaka-primary)]">
-                  آدرس مقصد (نقطه پایان / تحویل‌گیرنده)
-                </h3>
-
-                <input
-                  value={toPersianDigits(data.destinationAddress)}
-                  onChange={(event) =>
-                    onChange(
-                      "destinationAddress",
-                      toEnglishDigits(event.target.value),
-                    )
-                  }
-                  placeholder="تهران، خیابان سهروردی شمالی، خیابان خواجه عبدالله انصاری"
-                  className="mt-3 w-full rounded-xl border border-[var(--vaka-border)] bg-white px-4 py-3 text-sm outline-none focus:border-[var(--vaka-primary)]"
-                />
-
-                <p className="mt-3 text-xs text-[var(--vaka-text-muted)]">
-                  {destinationSelected
-                    ? `${toPersianDigits(data.destinationLatitude)} ، ${toPersianDigits(data.destinationLongitude)}`
-                    : "هنوز ثبت نشده"}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* اطلاعات محرمانه */}
-      <section className="rounded-2xl bg-[var(--vaka-primary-pale)] p-4 sm:p-5">
-        <h3 className="flex items-center gap-2 text-sm font-bold text-[var(--vaka-primary)]">
-          <LocationIcon name="lock" />
-          پلاک، طبقه و واحد اختصاصی (کاملاً محرمانه)
-        </h3>
-
-        <p className="mt-2 text-xs leading-6 text-[var(--vaka-text-muted)]">
-          این اطلاعات فقط با پذیرش نهایی و برای هماهنگی با مجری استفاده می‌شود و
-          به‌صورت عمومی نمایش داده نخواهد شد.
-        </p>
-
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <label className="block text-xs text-[var(--vaka-text-secondary)]">
-            پلاک محل کار / ساختمان
-            <input
-              value={toPersianDigits(data.locationBuilding)}
-              onChange={(event) =>
-                onChange(
-                  "locationBuilding",
-                  toEnglishDigits(event.target.value),
-                )
-              }
-              placeholder="مثلاً پلاک ۲۴"
-              className="mt-2 w-full rounded-xl border border-[var(--vaka-border)] bg-white px-3 py-3 text-sm outline-none focus:border-[var(--vaka-primary)]"
-            />
-          </label>
-
-          <label className="block text-xs text-[var(--vaka-text-secondary)]">
-            واحد / طبقه
-            <input
-              value={toPersianDigits(data.locationUnit)}
-              onChange={(event) =>
-                onChange("locationUnit", toEnglishDigits(event.target.value))
-              }
-              placeholder="مثلاً طبقه ۳، واحد ۸"
-              className="mt-2 w-full rounded-xl border border-[var(--vaka-border)] bg-white px-3 py-3 text-sm outline-none focus:border-[var(--vaka-primary)]"
-            />
-          </label>
-
-          <label className="block text-xs text-[var(--vaka-text-secondary)]">
-            توضیح تحویل‌گیرنده
-            <input
-              value={toPersianDigits(data.locationDeliveryNotes)}
-              onChange={(event) =>
-                onChange(
-                  "locationDeliveryNotes",
-                  toEnglishDigits(event.target.value),
-                )
-              }
-              placeholder="مثلاً فقط پس از زنگ درب وارد شود"
-              className="mt-2 w-full rounded-xl border border-[var(--vaka-border)] bg-white px-3 py-3 text-sm outline-none focus:border-[var(--vaka-primary)]"
-            />
-          </label>
-        </div>
-      </section>
     </div>
   );
 }

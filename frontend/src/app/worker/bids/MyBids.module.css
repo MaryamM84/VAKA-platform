@@ -482,6 +482,47 @@
   cursor: pointer;
 }
 
+.bidDialog {
+  position: fixed;
+  inset: 0;
+  width: min(100% - 2rem, 38rem);
+  max-height: 88dvh;
+  margin: auto;
+  overflow: auto;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border: 1px solid var(--vaka-border-soft);
+  border-radius: var(--vaka-radius-xl);
+  background: var(--vaka-surface);
+  color: var(--vaka-text);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 18%);
+}
+
+.bidDialog::backdrop {
+  background: rgb(15 35 32 / 45%);
+  backdrop-filter: blur(3px);
+}
+
+.bidDialog form { display: grid; gap: 1rem; }
+
+.editContext {
+  display: grid;
+  gap: .3rem;
+  padding: .85rem 1rem;
+  border-radius: var(--vaka-radius-md);
+  background: var(--vaka-primary-pale);
+  font-size: .8rem;
+  color: var(--vaka-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.editContext strong { color: var(--vaka-primary); font-size: 1rem; }
+
+.editTerms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem;
+}
+
 /* Details modal */
 
 .modalOverlay {

@@ -154,9 +154,10 @@
 .timerText { display: flex; flex-direction: column; gap: 4px; }
 .timerText > small { color: #aee4d7; font-size: 10px; }
 .timerText > small::before { content: ""; display: inline-block; width: 6px; height: 6px; background: #ffb579; border-radius: 50%; margin-left: 5px; }
-.timerValue { display: flex; align-items: baseline; gap: 8px; }
+.timerValue { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
 .timerValue strong { font-size: clamp(24px, 2.6vw, 38px); letter-spacing: 1px; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .timerValue small { color: #b3d8ce; font-size: 9px; }
+.timerDeadline { color: #c5e8df; font-size: 11px; }
 .private { border: 1px solid #a8c6bb; background: #dedfdf; box-shadow: 0 2px 4px #1a403326; }
 .private .sectionTitle { border-bottom: 1px solid #d0d8d4; padding-bottom: 12px; }
 .private .sectionTitle > small { background: #c6dcd3; color: #0b6857; padding: 3px 6px; border-radius: 15px; white-space: nowrap; }
@@ -326,7 +327,7 @@
   .steps { max-width: 100%; margin: 0 auto; font-size: 10px; }
   .layout { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
   .summaryBody h2 { font-size: 17px; }
-  .timerValue small { display: none; }
+  .timerValue small { flex-basis: 100%; }
 }
 @media (max-width: 540px) {
   .steps { gap: 4px; font-size: 8px; padding: 8px; }
@@ -346,7 +347,7 @@
   .requirementGrid { grid-template-columns: 1fr; }
   .requirementGrid b { font-size: 12px; }
   .requirementGrid p { font-size: 11px; }
-  .banner { gap: 8px; padding: 14px; }
+  .banner { flex-wrap: wrap; gap: 12px; padding: 14px; }
   .banner > button { font-size: 10px; padding: 10px 8px; }
   .timerIcon { width: 34px; height: 40px; }
   .timer { gap: 7px; }

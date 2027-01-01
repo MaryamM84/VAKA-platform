@@ -107,7 +107,7 @@ export default function Step1Details({
     const isActive = isSelected || selectedAncestors.includes(id);
 
     return (
-      <li key={id} className="min-w-0">
+      <li key={id} className="min-w-0 rounded-xl border border-[var(--vaka-border-soft)] bg-[var(--vaka-surface)]">
         <button
           type="button"
           aria-expanded={hasChildren ? isOpen : undefined}
@@ -119,18 +119,20 @@ export default function Step1Details({
               selectCategory(category);
             }
           }}
-          className={`flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-right text-sm transition ${isActive || isOpen ? "bg-[var(--vaka-primary-soft)] font-bold text-[var(--vaka-primary)]" : "text-[var(--vaka-text)] hover:bg-[var(--vaka-primary-pale)]"}`}
+          className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-xl px-3 py-3 text-right text-sm transition ${isActive || isOpen ? "bg-[var(--vaka-primary-soft)] font-bold text-[var(--vaka-primary)]" : "text-[var(--vaka-text)] hover:bg-[var(--vaka-primary-pale)]"}`}
         >
           <span className="flex min-w-0 items-center gap-2">
-            {!hasChildren && <span aria-hidden="true" className="text-[var(--vaka-primary)]">●</span>}
+            <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-lg bg-[var(--vaka-primary-pale)] text-[var(--vaka-primary)]">
+              {hasChildren ? "▦" : isSelected ? "✓" : "◇"}
+            </span>
             <span>{category.name}</span>
           </span>
           {hasChildren ? (
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`size-4 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}><path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          ) : isSelected ? <span aria-hidden="true" className="shrink-0">✓</span> : null}
+          ) : null}
         </button>
         {hasChildren && isOpen && (
-          <ul className="my-2 space-y-1 border-r border-[var(--vaka-border-soft)] pr-3 sm:pr-5">
+          <ul className="grid gap-2 p-2">
             {children.map(child => renderCategory(child, [...ancestors, id]))}
           </ul>
         )}
@@ -238,7 +240,7 @@ export default function Step1Details({
         {!loadingCategories && !categoryError && categories.length > 0 && (
           <div className="rounded-2xl border border-[var(--vaka-border-soft)] bg-[var(--vaka-surface)] p-3 sm:p-4">
             <p className="mb-3 text-xs text-[var(--vaka-text-muted)]">ابتدا دسته‌بندی اصلی را باز کنید و سپس زیردسته مرتبط با کار را انتخاب کنید.</p>
-            <ul className="space-y-2">
+            <ul className="grid gap-3 grid-cols-2 md:grid-cols-3">
               {roots.map(category => renderCategory(category))}
             </ul>
             {data.categoryId && (

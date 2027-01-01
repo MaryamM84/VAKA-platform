@@ -29,9 +29,6 @@ export interface TaskFormData {
   locationRegion: string;
   locationAddress: string;
   locationRadiusMeters: string;
-  locationBuilding: string;
-  locationUnit: string;
-  locationDeliveryNotes: string;
 
   // مبدأ مسیر
   originLatitude: string;
@@ -79,9 +76,6 @@ export const initialTaskFormData: TaskFormData = {
   locationRegion: "",
   locationAddress: "",
   locationRadiusMeters: "2000",
-  locationBuilding: "",
-  locationUnit: "",
-  locationDeliveryNotes: "",
 
   // مبدأ
   originLatitude: "",

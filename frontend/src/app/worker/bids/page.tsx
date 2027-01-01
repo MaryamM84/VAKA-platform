@@ -3,6 +3,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import PersianDateTimeField from "@/components/task-creation/steps/PersianDateTimeField";
+import { isValidDateTime } from "@/lib/task-payload";
 import DashboardLayout from "@/components/layout/dashboard/DashboardLayout";
 import { ApiRequestError } from "@/lib/task-api";
 import {
@@ -308,7 +310,7 @@ export default function MyBidsPage() {
           payload.expires_at = null;
         } else {
           const expires = new Date(editFields.expiresAt);
-          if (!Number.isFinite(expires.getTime()) || expires.getTime() <= clock ||
+          if (!isValidDateTime(editFields.expiresAt) || expires.getTime() <= clock ||
               !actionTask || expires.getTime() > new Date(actionTask.proposal_deadline_at).getTime()) {
             setActionError("مهلت اعتبار باید در آینده و حداکثر تا مهلت دریافت پیشنهادهای کار باشد.");
             return;
@@ -603,35 +605,39 @@ export default function MyBidsPage() {
       </section>
 
       {bidAction && actionBid && (
-        <div className={styles.modalOverlay} onMouseDown={(event) => {
-          if (event.target === event.currentTarget) closeBidAction();
-        }}>
-          <section className={styles.detailsModal} role="dialog" aria-modal="true"
-            aria-labelledby="bid-action-title" dir="rtl">
+        <dialog className={styles.bidDialog}
+          ref={dialog => { if (dialog && !dialog.open) dialog.showModal(); }}
+          onCancel={event => { event.preventDefault(); closeBidAction(); }}
+          aria-labelledby="bid-action-title" dir="rtl">
+          <form onSubmit={event => { event.preventDefault(); void confirmBidAction(); }} noValidate>
             <div className={styles.modalHeader}>
               <h2 id="bid-action-title">{bidAction.kind === "edit" ? "ویرایش پیشنهاد" : "حذف پیشنهاد"}</h2>
               <button type="button" onClick={closeBidAction} disabled={actionBusy} aria-label="بستن">×</button>
             </div>
             {bidAction.kind === "edit" ? (
               <>
+                <div className={styles.editContext}>
+                  <span>پیشنهاد برای</span>
+                  <strong>{actionBid.task_title}</strong>
+                  {actionTask && <span>مهلت دریافت پیشنهادها <b>{formatDate(actionTask.proposal_deadline_at)}</b></span>}
+                </div>
                 <fieldset className={styles.bidEditFields} disabled={actionBusy}>
-                  <label>مبلغ پیشنهادی (ریال)
-                    <input inputMode="numeric" dir="ltr" value={editFields.wage}
-                      onChange={(event) => updateEditField("wage", event.target.value)} />
-                  </label>
-                  <label>مدت انجام کار (دقیقه)
-                    <input inputMode="numeric" dir="ltr" value={editFields.duration}
-                      onChange={(event) => updateEditField("duration", event.target.value)} />
-                  </label>
+                  <div className={styles.editTerms}>
+                    <label>مبلغ پیشنهادی (ریال)
+                      <input inputMode="numeric" dir="ltr" value={editFields.wage}
+                        onChange={event => updateEditField("wage", event.target.value)} />
+                    </label>
+                    <label>مدت انجام کار (دقیقه)
+                      <input inputMode="numeric" dir="ltr" value={editFields.duration}
+                        onChange={event => updateEditField("duration", event.target.value)} />
+                    </label>
+                  </div>
                   <label>متن پیشنهاد
                     <textarea rows={4} value={editFields.message}
-                      onChange={(event) => updateEditField("message", event.target.value)} />
+                      onChange={event => updateEditField("message", event.target.value)} />
                   </label>
-                  <label>مهلت اعتبار پیشنهاد (اختیاری)
-                    <input type="datetime-local" dir="ltr" value={editFields.expiresAt}
-                      max={actionTask ? toLocalDateTime(actionTask.proposal_deadline_at) : undefined}
-                      onChange={(event) => updateEditField("expiresAt", event.target.value)} />
-                  </label>
+                  <PersianDateTimeField id="bid-expires" label="مهلت اعتبار پیشنهاد" optional
+                    value={editFields.expiresAt} onChange={value => updateEditField("expiresAt", value)} />
                 </fieldset>
               </>
             ) : (
@@ -642,13 +648,13 @@ export default function MyBidsPage() {
             {actionError && <p className={styles.bidActionError} role="alert">{actionError}</p>}
             <div className={styles.bidActions}>
               <button type="button" className={styles.modalCloseButton} onClick={closeBidAction} disabled={actionBusy}>انصراف</button>
-              <button type="button" className={bidAction.kind === "delete" ? styles.withdrawButton : styles.detailsButton}
-                onClick={() => void confirmBidAction()} disabled={actionBusy || !canManageBid(actionBid, actionTask, clock)}>
+              <button type="submit" className={bidAction.kind === "delete" ? styles.withdrawButton : "vaka-primary-button"}
+                disabled={actionBusy || !canManageBid(actionBid, actionTask, clock)}>
                 {actionBusy ? "در حال انجام..." : bidAction.kind === "edit" ? "ذخیره تغییرات" : "حذف پیشنهاد"}
               </button>
             </div>
-          </section>
-        </div>
+          </form>
+        </dialog>
       )}
     </DashboardLayout>
   );

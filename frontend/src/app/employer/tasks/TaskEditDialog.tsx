@@ -1,5 +1,7 @@
 "use client";
 
+import PersianDateTimeField from "@/components/task-creation/steps/PersianDateTimeField";
+import { isValidDateTime } from "@/lib/task-payload";
 import TaskConsistency from "@/components/task-creation/TaskConsistency";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getTaskCategories, type TaskCategory } from "@/lib/task-api";
@@ -50,7 +52,7 @@ const dateFields = [
   ["proposal_deadline_at", "مهلت دریافت پیشنهادها"],
   ["execution_window_start_at", "شروع بازه اجرا"],
   ["execution_window_end_at", "پایان بازه اجرا"],
-  ["deadline_at", "مهلت نهایی (اختیاری)"],
+  ["deadline_at", "مهلت نهایی"],
 ] as const;
 
 function amount(value: string, factor: number): number {
@@ -101,7 +103,7 @@ function buildUpdate(task: EmployerTaskApi, original: Values, values: Values): E
       continue;
     }
     const date = new Date(values[field]);
-    if (!values[field] || Number.isNaN(date.getTime())) throw new Error("تاریخ و ساعت را به‌درستی وارد کنید.");
+    if (!isValidDateTime(values[field])) throw new Error("تاریخ و ساعت را به‌درستی وارد کنید.");
     payload[field] = date.toISOString();
   }
   if (payload.execution_window_start_at !== undefined || payload.execution_window_end_at !== undefined) {
@@ -251,10 +253,9 @@ export default function TaskEditDialog({ task, busy, error, onClose, onSave }: P
               <h3 id="edit-schedule-heading">زمان‌بندی</h3>
               <div className={styles.grid}>
                 {dateFields.map(([field, label]) => (
-                  <label className={labelClass} key={field}>
-                    {label}
-                    <input className={inputClass} type="datetime-local" dir="ltr" value={values[field]} onChange={(event) => change(field, event.target.value)} />
-                  </label>
+                  <PersianDateTimeField key={field} id={`edit-${field}`} label={label}
+                    optional={field === "deadline_at"} value={values[field]}
+                    onChange={value => change(field, value)} />
                 ))}
               </div>
               <p className={styles.hint}>تاریخ‌ها بر اساس ساعت محلی دستگاه نمایش داده می‌شوند.</p>

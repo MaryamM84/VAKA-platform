@@ -120,16 +120,16 @@ function TaskDetails({ taskId }: { taskId: string }) {
                   <TaskLocations locations={task.locations}/>
                 </section>}
                 <ExpenseRequestCard taskId={task.task_id} canRequest={task.escrow_status === "FUNDED" && task.currency === "IRR"}/>
-                {["IN_PROGRESS", "SUBMITTED", "APPROVED", "DISPUTED", "COMPLETED"].includes(task.status) && <section className={styles.card}>
-                  <div className={styles.sectionTitle}><TaskIcon name="checklist"/><h2>گزارش پایان کار</h2></div>
-                  <Link className="vaka-primary-button" href={`/user/tasks/${encodeURIComponent(taskId)}/completion`}>{active ? "ثبت نتیجه و تحویل نهایی" : "مشاهده نتیجه تحویل"}</Link>
-                </section>}
                 <section className={`${styles.card} ${styles.requirements}`}>
                   <div className={styles.sectionTitle}><TaskIcon name={active ? "checklist" : "list"}/><h2>توضیحات و الزامات {active ? "تحویل کار" : "کار"}</h2>{active && task.requirements.length > 0 && <small>{taskNumber(task.requirements.length)} گام کلیدی تعریف شده</small>}</div>
                   <p className={styles.description}>{task.description}</p>
                   <div className={styles.requirementGrid}>{task.requirements.map((requirement, index) => <div key={index}><TaskIcon name="check"/><div><b>{requirement.title}</b>{requirement.description && <p>{requirement.description}</p>}</div></div>)}</div>
                 </section>
                 {!active && <section className={`${styles.card} ${styles.start}`}><h2>اقدام به شروع پروژه</h2><p>با آغاز کار، شمارش معکوس زمان تحویل برای شما فعال شده و به کارفرما اطلاع‌رسانی می‌شود.</p><button onClick={() => openModal("start")} disabled={!task.can_start}>شروع کار <bdi>(Start Work)</bdi><TaskIcon name="play"/></button></section>}
+                {["IN_PROGRESS", "SUBMITTED", "APPROVED", "DISPUTED", "COMPLETED"].includes(task.status) && <section className={styles.card}>
+                  <div className={styles.sectionTitle}><TaskIcon name="checklist"/><h2>گزارش پایان کار</h2></div>
+                  <Link className="vaka-primary-button" href={`/user/tasks/${encodeURIComponent(taskId)}/completion`}>{active ? "ثبت نتیجه و تحویل نهایی" : "مشاهده نتیجه تحویل"}</Link>
+                </section>}
               </div>
               <TaskSideCards task={task}/>
             </div>

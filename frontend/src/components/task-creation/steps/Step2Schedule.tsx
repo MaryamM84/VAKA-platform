@@ -1,9 +1,8 @@
 "use client";
 
 import type { TaskFormData } from "../types";
-import DatePicker from "react-multi-date-picker";
-import persian from "react-date-object/calendars/persian";
-import persian_fa from "react-date-object/locales/persian_fa";
+import PersianDateTimeField from "./PersianDateTimeField";
+import { normalizeDigits } from "@/lib/task-payload";
 
 interface Step2ScheduleProps {
   data: TaskFormData;
@@ -24,12 +23,6 @@ function toPersianDigits(value: string | number): string {
   return String(value).replace(/\d/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]);
 }
 
-function toEnglishDigits(value: string): string {
-  return value
-    .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
-    .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
-}
-
 function formatMinutes(minutes: number) {
   if (minutes < 60) {
     return `${toPersianDigits(minutes)} دقیقه`;
@@ -45,18 +38,6 @@ function formatMinutes(minutes: number) {
   return `${toPersianDigits(hours)} ساعت و ${toPersianDigits(
     remainingMinutes,
   )} دقیقه`;
-}
-
-function toPickerValue(value: string) {
-  const datePart = value.split("T")[0];
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(datePart)) return null;
-  const date = new Date(`${datePart}T12:00:00`);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
-function toGregorianDate(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 function getExecutionWindowError(
@@ -77,24 +58,6 @@ function getExecutionWindowError(
   return "";
 }
 
-function normalizeTimeInput(value: string): string {
-  const digits = toEnglishDigits(value).replace(/[^\d:]/g, "");
-
-  if (digits.includes(":")) {
-    const [hour = "", minute = ""] = digits.split(":");
-
-    if (digits.split(":").length > 2) return "";
-
-    return `${hour.slice(0, 2)}:${minute.slice(0, 2)}`;
-  }
-
-  const limited = digits.slice(0, 4);
-
-  if (limited.length <= 2) return limited;
-
-  return `${limited.slice(0, 2)}:${limited.slice(2)}`;
-}
-
 export default function Step2Schedule({ data, onChange }: Step2ScheduleProps) {
   const selectedDuration = Number(data.estimatedDurationMinutes);
 
@@ -109,118 +72,14 @@ export default function Step2Schedule({ data, onChange }: Step2ScheduleProps) {
     field: "proposalDeadlineAt" | "executionStartTime" | "executionWindowEndAt" | "deadlineAt",
     required = false,
   ) {
-    const currentValue = toPickerValue(data[field]);
-
-    const [datePart = "", timePart = ""] = data[field].split("T");
-    const displayedTime = toPersianDigits(timePart);
-    const timeValid = /^([01]\d|2[0-3]):[0-5]\d$/.test(timePart);
-    const fieldError = timePart && !timeValid
-      ? "ساعت را به صورت کامل و معتبر وارد کنید."
-      : field === "executionWindowEndAt" ? executionWindowError : "";
-
-    return (
-      <section
-        key={field}
-        className="rounded-2xl bg-[var(--vaka-primary-pale)] p-4 sm:p-5"
-      >
-        <label className={labelClassName}>
-          <span className="ml-2 text-[var(--vaka-primary)]">📅</span>
-          {title}
-          {required && (
-            <span className="mr-1 text-[var(--vaka-danger)]">*</span>
-          )}
-        </label>
-
-        <p className={helperClassName}>{description}</p>
-
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <span className="mb-2 block text-xs font-semibold text-[var(--vaka-text-secondary)]">
-              تاریخ شمسی
-            </span>
-
-            <div className="relative">
-              <DatePicker
-                calendar={persian}
-                locale={persian_fa}
-                digits={["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"]}
-                value={currentValue}
-                onChange={(date) => {
-                  if (!date) {
-                    onChange(field, "");
-                    return;
-                  }
-                  // DateObject.toDate() returns the equivalent Gregorian JS Date.
-                  onChange(field, `${toGregorianDate(date.toDate())}T${timePart}`);
-                }}
-                editable={false}
-                format="YYYY/MM/DD"
-                calendarPosition="bottom-left"
-                inputClass={`${inputClassName} pl-11 text-left [direction:ltr]`}
-                containerClassName="w-full"
-                placeholder="انتخاب تاریخ"
-                required={required}
-              />
-
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--vaka-text-muted)]"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="size-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <rect x="3" y="5" width="18" height="16" rx="2" />
-                  <path d="M16 3v4M8 3v4M3 10h18" />
-                </svg>
-              </span>
-            </div>
-          </div>
-
-          <div>
-            <span className="mb-2 block text-xs font-semibold text-[var(--vaka-text-secondary)]">
-              ساعت
-            </span>
-
-            <input
-              type="text"
-              inputMode="numeric"
-              dir="ltr"
-              autoComplete="off"
-              maxLength={5}
-              value={displayedTime}
-              placeholder="۱۴:۳۰"
-              aria-label="انتخاب ساعت"
-              aria-invalid={Boolean(fieldError)}
-              onChange={(event) => {
-                const normalized = normalizeTimeInput(event.target.value);
-                onChange(field, datePart || normalized ? `${datePart}T${normalized}` : "");
-              }}
-              className={`${inputClassName} text-left`}
-            />
-
-            {fieldError ? (
-              <p className="mt-2 text-xs text-[var(--vaka-danger)]">
-               {fieldError}
-              </p>
-            ) : (
-              <p className={helperClassName}>ساعت را مانند ۱۴:۳۰ وارد کنید.</p>
-            )}
-          </div>
-        </div>
-        {!required && data[field] && (
-          <button type="button" onClick={() => onChange(field, "")}
-            className="mt-3 text-xs font-semibold text-[var(--vaka-primary)] underline">
-            پاک کردن تاریخ و ساعت
-          </button>
-        )}
-      </section>
-    );
+    return <div key={field} className="space-y-2">
+      <PersianDateTimeField id={field} label={title} value={data[field]}
+        optional={!required} onChange={value => onChange(field, value)} />
+      <p className={helperClassName}>{description}</p>
+      {field === "executionWindowEndAt" && executionWindowError && (
+        <p role="alert" className="text-xs text-[var(--vaka-danger)]">{executionWindowError}</p>
+      )}
+    </div>;
   }
 
   return (
@@ -329,7 +188,7 @@ export default function Step2Schedule({ data, onChange }: Step2ScheduleProps) {
                 maxLength={3}
                 value={toPersianDigits(data.estimatedDurationMinutes)}
                 onChange={(event) => {
-                  const normalized = toEnglishDigits(event.target.value)
+                  const normalized = normalizeDigits(event.target.value)
                     .replace(/\D/g, "")
                     .slice(0, 3);
 

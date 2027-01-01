@@ -22,10 +22,6 @@ function normalizeDigits(value: string): string {
     .replace(/[^\d]/g, "");
 }
 
-function toPersianDigits(value: string | number): string {
-  return String(value).replace(/\d/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]);
-}
-
 function formatToman(value: string | number): string {
   const amount = Number(value);
 
@@ -147,46 +143,6 @@ export default function Step4Budget({ data, onChange }: Step4BudgetProps) {
             معادل دستمزد و پاداش نرخ‌گذاری
           </span>
         </div>
-      </section>
-
-      {/* ۲. پیشنهاد هوشمند هوش مصنوعی */}
-      <section className="rounded-2xl border border-[var(--vaka-primary-soft)] bg-[var(--vaka-primary-pale)] p-3 sm:p-4">
-        <div className="flex items-center gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--vaka-warning)]/10 text-xl text-[var(--vaka-warning)]">
-            ✨
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-sm font-bold text-[var(--vaka-text)]">
-                برآورد هوشمند دستمزد
-              </h2>
-
-              <span className="rounded-full bg-[var(--vaka-warning)]/15 px-2 py-1 text-[10px] font-bold text-[var(--vaka-warning)]">
-                دقت ۷۹٪
-              </span>
-            </div>
-
-            <p className="mt-1 text-xs leading-6 text-[var(--vaka-text-secondary)]">
-              پیشنهاد دستمزد بر اساس زمان انجام کار، فوریت، خرید و ترافیک منطقه.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs text-[var(--vaka-text-secondary)]">
-            مبلغ پیشنهادی سیستم
-          </span>
-
-          <span className="text-sm font-extrabold text-[var(--vaka-primary)]">
-            {formatToman(250000)} تومان
-          </span>
-        </div>
-
-        <p className="mt-2 text-[10px] leading-5 text-[var(--vaka-text-muted)]">
-          این مبلغ فعلاً ثابت و نمایشی است و بعداً به سرویس هوش مصنوعی متصل
-          خواهد شد.
-        </p>
       </section>
 
       {/* ۳. بودجه خرید اقلام */}
@@ -384,7 +340,7 @@ export default function Step4Budget({ data, onChange }: Step4BudgetProps) {
 
           <div className="mt-1 flex flex-wrap items-baseline gap-2">
             <strong
-              className="text-3xl font-extrabold tracking-tight sm:text-4xl"
+              className="min-w-0 max-w-full break-all text-2xl font-extrabold tabular-nums sm:text-4xl"
               aria-live="polite"
             >
               {formatToman(total)}
@@ -393,7 +349,7 @@ export default function Step4Budget({ data, onChange }: Step4BudgetProps) {
             <span className="text-xs text-[var(--vaka-surface)]/80">تومان</span>
           </div>
 
-          <div className="mt-3 border-t border-[var(--vaka-surface)]/15 pt-3 text-[10px] leading-6 text-[var(--vaka-surface)]/75">
+          <div className="mt-3 break-words border-t border-[var(--vaka-surface)]/15 pt-3 text-[10px] leading-6 text-[var(--vaka-surface)]/75">
             <p>دستمزد مجری: {formatToman(wage)} تومان</p>
 
             <p>

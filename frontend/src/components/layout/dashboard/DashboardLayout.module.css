@@ -3,7 +3,7 @@
   isolation: isolate;
   width: 100%;
   min-height: 100vh;
-  padding: 38px 24px 100px;
+  padding: 10px 24px 100px;
   direction: rtl;
   background: #eaf5f2;
   overflow: hidden;

@@ -10,7 +10,8 @@
 .summaryCard {
   position: relative;
   overflow: hidden;
-  min-height: 225px;
+  min-height: 140px;
+  height: auto;
   padding: 26px 30px 24px;
   border: 1px solid #edf2ef;
   border-radius: 22px;
@@ -37,6 +38,7 @@
   margin: 5px 0 0;
   color: #91a2b4;
   font-size: 11px;
+  line-height: 1.8;
 }
 
 .verified {
@@ -52,11 +54,10 @@
 }
 
 .summaryDivider {
-  position: relative;
-  height: 1px;
-  margin: 30px 0 18px;
-  background: #edf2ef;
+  display: none;
 }
+
+/* Statistics */
 
 .statistics {
   display: grid;
@@ -208,14 +209,16 @@
   line-height: 2;
 }
 
+/* Buttons */
+
 .verificationButton {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 10px;
-  width: 100%;
-  min-height: 42px;
-  margin-top: auto;
+  width: 85%;
+  min-height: 40px;
+  margin: auto auto 0;
   padding: 0 16px;
   border-radius: 12px;
   background: #08675c;
@@ -231,8 +234,10 @@
 }
 
 .verificationButton span {
-  font-size: 18px;
+  font-size: 16px;
 }
+
+/* Responsive */
 
 @media (max-width: 600px) {
   .profileContent {
@@ -241,10 +246,6 @@
 
   .summaryCard {
     padding: 22px 16px;
-  }
-
-  .summaryDivider {
-    margin-top: 30px;
   }
 
   .bottomCards {
@@ -256,15 +257,15 @@
   .verificationCard {
     padding: 20px 18px;
   }
+
+  .verificationButton {
+    width: 100%;
+  }
 }
 
 @media (max-width: 380px) {
   .summaryHeader {
     flex-direction: column;
-  }
-
-  .summaryDivider {
-    margin-top: 24px;
   }
 
   .statItem strong {
@@ -276,5 +277,25 @@
   }
 }
 
-.profileAvatar{width:84px;height:84px;flex:0 0 84px;border-radius:50%;overflow:hidden;background:#e6f3ef;color:#087968;display:grid;place-items:center;font-size:2rem;font-weight:700}
-.profileAvatar img{width:100%;height:100%;object-fit:cover;display:block}
+/* Profile avatar */
+
+.profileAvatar {
+  width: 84px;
+  height: 84px;
+  flex: 0 0 84px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #e6f3ef;
+  color: #087968;
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.profileAvatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}

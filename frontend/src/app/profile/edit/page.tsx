@@ -10,19 +10,15 @@ import persian from "react-date-object/calendars/persian";
 import persian_fa from "react-date-object/locales/persian_fa";
 import { useRouter } from "next/navigation";
 import VakaDialog from "@/components/ui/VakaDialog";
-import { notifyProfileUpdated } from "@/lib/profile-api";
-import styles from "./EditProfile.module.css";
-
 import {
   getMyProfile,
   updateMyProfile,
+  notifyProfileUpdated,
   type MyProfile,
 } from "@/lib/profile-api";
-
-import {
-  getProvinces,
-  getCitiesByProvince,
-} from "@/lib/locations-api";
+import { ApiRequestError } from "@/lib/task-api";
+import { getProvinces, getCitiesByProvince } from "@/lib/locations-api";
+import styles from "./EditProfile.module.css";
 
 type FormValues = {
   firstName: string;
@@ -50,17 +46,33 @@ const emptyFormValues: FormValues = {
 
 function toPersianDate(value?: string | null) {
   if (!value) return "";
+
   try {
-    return new DateObject({ date: value, calendar: gregorian }).convert(persian).format("YYYY/MM/DD");
-  } catch { return ""; }
+    return new DateObject({
+      date: value,
+      calendar: gregorian,
+    })
+      .convert(persian)
+      .format("YYYY/MM/DD");
+  } catch {
+    return "";
+  }
 }
 
 function toGregorianDate(value: string) {
   if (!value) return null;
+
   try {
-    return new DateObject({ date: value, calendar: persian, locale: persian_fa })
-      .convert(gregorian).format("YYYY-MM-DD");
-  } catch { return null; }
+    return new DateObject({
+      date: value,
+      calendar: persian,
+      locale: persian_fa,
+    })
+      .convert(gregorian)
+      .format("YYYY-MM-DD");
+  } catch {
+    return null;
+  }
 }
 
 function getFullNameParts(fullName: string | null | undefined) {
@@ -103,6 +115,50 @@ function getErrorMessage(error: unknown) {
     : "عملیات ناموفق بود. لطفاً دوباره تلاش کنید.";
 }
 
+function mapApiFieldErrors(
+  apiErrors: Record<string, string>
+): FormErrors {
+  const errors: FormErrors = {};
+
+  for (const [field, message] of Object.entries(apiErrors)) {
+    switch (field) {
+      case "email":
+        errors.email = message;
+        break;
+
+      case "phone":
+        errors.phone = message;
+        break;
+
+      case "full_name":
+        errors.firstName = message;
+        errors.lastName = message;
+        break;
+
+      case "birth_date":
+        errors.birthDate = message;
+        break;
+
+      case "province_id":
+        errors.province = message;
+        break;
+
+      case "city_id":
+        errors.city = message;
+        break;
+
+      case "bio":
+        errors.about = message;
+        break;
+
+      default:
+        break;
+    }
+  }
+
+  return errors;
+}
+
 export default function EditProfilePage() {
   const [formValues, setFormValues] =
     useState<FormValues>(emptyFormValues);
@@ -118,13 +174,12 @@ export default function EditProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+
   const skipUnloadWarningRef = useRef(false);
   const router = useRouter();
 
-  // دریافت اطلاعات استان‌ها از فایل JSON محلی
   const provinces = useMemo(() => getProvinces(), []);
 
-  // دریافت شهرهای استان انتخاب‌شده از فایل JSON محلی
   const cities = useMemo(
     () => getCitiesByProvince(formValues.province),
     [formValues.province]
@@ -135,7 +190,6 @@ export default function EditProfilePage() {
     [formValues, initialValues]
   );
 
-  // دریافت اطلاعات پروفایل کاربر
   useEffect(() => {
     let isMounted = true;
 
@@ -175,19 +229,19 @@ export default function EditProfilePage() {
       }
     }
 
-    loadProfile();
+    void loadProfile();
 
     return () => {
       isMounted = false;
     };
   }, []);
 
-  // هشدار هنگام خروج با تغییرات ذخیره‌نشده
   useEffect(() => {
     if (!isDirty) return;
 
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
       if (skipUnloadWarningRef.current) return;
+
       event.preventDefault();
       event.returnValue = "";
     };
@@ -217,7 +271,6 @@ export default function EditProfilePage() {
     []
   );
 
-  // با تغییر استان، شهر قبلی پاک می‌شود
   function handleProvinceChange(value: string) {
     setFormValues((previous) => ({
       ...previous,
@@ -279,24 +332,39 @@ export default function EditProfilePage() {
 
       setFormValues(savedValues);
       setInitialValues(savedValues);
+      setErrors({});
       notifyProfileUpdated(updatedProfile);
 
-      // پس از ذخیره موفق، صفحه اصلی پروفایل را با دریافت دوباره اطلاعات باز کن.
-      // بارگذاری کامل صفحه باعث می‌شود اطلاعات تازه از API خوانده شوند.
       skipUnloadWarningRef.current = true;
       window.location.assign("/profile");
     } catch (error) {
-      setSaveError(getErrorMessage(error));
+      if (error instanceof ApiRequestError) {
+        const fieldErrors = mapApiFieldErrors(error.fieldErrors);
+
+        setErrors(fieldErrors);
+
+        const hasFieldErrors = Object.values(fieldErrors).some(Boolean);
+
+        setSaveError(
+          hasFieldErrors
+            ? ""
+            : getErrorMessage(error)
+        );
+      } else {
+        setSaveError(getErrorMessage(error));
+      }
     } finally {
       setSaving(false);
     }
   }
 
   function requestCancel() {
-    if (isDirty) setCancelDialogOpen(true);
-    else router.push("/profile");
+    if (isDirty) {
+      setCancelDialogOpen(true);
+    } else {
+      router.push("/profile");
+    }
   }
-
 
   if (loading) {
     return (
@@ -336,8 +404,8 @@ export default function EditProfilePage() {
             </div>
           </div>
 
+          {/* نام و نام خانوادگی */}
           <div className={styles.fieldsGrid}>
-            {/* نام */}
             <div className={styles.field}>
               <label htmlFor="firstName">
                 نام <span className={styles.required}>*</span>
@@ -355,17 +423,23 @@ export default function EditProfilePage() {
                 maxLength={80}
                 required
                 aria-invalid={!!errors.firstName}
+                aria-describedby={
+                  errors.firstName ? "firstName-error" : undefined
+                }
                 className={errors.firstName ? styles.inputError : ""}
               />
 
               {errors.firstName && (
-                <span className={styles.fieldError}>
+                <span
+                  id="firstName-error"
+                  className={styles.fieldError}
+                  role="alert"
+                >
                   {errors.firstName}
                 </span>
               )}
             </div>
 
-            {/* نام خانوادگی */}
             <div className={styles.field}>
               <label htmlFor="lastName">
                 نام خانوادگی <span className={styles.required}>*</span>
@@ -383,17 +457,26 @@ export default function EditProfilePage() {
                 maxLength={80}
                 required
                 aria-invalid={!!errors.lastName}
+                aria-describedby={
+                  errors.lastName ? "lastName-error" : undefined
+                }
                 className={errors.lastName ? styles.inputError : ""}
               />
 
               {errors.lastName && (
-                <span className={styles.fieldError}>
+                <span
+                  id="lastName-error"
+                  className={styles.fieldError}
+                  role="alert"
+                >
                   {errors.lastName}
                 </span>
               )}
             </div>
+          </div>
 
-            {/* شماره تلفن */}
+          {/* شماره تلفن و ایمیل */}
+          <div className={styles.fieldsGrid}>
             <div className={styles.field}>
               <label htmlFor="phone">شماره تلفن همراه</label>
 
@@ -409,9 +492,14 @@ export default function EditProfilePage() {
               <span className={styles.fieldHint}>
                 این شماره از حساب شما دریافت شده و قابل تغییر نیست.
               </span>
+
+              {errors.phone && (
+                <span className={styles.fieldError} role="alert">
+                  {errors.phone}
+                </span>
+              )}
             </div>
 
-            {/* ایمیل */}
             <div className={styles.field}>
               <label htmlFor="email">ایمیل</label>
 
@@ -427,21 +515,95 @@ export default function EditProfilePage() {
                 placeholder="name@example.com"
                 maxLength={254}
                 aria-invalid={!!errors.email}
+                aria-describedby={errors.email ? "email-error" : undefined}
                 className={errors.email ? styles.inputError : ""}
               />
 
-              {errors.email ? (
-                <span className={styles.fieldError}>
+              {errors.email && (
+                <span
+                  id="email-error"
+                  className={styles.fieldError}
+                  role="alert"
+                >
                   {errors.email}
                 </span>
-              ) : (
-                <span className={styles.fieldHint}>
-                  ایمیل برای ارتباط با شما در حساب کاربری ثبت می‌شود.
+              )}
+            </div>
+          </div>
+
+          {/* استان و شهر */}
+          <div className={styles.fieldsGrid}>
+            <div className={styles.field}>
+              <label htmlFor="province">استان</label>
+
+              <select
+                id="province"
+                value={formValues.province}
+                onChange={(event) =>
+                  handleProvinceChange(event.target.value)
+                }
+                disabled={provinces.length === 0}
+                aria-invalid={!!errors.province}
+              >
+                <option value="">استان خود را انتخاب کنید</option>
+
+                {provinces.map((province) => (
+                  <option
+                    key={province.id}
+                    value={String(province.id)}
+                  >
+                    {province.name}
+                  </option>
+                ))}
+              </select>
+
+              {errors.province && (
+                <span className={styles.fieldError} role="alert">
+                  {errors.province}
                 </span>
               )}
             </div>
 
-            {/* تاریخ تولد */}
+            <div className={styles.field}>
+              <label htmlFor="city">شهر</label>
+
+              <select
+                id="city"
+                value={formValues.city}
+                onChange={(event) =>
+                  handleChange("city", event.target.value)
+                }
+                disabled={!formValues.province || cities.length === 0}
+                aria-invalid={!!errors.city}
+              >
+                <option value="">
+                  {!formValues.province
+                    ? "ابتدا استان را انتخاب کنید"
+                    : cities.length
+                      ? "شهر خود را انتخاب کنید"
+                      : "شهری برای نمایش وجود ندارد"}
+                </option>
+
+                {cities.map((city) => (
+                  <option
+                    key={city.id}
+                    value={String(city.id)}
+                  >
+                    {city.name}
+                  </option>
+                ))}
+              </select>
+
+              {errors.city && (
+                <span className={styles.fieldError} role="alert">
+                  {errors.city}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* تاریخ تولد */}
+          <div className={styles.fieldsGrid}>
             <div className={styles.field}>
               <label htmlFor="birthDate">تاریخ تولد</label>
 
@@ -463,79 +625,11 @@ export default function EditProfilePage() {
                 placeholder="انتخاب تاریخ تولد"
               />
 
-              <span className={styles.fieldHint}>
-                تاریخ تولد در اطلاعات حساب شما ذخیره می‌شود.
-              </span>
-            </div>
-
-            {/* استان */}
-            <div className={styles.field}>
-              <label htmlFor="province">استان</label>
-
-              <select
-                id="province"
-                value={formValues.province}
-                onChange={(event) =>
-                  handleProvinceChange(event.target.value)
-                }
-                disabled={provinces.length === 0}
-              >
-                <option value="">
-                  استان خود را انتخاب کنید
-                </option>
-
-                {provinces.map((province) => (
-                  <option
-                    key={province.id}
-                    value={String(province.id)}
-                  >
-                    {province.name}
-                  </option>
-                ))}
-              </select>
-
-              <span className={styles.fieldHint}>
-                {provinces.length
-                  ? `${provinces.length} استان در دسترس است.`
-                  : "فهرست استان‌ها خالی است."}
-              </span>
-            </div>
-
-            {/* شهر */}
-            <div className={styles.field}>
-              <label htmlFor="city">شهر</label>
-
-              <select
-                id="city"
-                value={formValues.city}
-                onChange={(event) =>
-                  handleChange("city", event.target.value)
-                }
-                disabled={!formValues.province || cities.length === 0}
-              >
-                <option value="">
-                  {!formValues.province
-                    ? "ابتدا استان را انتخاب کنید"
-                    : cities.length
-                      ? "شهر خود را انتخاب کنید"
-                      : "شهری برای نمایش وجود ندارد"}
-                </option>
-
-                {cities.map((city) => (
-                  <option
-                    key={city.id}
-                    value={String(city.id)}
-                  >
-                    {city.name}
-                  </option>
-                ))}
-              </select>
-
-              <span className={styles.fieldHint}>
-                {cities.length
-                  ? `${cities.length} شهر در این استان وجود دارد.`
-                  : "شهر انتخاب‌شده در اطلاعات حساب ذخیره می‌شود."}
-              </span>
+              {errors.birthDate && (
+                <span className={styles.fieldError} role="alert">
+                  {errors.birthDate}
+                </span>
+              )}
             </div>
           </div>
 
@@ -557,35 +651,33 @@ export default function EditProfilePage() {
               style={{ resize: "none" }}
             />
 
-            {errors.about ? (
-              <span className={styles.fieldError}>
+            {errors.about && (
+              <span className={styles.fieldError} role="alert">
                 {errors.about}
-              </span>
-            ) : (
-              <span className={styles.fieldHint}>
-                این توضیحات در پروفایل شما ذخیره می‌شود.
               </span>
             )}
           </div>
         </section>
 
-        {/* پیام موفقیت */}
         {successMessage && (
           <div className={styles.successMessage} role="status">
             {successMessage}
           </div>
         )}
 
-        {/* پیام خطا */}
         {saveError && (
           <div className={styles.errorMessage} role="alert">
             {saveError}
           </div>
         )}
 
-        {/* دکمه‌ها */}
         <div className={styles.actions}>
-          <button type="button" className={styles.cancelButton} onClick={requestCancel}>
+          <button
+            type="button"
+            className={styles.cancelButton}
+            onClick={requestCancel}
+            disabled={saving}
+          >
             انصراف
           </button>
 
@@ -598,6 +690,7 @@ export default function EditProfilePage() {
           </button>
         </div>
       </form>
+
       <VakaDialog
         open={cancelDialogOpen}
         title="خروج بدون ذخیره تغییرات"

@@ -1,3 +1,4 @@
+
 import { checkCaptchaError, rateLimitMessage } from "./request-errors";
 
 import {
@@ -55,6 +56,8 @@ export interface CreatedTask {
   created_at: string;
 }
 
+export type ApiFieldErrors = Record<string, string>;
+
 function getApiUrl(path: string): string {
   if (!API_BASE_URL) {
     throw new Error(
@@ -65,15 +68,123 @@ function getApiUrl(path: string): string {
   return `${API_BASE_URL}${path}`;
 }
 
-function getErrorMessage(payload: unknown, status: number): string {
-  if (payload && typeof payload === "object") {
-    const data = payload as Record<string, unknown>;
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
-    if (typeof data.detail === "string") {
-      return data.detail;
+function getErrorRoot(payload: unknown): Record<string, unknown> | null {
+  if (!isRecord(payload)) return null;
+
+  if (isRecord(payload.error)) {
+    return payload.error;
+  }
+
+  return payload;
+}
+
+function translateValidationMessage(field: string, message: string): string {
+  const normalized = message.toLowerCase();
+
+  if (
+    field === "email" &&
+    (normalized.includes("cannot be used") ||
+      normalized.includes("already exists") ||
+      normalized.includes("already been taken") ||
+      normalized.includes("unique"))
+  ) {
+    return "این ایمیل قبلاً در حساب کاربری دیگری ثبت شده است. لطفاً از ایمیل دیگری استفاده کنید.";
+  }
+
+  if (
+    field === "email" &&
+    (normalized.includes("valid email") || normalized.includes("invalid"))
+  ) {
+    return "لطفاً یک آدرس ایمیل معتبر وارد کنید.";
+  }
+
+  if (
+    field === "phone" &&
+    (normalized.includes("already exists") ||
+      normalized.includes("already been taken") ||
+      normalized.includes("unique"))
+  ) {
+    return "این شماره تلفن قبلاً در حساب کاربری دیگری ثبت شده است.";
+  }
+
+  if (normalized.includes("required") || normalized.includes("may not be blank")) {
+    const labels: Record<string, string> = {
+      email: "ایمیل",
+      phone: "شماره تلفن",
+      full_name: "نام و نام خانوادگی",
+      birth_date: "تاریخ تولد",
+      province_id: "استان",
+      city_id: "شهر",
+      bio: "درباره من",
+    };
+
+    return `وارد کردن ${labels[field] ?? "این فیلد"} الزامی است.`;
+  }
+
+  return message;
+}
+
+function extractFieldErrors(payload: unknown): ApiFieldErrors {
+  const root = getErrorRoot(payload);
+  if (!root) return {};
+
+  const details = root.details;
+  const result: ApiFieldErrors = {};
+
+  if (Array.isArray(details)) {
+    for (const item of details) {
+      if (!isRecord(item)) continue;
+
+      const field = typeof item.field === "string" ? item.field : "";
+      const message = typeof item.message === "string" ? item.message : "";
+
+      if (field && message) {
+        result[field] = translateValidationMessage(field, message);
+      }
+    }
+  } else if (isRecord(details)) {
+    for (const [field, value] of Object.entries(details)) {
+      const message = Array.isArray(value)
+        ? value.find((item): item is string => typeof item === "string")
+        : typeof value === "string"
+          ? value
+          : null;
+
+      if (message) {
+        result[field] = translateValidationMessage(field, message);
+      }
+    }
+  }
+
+  return result;
+}
+
+function getErrorMessage(payload: unknown, status: number): string {
+  const root = getErrorRoot(payload);
+
+  if (root) {
+    const fieldErrors = extractFieldErrors(payload);
+    const fieldMessages = Object.values(fieldErrors);
+
+    if (fieldMessages.length > 0) {
+      return fieldMessages.join(" ");
     }
 
-    const messages = Object.entries(data)
+    if (typeof root.detail === "string") {
+      return root.detail;
+    }
+
+    if (typeof root.message === "string" && status !== 400) {
+      return root.message;
+    }
+
+    // پشتیبانی از پاسخ‌های اعتبارسنجی قدیمی‌تر بک‌اند
+    const messages = Object.entries(root)
+      .filter(([key]) => key !== "error" && key !== "details")
       .flatMap(([key, value]) => {
         const values = Array.isArray(value) ? value : [value];
 
@@ -94,18 +205,18 @@ function getErrorMessage(payload: unknown, status: number): string {
   }
 
   if (status === 404) {
-    return "مسیر API پیدا نشد. آدرس Backend را بررسی کنید.";
+    return "اطلاعات یا مسیر موردنظر پیدا نشد.";
   }
 
   if (status === 400) {
-    return "اطلاعات ارسالی معتبر نیست. لطفاً فرم را بررسی کنید.";
+    return "اطلاعات واردشده قابل قبول نیست. لطفاً فیلدهای فرم را بررسی کنید.";
   }
 
   if (status >= 500) {
-    return "در سرور مشکلی پیش آمده است. لطفاً دوباره تلاش کنید.";
+    return "در سرور مشکلی پیش آمده است. لطفاً کمی بعد دوباره تلاش کنید.";
   }
 
-  return "انجام درخواست با خطا مواجه شد.";
+  return "انجام درخواست با خطا مواجه شد. لطفاً دوباره تلاش کنید.";
 }
 
 function getStoredAuth(): AuthResponse | null {
@@ -198,7 +309,12 @@ async function getValidAccessToken(): Promise<string | null> {
 }
 
 export class ApiRequestError extends Error {
-  constructor(message: string, public readonly status: number) {
+  constructor(
+    message: string,
+    public readonly status: number,
+    public readonly fieldErrors: ApiFieldErrors = {},
+    public readonly code?: string
+  ) {
     super(message);
     this.name = "ApiRequestError";
   }
@@ -228,7 +344,6 @@ export async function apiResponse(
   options: RequestInit = {}
 ): Promise<Response> {
   const method = (options.method ?? "GET").toUpperCase();
-
   const token = getAccessToken();
 
   if (!token && method !== "GET") {
@@ -240,7 +355,6 @@ export async function apiResponse(
   try {
     response = await sendRequest(path, options, token);
 
-    // Only retry once after refreshing an expired access token.
     if (response.status === 401 && getStoredAuth()?.refresh) {
       const newToken = await getValidAccessToken();
 
@@ -259,16 +373,33 @@ export async function apiResponse(
   }
 
   if (!response.ok) {
-    if (response.status === 429) throw new ApiRequestError(rateLimitMessage(response), 429);
+    if (response.status === 429) {
+      throw new ApiRequestError(rateLimitMessage(response), 429);
+    }
+
     const payload = await parseResponse(response);
     checkCaptchaError(payload);
-    throw new ApiRequestError(getErrorMessage(payload, response.status), response.status);
+
+    const root = getErrorRoot(payload);
+    const fieldErrors = extractFieldErrors(payload);
+    const code = root && typeof root.code === "string" ? root.code : undefined;
+
+    throw new ApiRequestError(
+      getErrorMessage(payload, response.status),
+      response.status,
+      fieldErrors,
+      code
+    );
   }
+
   return response;
 }
 
-export async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
-  return await parseResponse(await apiResponse(path, options)) as T;
+export async function apiRequest<T>(
+  path: string,
+  options: RequestInit = {}
+): Promise<T> {
+  return (await parseResponse(await apiResponse(path, options))) as T;
 }
 
 /** دریافت دسته‌بندی‌های فعال */
@@ -286,6 +417,7 @@ export function createTask(
     body: JSON.stringify(payload),
   });
 }
+
 export async function apiBlob(
   path: string,
   options: RequestInit = {}
@@ -293,19 +425,40 @@ export async function apiBlob(
   const response = await apiResponse(path, options);
   return response.blob();
 }
+
 /** Follow pagination without forwarding credentials to a server-supplied origin. */
-export async function readAllPages<T>(path: string, signal?: AbortSignal): Promise<T[]> {
-  const results: T[] = []; const visited = new Set<string>();
+export async function readAllPages<T>(
+  path: string,
+  signal?: AbortSignal
+): Promise<T[]> {
+  const results: T[] = [];
+  const visited = new Set<string>();
   let next: string | null = path;
+
   while (next) {
-    if (visited.has(next)) throw new Error("چرخه نامعتبر در صفحه‌بندی سرور");
+    if (visited.has(next)) {
+      throw new Error("چرخه نامعتبر در صفحه‌بندی سرور");
+    }
+
     visited.add(next);
-    const page: {results: T[]; next: string | null} = await apiRequest(next, {signal});
+
+    const page: { results: T[]; next: string | null } = await apiRequest(
+      next,
+      { signal }
+    );
+
     results.push(...page.results);
+
     if (!page.next) break;
+
     const url: URL = new URL(page.next, getApiUrl(next));
-    if (url.pathname !== path.split("?")[0]) throw new Error("مسیر صفحه‌بندی نامعتبر است");
+
+    if (url.pathname !== path.split("?")[0]) {
+      throw new Error("مسیر صفحه‌بندی نامعتبر است");
+    }
+
     next = url.pathname + url.search;
   }
+
   return results;
 }

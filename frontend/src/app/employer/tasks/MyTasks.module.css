@@ -41,8 +41,8 @@
 
 .statistics {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
   width: 100%;
 }
 
@@ -50,10 +50,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
-  min-height: 108px;
-  padding: 18px;
+  min-height: 100px;
+  padding: 12px;
   border: 1px solid var(--vaka-border-soft);
   border-radius: var(--vaka-radius-xl);
   background: var(--vaka-surface);
@@ -69,23 +69,23 @@
 
 .statCard strong {
   color: var(--vaka-text);
-  font-size: 23px;
+  font-size: 20px;
   font-weight: 800;
 }
 
 .statCard > div > span {
   color: var(--vaka-text-muted);
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .statIcon {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
   border-radius: var(--vaka-radius-md);
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 700;
 }
 
@@ -642,7 +642,23 @@
 
 @media (max-width: 900px) {
   .statistics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .statCard {
+    min-height: 92px;
+    padding: 10px;
+  }
+
+  .statCard strong {
+    font-size: 19px;
+  }
+
+  .statIcon {
+    width: 38px;
+    height: 38px;
+    font-size: 18px;
   }
 
   .taskPanel {
@@ -656,6 +672,7 @@
   }
 
   .statistics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
 
